@@ -358,6 +358,28 @@ describe("spreadCalculation", () => {
         isSinglePage: false,
       });
     });
+
+    it("should not duplicate a wide cover page when startOnOdd is true", () => {
+      // A landscape page 1 is both the cover and a wide page; it must appear
+      // in exactly one spread or next/prev from page 1 lands back on page 1.
+      const config: SpreadConfig = {
+        totalPages: 5,
+        pageOrientations: {
+          1: "landscape",
+          2: "portrait",
+          3: "portrait",
+          4: "portrait",
+          5: "portrait",
+        },
+        showWideAlone: true,
+        startOnOdd: true,
+        readingDirection: "rtl",
+      };
+      expect(getNextSpreadPage(1, config)).toBe(2);
+      expect(getPrevSpreadPage(2, config)).toBe(1);
+      expect(getPrevSpreadPage(1, config)).toBeNull();
+      expect(getPreloadPages(1, config, 1)).toEqual([1, 2, 3]);
+    });
   });
 
   // ==========================================================================

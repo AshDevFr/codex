@@ -217,9 +217,14 @@ function buildWideAwareSpreads(
   pageOrientations: Record<number, "portrait" | "landscape">,
   startOnOdd: boolean,
 ): SpreadEntry[] {
-  // First, identify all wide pages and their positions
+  // Determine starting point (after cover if startOnOdd)
+  const effectiveStart = startOnOdd ? 2 : 1;
+
+  // Identify wide pages after the cover. A wide cover is already shown alone
+  // as the cover spread; adding it again would put page 1 in two spreads and
+  // make next/prev from page 1 resolve back to page 1.
   const widePages: number[] = [];
-  for (let p = 1; p <= totalPages; p++) {
+  for (let p = effectiveStart; p <= totalPages; p++) {
     if (isWidePage(p, pageOrientations)) {
       widePages.push(p);
     }
@@ -228,9 +233,6 @@ function buildWideAwareSpreads(
   // Build spreads for each segment between boundaries
   // Boundaries are: start of book, wide pages, end of book
   const spreads: SpreadEntry[] = [];
-
-  // Determine starting point (after cover if startOnOdd)
-  const effectiveStart = startOnOdd ? 2 : 1;
 
   // Add cover page if startOnOdd
   if (startOnOdd && totalPages >= 1) {
