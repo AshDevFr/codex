@@ -2,6 +2,7 @@ import { Badge, Group, Progress, Stack, Text, Tooltip } from "@mantine/core";
 import { IconLoader2 } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { CountBadge } from "@/components/ui";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTaskProgress } from "@/hooks/useTaskProgress";
 import type { ActiveTask } from "@/types";
@@ -213,20 +214,15 @@ export function TaskNotificationBadge({
     const display = totalTasks > 99 ? "99+" : String(totalTasks);
     return (
       <Tooltip label={tooltipContent} withArrow position="right">
-        <Badge
-          color="blue"
-          variant="light"
-          size="sm"
-          radius="sm"
+        <CountBadge
+          count={display}
           style={{
             // The whole NavLink is the click target; let the click bubble
             // through the badge instead of capturing it on touch.
             pointerEvents: "none",
           }}
           aria-label={`${totalTasks} pending task${totalTasks !== 1 ? "s" : ""}`}
-        >
-          {display}
-        </Badge>
+        />
       </Tooltip>
     );
   }

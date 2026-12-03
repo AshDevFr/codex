@@ -126,8 +126,9 @@ export function PluginStatusBanner() {
       icon={<IconPlugConnectedX size={16} />}
       color="red"
       variant="light"
-      radius={0}
-      style={{ borderBottom: "1px solid var(--mantine-color-red-3)" }}
+      radius="var(--tile-radius)"
+      mb="md"
+      style={{ border: "1px solid var(--mantine-color-red-3)" }}
       withCloseButton
       onClose={handleDismissAll}
       closeButtonLabel="Dismiss all"

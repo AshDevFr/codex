@@ -1,0 +1,87 @@
+/* Top bar: navigation toggle, a pill search field that takes the free
+   width, and round action buttons at the far edge. Every colour is a panel
+   token so the bar follows the palette. */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 0 14px;
+}
+
+/* Hairline between the sidebar toggle and the search field. */
+.divider {
+  flex: none;
+  width: 1px;
+  height: 28px;
+  background-color: var(--control-border);
+}
+
+/* The search field grows to fill the bar up to a comfortable reading
+   width; the auto margin on `.actions` takes whatever is left. On phones
+   the inline field is hidden (a button opens the search sheet instead), so
+   this collapses to nothing. */
+.search {
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 640px;
+}
+
+/* Two classes deep on purpose: the light-scheme input rule in index.css
+   is `[scheme] .mantine-Input-input`, and this has to beat it whichever
+   stylesheet loads last. */
+.bar .search :global(.mantine-Input-input) {
+  height: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border-color: var(--control-border);
+  background-color: var(--page-bg);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* Every button dropped into the actions group becomes a round 44px
+   control, including ones rendered by other components (the news button),
+   so they cannot drift apart. */
+.bar .actions :global(.mantine-ActionIcon-root) {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  background-color: var(--page-bg);
+  color: var(--mantine-color-text);
+}
+
+@media (hover: hover) {
+  .bar .actions :global(.mantine-ActionIcon-root):hover {
+    background-color: var(--chip-bg);
+  }
+}
+
+/* Phones: tighter gaps so burger, name and three round buttons fit a
+   320px viewport. */
+@media (max-width: 30.0625em) {
+  .bar {
+    gap: 8px;
+    padding: 0 10px;
+  }
+
+  /* The inline field is hidden here; do not let its empty wrapper claim
+     width the app name needs. */
+  .search {
+    display: none;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+}

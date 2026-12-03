@@ -49,8 +49,9 @@ export function OfflineBanner() {
       icon={<IconWifiOff size={16} />}
       color="yellow"
       variant="light"
-      radius={0}
-      style={{ borderBottom: "1px solid var(--mantine-color-yellow-3)" }}
+      radius="var(--tile-radius)"
+      mb="md"
+      style={{ border: "1px solid var(--mantine-color-yellow-3)" }}
     >
       You&apos;re offline. Showing cached content.
     </Alert>

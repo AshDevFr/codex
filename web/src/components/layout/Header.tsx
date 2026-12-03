@@ -1,15 +1,15 @@
 import {
   ActionIcon,
   AppShell,
+  Box,
   Burger,
-  Group,
   Text,
   useComputedColorScheme,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import {
   IconAdjustmentsHorizontal,
-  IconMenu2,
+  IconLayoutSidebar,
   IconMoon,
   IconSearch,
   IconSun,
@@ -24,6 +24,7 @@ import {
 } from "@/components/search";
 import { useAppName } from "@/hooks/useAppName";
 import { useUserPreferencesStore } from "@/store/userPreferencesStore";
+import classes from "./Header.module.css";
 
 interface HeaderProps {
   mobileOpened: boolean;
@@ -68,58 +69,62 @@ export function Header({
 
   return (
     <AppShell.Header>
-      <Group h="100%" px="md" justify="space-between">
-        <Group>
-          <Burger
-            opened={mobileOpened}
-            onClick={toggleMobile}
-            hiddenFrom="sm"
-            size="md"
-            aria-label={mobileOpened ? "Close navigation" : "Open navigation"}
-          />
-          <ActionIcon
-            variant="subtle"
-            onClick={toggleDesktop}
-            visibleFrom="sm"
-            size="lg"
-            title="Toggle sidebar"
-          >
-            <IconMenu2 size={20} />
-          </ActionIcon>
-          <Text size="xl" fw={700}>
-            {appName}
-          </Text>
-        </Group>
+      <div className={classes.bar}>
+        <Burger
+          opened={mobileOpened}
+          onClick={toggleMobile}
+          hiddenFrom="sm"
+          size="md"
+          aria-label={mobileOpened ? "Close navigation" : "Open navigation"}
+        />
+        <ActionIcon
+          variant="subtle"
+          color="gray"
+          onClick={toggleDesktop}
+          visibleFrom="sm"
+          size={44}
+          radius={10}
+          aria-label="Toggle sidebar"
+          title="Toggle sidebar"
+        >
+          <IconLayoutSidebar size={20} stroke={1.8} />
+        </ActionIcon>
+        {/* From `sm` up the name lives at the top of the sidebar; on a
+            phone the sidebar is a closed drawer, so it stays here. */}
+        <Text size="xl" fw={700} truncate hiddenFrom="sm">
+          {appName}
+        </Text>
+        <Box className={classes.divider} visibleFrom="sm" aria-hidden="true" />
 
-        <Group gap="xs">
-          <SearchInput ref={searchInputRef} />
+        <div className={classes.search}>
+          <SearchInput ref={searchInputRef} width="100%" />
+        </div>
 
+        <div className={classes.actions} data-testid="header-actions">
           <ActionIcon
-            variant="subtle"
+            variant="default"
             onClick={() => navigate("/search")}
             visibleFrom="xs"
-            size="lg"
             aria-label="Advanced search"
             title="Advanced search"
           >
-            <IconAdjustmentsHorizontal size={20} />
+            <IconAdjustmentsHorizontal size={18} stroke={1.8} />
           </ActionIcon>
 
           <ActionIcon
-            variant="subtle"
+            variant="default"
             onClick={openSearchSheet}
             hiddenFrom="xs"
-            size="lg"
             aria-label="Open search"
             title="Search"
           >
-            <IconSearch size={20} />
+            <IconSearch size={18} stroke={1.8} />
           </ActionIcon>
 
           <NewsButton />
 
           <ActionIcon
-            variant="subtle"
+            variant="default"
             onClick={toggleColorScheme}
             aria-label="Toggle color scheme"
             title="Toggle color scheme"
@@ -130,14 +135,14 @@ export function Header({
               }`}
             >
               {computedColorScheme === "dark" ? (
-                <IconSun size={18} />
+                <IconSun size={18} stroke={1.8} />
               ) : (
-                <IconMoon size={18} />
+                <IconMoon size={18} stroke={1.8} />
               )}
             </span>
           </ActionIcon>
-        </Group>
-      </Group>
+        </div>
+      </div>
 
       <MobileSearchSheet
         opened={searchSheetOpened}

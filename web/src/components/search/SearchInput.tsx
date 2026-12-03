@@ -24,7 +24,8 @@ import { BookResultContent, SeriesResultContent } from "./SearchResultItem";
 
 interface SearchInputProps {
   placeholder?: string;
-  width?: number;
+  /** Field width: pixels, or any CSS length such as `"100%"`. */
+  width?: number | string;
 }
 
 export interface SearchInputHandle {
