@@ -16,6 +16,16 @@ export const HOME_SECTION_IDS = [
 
 export type HomeSectionId = (typeof HOME_SECTION_IDS)[number];
 
+/** What each section is called, on the page and when arranging it. */
+export const HOME_SECTION_TITLES: Record<HomeSectionId, string> = {
+  "keep-reading": "Keep Reading",
+  "on-deck": "On Deck",
+  "recently-added-series": "Recently Added Series",
+  "recently-added-books": "Recently Added Books",
+  "recently-updated-series": "Recently Updated Series",
+  "recently-read": "Recently Read",
+};
+
 export interface HomeLayoutEntry {
   id: HomeSectionId;
   /** `half` shares a row with a neighbouring half on wide screens. */

@@ -1,4 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useUserPreferencesStore } from "@/store/userPreferencesStore";
 import { renderWithProviders } from "@/test/utils";
@@ -86,5 +87,41 @@ describe("Home Component", () => {
       expect(recommendedSection).toBeInTheDocument();
       expect(recommendedSection).toHaveTextContent("Recommended: all");
     });
+  });
+
+  it("swaps the sections for the layout editor and back", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Home />);
+
+    await user.click(await screen.findByRole("button", { name: "Customise" }));
+    expect(
+      screen.getByRole("list", { name: "Sections on Home" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("recommended-section")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Customise" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByTestId("recommended-section")).toBeInTheDocument();
+    expect(
+      useUserPreferencesStore.getState().preferences["home.layout"],
+    ).toBeUndefined();
+  });
+
+  it("stores the arranged layout and shows Home with it", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Home />);
+
+    await user.click(await screen.findByRole("button", { name: "Customise" }));
+    await user.click(screen.getByRole("button", { name: "Hide On Deck" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(
+      useUserPreferencesStore
+        .getState()
+        .preferences["home.layout"]?.find((e) => e.id === "on-deck")?.hidden,
+    ).toBe(true);
+    expect(layoutItems()).toContain("on-deck:full:hidden");
   });
 });
