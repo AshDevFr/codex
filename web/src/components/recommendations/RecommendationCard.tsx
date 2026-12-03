@@ -296,7 +296,6 @@ export function RecommendationCard({
             <Button
               size="compact-xs"
               variant="light"
-              color="blue"
               leftSection={<IconLibrary size={14} />}
               component={Link}
               to={`/series/${codexSeriesId}`}

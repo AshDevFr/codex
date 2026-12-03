@@ -172,7 +172,7 @@ export function AccessGroupsSettings() {
             fw={500}
             component={Link}
             to={`/settings/access-groups/${group.id}`}
-            c="blue"
+            c="var(--accent-text)"
             td="none"
             style={{ cursor: "pointer" }}
           >

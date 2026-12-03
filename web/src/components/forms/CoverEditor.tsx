@@ -280,9 +280,7 @@ export function CoverEditor({
                 p="xs"
                 style={{
                   cursor: "pointer",
-                  borderColor: cover.isSelected
-                    ? "var(--mantine-color-blue-6)"
-                    : undefined,
+                  borderColor: cover.isSelected ? "var(--accent)" : undefined,
                   borderWidth: cover.isSelected ? 2 : 1,
                 }}
                 onClick={() => {
@@ -305,7 +303,7 @@ export function CoverEditor({
                       {getCoverSourceLabel(cover.source)}
                     </Text>
                     {cover.isSelected && (
-                      <Text size="xs" c="blue" fw={500}>
+                      <Text size="xs" c="var(--accent-text)" fw={500}>
                         Selected
                       </Text>
                     )}

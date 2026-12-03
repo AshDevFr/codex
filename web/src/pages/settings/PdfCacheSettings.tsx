@@ -298,7 +298,6 @@ export function PdfCacheSettings() {
                 <>
                   <Button
                     variant="light"
-                    color="blue"
                     leftSection={<IconTrash size={16} />}
                     onClick={() => setCleanupModalOpened(true)}
                   >
@@ -621,7 +620,6 @@ export function PdfCacheSettings() {
                 Cancel
               </Button>
               <Button
-                color="blue"
                 loading={triggerCleanupMutation.isPending}
                 onClick={() => triggerCleanupMutation.mutate()}
               >

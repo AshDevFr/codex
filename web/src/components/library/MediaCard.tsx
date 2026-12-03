@@ -417,7 +417,7 @@ export const MediaCard = memo(function MediaCard({
           boxSizing: "border-box", // Include border in width calculation
           animation: isNew ? "fadeIn 0.5s ease-in" : undefined,
           border: isNew
-            ? "1px solid var(--mantine-color-blue-6)"
+            ? "1px solid var(--accent)"
             : isSelected
               ? "1px solid var(--mantine-color-orange-6)"
               : undefined,

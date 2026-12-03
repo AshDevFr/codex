@@ -225,7 +225,6 @@ export function CleanupSettings() {
               <>
                 <Button
                   variant="light"
-                  color="blue"
                   leftSection={<IconTrash size={16} />}
                   onClick={() => setAsyncCleanupModalOpened(true)}
                 >
@@ -338,7 +337,6 @@ export function CleanupSettings() {
                 Cancel
               </Button>
               <Button
-                color="blue"
                 loading={triggerCleanupMutation.isPending}
                 onClick={() => triggerCleanupMutation.mutate()}
               >

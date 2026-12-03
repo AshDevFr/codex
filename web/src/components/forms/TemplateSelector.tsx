@@ -126,7 +126,7 @@ function TemplateCard({
       style={{
         cursor: "pointer",
         borderColor: isSelected
-          ? "var(--mantine-color-blue-6)"
+          ? "var(--accent)"
           : isCurrent
             ? "var(--mantine-color-green-6)"
             : undefined,

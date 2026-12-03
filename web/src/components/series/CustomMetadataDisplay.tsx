@@ -209,7 +209,7 @@ export function CustomMetadataDisplay({
               href={href}
               target={href?.startsWith("http") ? "_blank" : undefined}
               rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
-              c="blue"
+              c="var(--accent-text)"
               size="sm"
               style={{ textDecoration: "underline" }}
             >

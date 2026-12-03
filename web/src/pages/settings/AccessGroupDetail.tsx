@@ -255,7 +255,6 @@ function MembersSection({
             <Tooltip label="Add member">
               <ActionIcon
                 variant="filled"
-                color="blue"
                 size="lg"
                 onClick={() =>
                   selectedUserId && addMemberMutation.mutate(selectedUserId)
@@ -385,7 +384,6 @@ function OidcMappingsSection({
           <Tooltip label="Add mapping">
             <ActionIcon
               variant="filled"
-              color="blue"
               size="lg"
               onClick={() =>
                 oidcGroupName.trim() &&

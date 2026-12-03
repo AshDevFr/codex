@@ -162,7 +162,7 @@ export function UserSharingTagGrants({
               component="a"
               href="/settings/sharing-tags"
               size="sm"
-              c="blue"
+              c="var(--accent-text)"
               td="underline"
             >
               Create sharing tags
@@ -248,7 +248,6 @@ export function UserSharingTagGrants({
             <Tooltip label="Add grant">
               <ActionIcon
                 variant="filled"
-                color="blue"
                 size="lg"
                 onClick={handleAddGrant}
                 disabled={!selectedTagId || setGrantMutation.isPending}

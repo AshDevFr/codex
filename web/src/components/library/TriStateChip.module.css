@@ -88,15 +88,15 @@
 
 /* State: include — filled blue. */
 .badge[data-state="include"] {
-  background-color: var(--mantine-color-blue-7);
-  border-color: var(--mantine-color-blue-7);
+  background-color: var(--mantine-primary-color-7);
+  border-color: var(--mantine-primary-color-7);
   color: var(--mantine-color-white);
 }
 
 @media (hover: hover) {
   .button:hover:not([data-disabled]) .badge[data-state="include"] {
-    background-color: var(--mantine-color-blue-6);
-    border-color: var(--mantine-color-blue-6);
+    background-color: var(--mantine-primary-color-6);
+    border-color: var(--mantine-primary-color-6);
   }
 }
 
@@ -162,8 +162,8 @@
 
 .statusDotBlue {
   background-color: light-dark(
-    var(--mantine-color-blue-6),
-    var(--mantine-color-blue-4)
+    var(--mantine-primary-color-6),
+    var(--mantine-primary-color-4)
   );
 }
 

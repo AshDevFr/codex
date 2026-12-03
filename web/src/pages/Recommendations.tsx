@@ -210,7 +210,7 @@ export function Recommendations() {
               <Text
                 component="a"
                 href="/settings/integrations"
-                c="blue"
+                c="var(--accent-text)"
                 td="underline"
                 span
               >
@@ -330,7 +330,6 @@ export function Recommendations() {
           <Alert
             icon={<Loader size={16} />}
             title="Generating recommendations"
-            color="blue"
             variant="light"
           >
             Your recommendations are being generated. This page will update

@@ -103,7 +103,6 @@ export function ReleasesBulkActionBar({
             <Button
               size="xs"
               variant="light"
-              color="blue"
               leftSection={<IconRefresh size={14} />}
               loading={isPending}
               onClick={() => onAction("reset")}

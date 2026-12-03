@@ -263,7 +263,7 @@ export function MetadataPreview({
           {preview.externalUrl && (
             <Text
               size="xs"
-              c="blue"
+              c="var(--accent-text)"
               component="a"
               href={preview.externalUrl}
               target="_blank"
@@ -492,7 +492,7 @@ function ValueDisplay({
           fallbackSrc="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='170'%3E%3Crect fill='%23333' width='120' height='170'/%3E%3Ctext fill='%23666' font-family='sans-serif' font-size='12' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3ENo Cover%3C/text%3E%3C/svg%3E"
           style={{
             border: highlight
-              ? "2px solid var(--mantine-color-blue-6)"
+              ? "2px solid var(--accent)"
               : "1px solid var(--mantine-color-dark-4)",
           }}
         />
