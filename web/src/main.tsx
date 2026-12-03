@@ -10,7 +10,8 @@ import { MotionProvider } from "./lib/motion/MotionProvider";
 import { initObservability } from "./lib/observability";
 import { installOutboxDrainListeners } from "./lib/offline/outbox";
 import { recoverAndFlushSessions } from "./lib/reading/recoverSessions";
-import { cssVariablesResolver, theme } from "./theme";
+import { usePaletteTheme } from "./paletteTheme";
+import { cssVariablesResolver } from "./theme";
 
 // Import Mantine styles
 import "@mantine/core/styles.css";
@@ -76,27 +77,37 @@ void recoverAndFlushSessions();
 // the SDK bundle in the first place.
 void initObservability();
 
+// The Mantine provider, themed with the palette the user chose. The
+// preference store is restored from local storage before the first render,
+// so a returning user does not see the default palette flash by.
+function ThemedApp() {
+  const paletteTheme = usePaletteTheme();
+  return (
+    <MantineProvider
+      theme={paletteTheme}
+      defaultColorScheme="dark"
+      cssVariablesResolver={cssVariablesResolver}
+    >
+      <MotionProvider>
+        <ThemeSync />
+        <Notifications zIndex={10000} />
+        {import.meta.env.PROD && <PwaUpdatePrompt />}
+        {import.meta.env.PROD && <InstallPrompt />}
+        <QueryClientProvider client={queryClient}>
+          <App />
+        </QueryClientProvider>
+      </MotionProvider>
+    </MantineProvider>
+  );
+}
+
 // Start the application after mocking is ready
 enableMocking().then(() => {
   const rootElement = document.getElementById("root");
   if (rootElement) {
     createRoot(rootElement).render(
       <StrictMode>
-        <MantineProvider
-          theme={theme}
-          defaultColorScheme="dark"
-          cssVariablesResolver={cssVariablesResolver}
-        >
-          <MotionProvider>
-            <ThemeSync />
-            <Notifications zIndex={10000} />
-            {import.meta.env.PROD && <PwaUpdatePrompt />}
-            {import.meta.env.PROD && <InstallPrompt />}
-            <QueryClientProvider client={queryClient}>
-              <App />
-            </QueryClientProvider>
-          </MotionProvider>
-        </MantineProvider>
+        <ThemedApp />
       </StrictMode>,
     );
   }

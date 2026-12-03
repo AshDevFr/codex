@@ -268,3 +268,21 @@ export function resolvePalette(selected: unknown, custom: unknown): Palette {
     ),
   };
 }
+
+/**
+ * The accent as text for a palette: readable on the panel and on the tiles
+ * and chips that sit on it, which take more tint than the panel does.
+ */
+export function accentTextFor(palette: Palette, scheme: Scheme): string {
+  const towards = scheme === "dark" ? "#ffffff" : "#000000";
+  const surfaces = TEXT_SURFACES.map((surface) =>
+    paletteSurface(palette, scheme, surface),
+  );
+  for (let step = 0; step <= 20; step += 1) {
+    const candidate = mixHex(towards, palette.accent, step / 20);
+    if (surfaces.every((bg) => contrastRatio(candidate, bg) >= AA)) {
+      return candidate;
+    }
+  }
+  return towards;
+}

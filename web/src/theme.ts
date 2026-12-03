@@ -61,6 +61,47 @@ const tinted = (base: string, factor: number): string =>
 // How much of the tint each surface takes. Smaller surfaces sitting on a
 // panel take more so they stay distinguishable as the tint rises; borders
 // take the most so the outline carries the palette.
+/** What a palette contributes to the theme; see `palette.ts`. */
+interface ThemePalette {
+  accent: string;
+  tintDark: number;
+  tintLight: number;
+}
+
+// Set by `paletteTheme.ts`, which is the only place that knows how to turn
+// an accent into a readable text colour. It is passed in through `other`
+// so this file does not import the palette module, which imports this one.
+interface PaletteOther {
+  palette?: ThemePalette;
+  accentText?: { dark: string; light: string };
+}
+
+// A palette overrides the tint and replaces the fixed accent-text mix with
+// a colour measured to be readable. Without one, the defaults above stand.
+const paletteVariables = (
+  theme: { other?: unknown },
+  scheme: "dark" | "light",
+): Record<string, string> => {
+  const { palette, accentText } = (theme.other ?? {}) as PaletteOther;
+  if (!palette) return {};
+  return {
+    "--tint": `${scheme === "dark" ? palette.tintDark : palette.tintLight}%`,
+    // The component library colours links and the text of light, subtle
+    // and outline controls from a fixed shade of the primary colour, which
+    // is unreadable for a pale accent on white or a dark one on charcoal.
+    // Point them at the measured colour instead.
+    ...(accentText
+      ? {
+          "--accent-text": accentText[scheme],
+          "--mantine-color-anchor": accentText[scheme],
+          "--mantine-color-accent-text": accentText[scheme],
+          "--mantine-color-accent-light-color": accentText[scheme],
+          "--mantine-color-accent-outline": accentText[scheme],
+        }
+      : {}),
+  };
+};
+
 export const SURFACE_TINT_FACTORS = {
   page: 0.6,
   panel: 1,
@@ -265,7 +306,7 @@ export const theme = createTheme({
 // overriding the two inputs on the root element recomputes everything.
 // Setting them on a descendant does not: the derived values are already
 // computed by the time they inherit.
-export const cssVariablesResolver: CSSVariablesResolver = (_theme) => ({
+export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
   variables: {
     "--accent": "var(--mantine-primary-color-filled)",
     "--tint": "0%",
@@ -295,6 +336,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (_theme) => ({
     ...tintedSurfaces(panelBases.light),
     "--accent-soft": "color-mix(in srgb, var(--accent) 12%, transparent)",
     "--accent-text": "color-mix(in srgb, var(--accent) 85%, #000000)",
+    ...paletteVariables(theme, "light"),
     "--panel-shadow-flat": PANEL_EDGE_LIGHT,
     "--panel-shadow": `${PANEL_EDGE_LIGHT}, 0 10px 28px rgba(15, 23, 42, 0.08)`,
 
@@ -364,6 +406,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (_theme) => ({
     ...tintedSurfaces(panelBases.dark),
     "--accent-soft": "color-mix(in srgb, var(--accent) 22%, transparent)",
     "--accent-text": "color-mix(in srgb, var(--accent) 45%, #ffffff)",
+    ...paletteVariables(theme, "dark"),
     "--panel-shadow-flat": PANEL_EDGE_DARK,
     "--panel-shadow": `${PANEL_EDGE_DARK}, 0 10px 28px rgba(0, 0, 0, 0.35)`,
 
