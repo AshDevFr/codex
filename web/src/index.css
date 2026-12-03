@@ -453,12 +453,6 @@ body {
     box-shadow: var(--panel-shadow);
   }
 
-  /* A collapsed sidebar is translated just off screen; its drop shadow is
-     wide enough to reach back in, so drop it while hidden. */
-  [data-desktop-nav="closed"] .mantine-AppShell-navbar {
-    box-shadow: none;
-  }
-
   .mantine-AppShell-header {
     top: calc(var(--shell-safe-top) + var(--shell-inset));
     height: var(--app-shell-header-height, 64px);

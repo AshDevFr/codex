@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders, screen, userEvent } from "@/test/utils";
 import {
   AppLayout,
   HEADER_BOTTOM,
+  RAIL_WIDTH,
   SHELL_INSET,
   SIDEBAR_WIDTH,
 } from "./AppLayout";
@@ -10,7 +11,9 @@ import {
 // The sidebar and banners pull in most of the app's data layer; this file
 // is about the shell around them.
 vi.mock("./Sidebar", () => ({
-  Sidebar: () => <nav data-testid="sidebar" />,
+  Sidebar: ({ rail }: { rail?: boolean }) => (
+    <nav data-testid="sidebar" data-rail={rail ? "true" : "false"} />
+  ),
 }));
 vi.mock("./PluginStatusBanner", () => ({ PluginStatusBanner: () => null }));
 vi.mock("./OfflineBanner", () => ({ OfflineBanner: () => null }));
@@ -32,6 +35,10 @@ const shell = () => {
 };
 
 describe("AppLayout", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
   it("renders header, sidebar and page content", () => {
     renderWithProviders(
       <AppLayout>
@@ -41,6 +48,43 @@ describe("AppLayout", () => {
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByTestId("sidebar")).toBeInTheDocument();
     expect(screen.getByText("page content")).toBeInTheDocument();
+  });
+
+  it("collapses the desktop sidebar to an icon rail, not out of sight", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <AppLayout>
+        <p>page</p>
+      </AppLayout>,
+    );
+    expect(screen.getByTestId("sidebar")).toHaveAttribute("data-rail", "false");
+
+    await user.click(screen.getByRole("button", { name: "Toggle sidebar" }));
+
+    expect(screen.getByTestId("sidebar")).toHaveAttribute("data-rail", "true");
+    // The rail is narrower than the sidebar but wide enough for a 44px
+    // target with room either side.
+    expect(RAIL_WIDTH).toBeGreaterThanOrEqual(64);
+    expect(RAIL_WIDTH).toBeLessThan(SIDEBAR_WIDTH);
+  });
+
+  it("remembers a collapsed sidebar across page loads", async () => {
+    const user = userEvent.setup();
+    const first = renderWithProviders(
+      <AppLayout>
+        <p>page</p>
+      </AppLayout>,
+    );
+    await user.click(screen.getByRole("button", { name: "Toggle sidebar" }));
+    first.unmount();
+
+    renderWithProviders(
+      <AppLayout>
+        <p>page</p>
+      </AppLayout>,
+    );
+    expect(shell()).toHaveAttribute("data-desktop-nav", "closed");
+    expect(screen.getByTestId("sidebar")).toHaveAttribute("data-rail", "true");
   });
 
   it("starts with the desktop sidebar open and collapses it on toggle", async () => {
