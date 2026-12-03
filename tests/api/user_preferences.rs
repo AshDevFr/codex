@@ -38,6 +38,95 @@ async fn create_user_and_token(
 }
 
 // ============================================================================
+// Appearance and Home layout preferences
+// ============================================================================
+
+/// The web app stores the chosen palette, the user's custom palette and the
+/// Home layout as preferences. They must come back exactly as sent, since a
+/// second browser rebuilds the theme and the page from what it reads here.
+#[tokio::test]
+async fn test_appearance_and_home_layout_preferences_round_trip() {
+    let (db, _temp_dir) = setup_test_db().await;
+
+    let state = create_test_auth_state(db.clone()).await;
+    let (_, token) = create_user_and_token(&db, &state, "testuser", false).await;
+
+    let sent = [
+        ("ui.palette", json!("custom")),
+        (
+            "ui.palette_custom",
+            json!({
+                "base": "charcoal-ember",
+                "accent": "#f26a1b",
+                "tintDark": 4,
+                "tintLight": 2.5
+            }),
+        ),
+        (
+            "home.layout",
+            json!([
+                {"id": "keep_reading", "width": "full"},
+                {"id": "recently_added_series", "width": "half"},
+                {"id": "recently_added_books", "width": "half"},
+                {"id": "on_deck", "width": "full", "hidden": true}
+            ]),
+        ),
+    ];
+
+    for (key, value) in &sent {
+        let app = create_test_router(state.clone()).await;
+        let body = SetPreferenceRequest {
+            value: value.clone(),
+        };
+        let request =
+            put_json_request_with_auth(&format!("/api/v1/user/preferences/{key}"), &body, &token);
+        let (status, response): (StatusCode, Option<UserPreferenceDto>) =
+            make_json_request(app, request).await;
+        assert_eq!(status, StatusCode::OK, "setting {key}");
+        assert_eq!(&response.unwrap().value, value, "echo of {key}");
+    }
+
+    let app = create_test_router(state.clone()).await;
+    let request = get_request_with_auth("/api/v1/user/preferences", &token);
+    let (status, response): (StatusCode, Option<UserPreferencesResponse>) =
+        make_json_request(app, request).await;
+    assert_eq!(status, StatusCode::OK);
+    let stored: HashMap<String, serde_json::Value> = response
+        .unwrap()
+        .preferences
+        .into_iter()
+        .map(|p| (p.key, p.value))
+        .collect();
+    for (key, value) in &sent {
+        assert_eq!(stored.get(*key), Some(value), "stored {key}");
+    }
+
+    // Clearing the custom palette and resetting the layout are stored too,
+    // not dropped: null and an empty list are the values the app sends.
+    for (key, value) in [
+        ("ui.palette_custom", json!(null)),
+        ("home.layout", json!([])),
+    ] {
+        let app = create_test_router(state.clone()).await;
+        let body = SetPreferenceRequest {
+            value: value.clone(),
+        };
+        let request =
+            put_json_request_with_auth(&format!("/api/v1/user/preferences/{key}"), &body, &token);
+        let (status, _): (StatusCode, Option<UserPreferenceDto>) =
+            make_json_request(app, request).await;
+        assert_eq!(status, StatusCode::OK, "clearing {key}");
+
+        let app = create_test_router(state.clone()).await;
+        let request = get_request_with_auth(&format!("/api/v1/user/preferences/{key}"), &token);
+        let (status, response): (StatusCode, Option<UserPreferenceDto>) =
+            make_json_request(app, request).await;
+        assert_eq!(status, StatusCode::OK, "reading cleared {key}");
+        assert_eq!(response.unwrap().value, value, "cleared {key}");
+    }
+}
+
+// ============================================================================
 // Get All Preferences Tests
 // ============================================================================
 
