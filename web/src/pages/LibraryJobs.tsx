@@ -48,7 +48,7 @@ export function LibraryJobsPage() {
 
   if (library.isLoading) {
     return (
-      <Container size="xl" py="xl">
+      <Container fluid px={0} py="md">
         <Center>
           <Loader />
         </Center>
@@ -74,7 +74,7 @@ export function LibraryJobsPage() {
   };
 
   return (
-    <Container size="lg" py="xl">
+    <Container fluid px={0} py="md">
       <Stack gap="lg">
         <Breadcrumbs>
           <Anchor onClick={() => navigate("/libraries")} component="button">

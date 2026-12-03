@@ -237,11 +237,16 @@ body {
   .mantine-Modal-content {
     background-color: #ffffff;
   }
+}
 
-  /* Paper component */
-  .mantine-Paper-root {
-    background-color: #ffffff;
-  }
+/* Papers are panel surfaces too: same fill and, when bordered, the same
+   edge colour, so they take the palette's tint with everything else. */
+.mantine-Paper-root {
+  background-color: var(--panel-bg);
+}
+
+.mantine-Paper-root[data-with-border] {
+  border-color: var(--panel-border);
 }
 
 /* Dark theme - ensure consistent dark styling.
@@ -314,6 +319,18 @@ body {
   .mantine-Card-root {
     box-shadow: var(--panel-shadow-flat);
   }
+}
+
+/* A card that holds only a table has no padding of its own, so row
+   separators and selected-row fills run edge to edge. The outer cells
+   then carry the inset, or the first column's text would sit against the
+   card's rounded edge. */
+[data-table-card] .mantine-Table-table :where(th, td):first-child {
+  padding-inline-start: var(--mantine-spacing-md);
+}
+
+[data-table-card] .mantine-Table-table :where(th, td):last-child {
+  padding-inline-end: var(--mantine-spacing-md);
 }
 
 /* Menu / Popover dropdowns float above cards; lift them on the shadow

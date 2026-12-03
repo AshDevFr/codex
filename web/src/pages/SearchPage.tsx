@@ -263,7 +263,7 @@ export function SearchPage() {
   }, [activeSortOptions, state.query]);
 
   return (
-    <Container size="xl" py="xl">
+    <Container fluid px={0} py="md">
       <Stack gap="md">
         <Group justify="space-between" align="flex-end">
           <Title order={1}>Search</Title>
