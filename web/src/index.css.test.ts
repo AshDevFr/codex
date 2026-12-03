@@ -83,3 +83,65 @@ describe("index.css card surfaces", () => {
     expect(css).not.toMatch(/--shadow-card-(mobile|desktop)/);
   });
 });
+
+describe("index.css app shell", () => {
+  // The block that turns sidebar and header into floating panels. Scoped to
+  // the navbar breakpoint so phones keep an edge-to-edge shell.
+  const desktop =
+    /@media \(min-width: 48em\)\s*\{([\s\S]*?)\n\}\n/.exec(css)?.[1] ?? "";
+  const desktopRule = (selector: string): string => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return (
+      new RegExp(`\\n\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(desktop)?.[1] ?? ""
+    );
+  };
+
+  it("paints the page background from the page token", () => {
+    expect(css).toMatch(/\nbody\s*\{[^}]*background-color:\s*var\(--page-bg\)/);
+    expect(css).toMatch(
+      /\.mantine-AppShell-main\s*\{[^}]*background-color:\s*var\(--page-bg\)/,
+    );
+  });
+
+  it("insets the shell by 12px from the navbar breakpoint up only", () => {
+    expect(css).toMatch(/:root\s*\{[^}]*--shell-inset:\s*0px/);
+    expect(desktop).toMatch(/--shell-inset:\s*12px/);
+  });
+
+  it("floats the sidebar as a panel on desktop", () => {
+    const navbar = desktopRule(".mantine-AppShell-navbar");
+    expect(navbar).toMatch(/border-radius:\s*var\(--panel-radius\)/);
+    expect(navbar).toMatch(/box-shadow:\s*var\(--panel-shadow\)/);
+    expect(navbar).toMatch(/border:\s*1px solid var\(--panel-border\)/);
+    expect(navbar).toMatch(/var\(--shell-inset\)/);
+  });
+
+  it("floats the header as a panel beside the sidebar on desktop", () => {
+    const header = desktopRule(".mantine-AppShell-header");
+    expect(header).toMatch(/border-radius:\s*var\(--panel-radius\)/);
+    expect(header).toMatch(/box-shadow:\s*var\(--panel-shadow\)/);
+    expect(header).toMatch(/background-color:\s*var\(--panel-bg\)/);
+    expect(header).toMatch(
+      /margin-inline-start:\s*calc\(\s*var\(--app-shell-navbar-offset, 0px\) \+\s*var\(--shell-inset\)\s*\)/,
+    );
+  });
+
+  it("adds the inset to the safe-area padding instead of replacing it", () => {
+    expect(desktop).toMatch(/var\(--shell-safe-top\)/);
+    expect(css).toMatch(
+      /@media \(display-mode: standalone\)\s*\{[\s\S]*?--shell-safe-top:\s*env\(safe-area-inset-top, 0px\)/,
+    );
+  });
+
+  it("hides the collapsed sidebar's shadow so it does not leak on screen", () => {
+    expect(desktop).toMatch(
+      /\[data-desktop-nav="closed"\]\s*\.mantine-AppShell-navbar\s*\{[^}]*box-shadow:\s*none/,
+    );
+  });
+
+  it("marks the active nav item with the soft accent", () => {
+    expect(css).toMatch(
+      /\.mantine-NavLink-root\[data-active="true"\]\s*\{[^}]*background-color:\s*var\(--accent-soft\)/,
+    );
+  });
+});

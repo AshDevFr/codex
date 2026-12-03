@@ -7,11 +7,13 @@
      the same surface and let space + the active state do the grouping.
    - Every NavLink (top-level + Settings sub-items) becomes a rounded pill
      so hover and active read as soft shapes, not full-bleed rectangles.
+   - The active row is filled with `--accent-soft`, so it follows the
+     palette.
    - A 3px accent bar punches inward from the leading edge of *top-level*
      active rows (direct children of `.navStack`). Sub-items skip the bar
      so the Settings indent stays clean.
    - Inactive leading icons fade to ~0.6 opacity; active icons go to full
-     opacity and the filled primary color, giving the active row a punch
+     opacity and the accent text colour, giving the active row a punch
      that the previous color-only treatment lacked.
    - `.footer` pins Logout + version to the bottom with a hairline above.
    - Mobile (under the `sm` breakpoint, matches `MOBILE_MEDIA_QUERY`):
@@ -41,7 +43,47 @@
    full-bleed rectangle. The Mantine `--nl-bg` (translucent primary) is
    still what fills the pill; we just round it. */
 .navStack :global(.mantine-NavLink-root) {
-  border-radius: 8px;
+  border-radius: 10px;
+}
+
+/* The active row is filled with the soft accent (index.css); its label
+   goes to full text colour and a heavier weight so it does not rely on
+   the tint alone. */
+.navStack
+  :global(.mantine-NavLink-root)[data-active="true"]
+  :global(.mantine-NavLink-label) {
+  color: var(--mantine-color-text);
+  font-weight: 600;
+}
+
+/* Group labels inside the Settings section: small uppercase captions. */
+.navStack :global(.mantine-Divider-label) {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+}
+
+/* App name at the top of the desktop sidebar. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 8px var(--mantine-spacing-md);
+}
+
+.brandMark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background-color: var(--accent);
+  color: var(--mantine-primary-color-contrast);
 }
 
 /* Top-level rows host the accent-bar pseudo-element. Sub-items live inside
@@ -69,7 +111,7 @@
   > :global(.mantine-NavLink-root)[data-active="true"]:not(
     [data-no-accent]
   )::before {
-  background-color: var(--mantine-color-primary-filled);
+  background-color: var(--accent);
 }
 
 /* Icon two-state. Opacity carries the inactive/active distinction (color
@@ -88,7 +130,7 @@
   :global(.mantine-NavLink-root)[data-active="true"]
   :global(.mantine-NavLink-section)[data-position="left"] {
   opacity: 1;
-  color: var(--mantine-color-primary-filled);
+  color: var(--accent-text);
 }
 
 /* Footer: pinned via `margin-top: auto` (the Mantine `AppShell.Section`

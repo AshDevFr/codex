@@ -32,11 +32,23 @@
   /* Motion easings shared with `src/lib/motion/easings.ts`. */
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Gap between the viewport edge and the floating sidebar / header, and
+     between the two. Zero on phones, where the shell runs edge to edge;
+     raised at the navbar breakpoint in the "App shell" section. */
+  --shell-inset: 0px;
+  /* Status-bar inset of an installed PWA; zero in a browser tab. A plain
+     variable so the shell rules can add it to the inset in one `calc()`. */
+  --shell-safe-top: 0px;
 }
 
 body {
   margin: 0;
   min-width: 320px;
+  /* The page sits behind every panel, so it takes the page token rather
+     than Mantine's body colour (which stays the surface for inputs and
+     other Mantine internals). */
+  background-color: var(--page-bg);
   /* `100vh` on iOS Chrome reports the *large* viewport (the screen as it
      would look with the URL bar and bottom nav hidden), so a body sized
      to 100vh extends past the visible area while those chrome bars are on
@@ -74,6 +86,10 @@ body {
    and bottom bar already apply their own safe-area padding, so they remain
    immersive. */
 @media (display-mode: standalone) {
+  :root {
+    --shell-safe-top: env(safe-area-inset-top, 0px);
+  }
+
   /* Grow the header to include the status-bar inset visually, AND push
      Mantine's main + navbar offset variable so the page content (Home
      title, Series/Book breadcrumbs, etc.) slides below the now-taller
@@ -175,30 +191,31 @@ body {
   }
 }
 
+/* Shell surfaces, same rule in both schemes because the tokens already
+   differ per scheme. Kept outside the colour-scheme blocks below on
+   purpose: those are more specific, and a background set there would beat
+   the translucent phone drawer and the floating desktop panels further
+   down. */
+.mantine-AppShell-main {
+  background-color: var(--page-bg);
+}
+
+.mantine-AppShell-navbar {
+  background-color: var(--panel-bg);
+}
+
+/* Active navigation item: a soft fill of the accent, so it follows the
+   palette. */
+.mantine-NavLink-root[data-active="true"] {
+  background-color: var(--accent-soft);
+}
+
 /* Light theme improvements for Mantine components */
 [data-mantine-color-scheme="light"] {
-  /* AppShell main content area uses the warmed body background
-     (`--surface-1` = `#f7f7f9`) so pure-white cards separate slightly more
-     from the page than they would against a cooler gray. */
-  .mantine-AppShell-main {
-    background-color: var(--app-shell-main-bg);
-  }
-
-  /* Navbar/Sidebar background. Right edge is now a soft shadow (see the
-     "Depth refresh" section). */
-  .mantine-AppShell-navbar {
-    background-color: #ffffff;
-  }
-
   /* Card surface follows the panel token; the edge treatment is
      consolidated below. */
   .mantine-Card-root {
     background-color: var(--card-bg);
-  }
-
-  /* NavLink active state - more visible in light mode */
-  .mantine-NavLink-root[data-active="true"] {
-    background-color: #e7f5ff;
   }
 
   /* Input fields - ensure good contrast */
@@ -228,18 +245,9 @@ body {
 }
 
 /* Dark theme - ensure consistent dark styling.
-   Every dark-mode surface here is sourced from tokens
-   (`--mantine-color-body` for the shell, `--card-bg` = `--panel-bg` for
-   cards) so no element carries its own hex literal. */
+   Surfaces are sourced from tokens (`--card-bg` = `--panel-bg`) so no
+   element carries its own hex literal. */
 [data-mantine-color-scheme="dark"] {
-  .mantine-AppShell-main {
-    background-color: var(--mantine-color-body);
-  }
-
-  .mantine-AppShell-navbar {
-    background-color: var(--mantine-color-body);
-  }
-
   .mantine-Card-root {
     background-color: var(--card-bg);
   }
@@ -263,11 +271,7 @@ body {
      The colour-scheme blocks above must not set a header background: they
      are more specific than this rule and would make it opaque, leaving the
      blur with nothing to show through. */
-  background-color: color-mix(
-    in srgb,
-    var(--mantine-color-body) 75%,
-    transparent
-  );
+  background-color: color-mix(in srgb, var(--panel-bg) 75%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
 }
@@ -275,7 +279,7 @@ body {
 @supports not (backdrop-filter: blur(20px)) {
   /* Restore opaque background when blur isn't supported. */
   .mantine-AppShell-header {
-    background-color: var(--mantine-color-body);
+    background-color: var(--panel-bg);
   }
 }
 
@@ -284,26 +288,15 @@ body {
   .mantine-AppShell-header {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background-color: var(--mantine-color-body);
+    background-color: var(--panel-bg);
   }
 }
 
-/* biome-ignore lint/style/noDescendingSpecificity: only adds border/shadow; the colour-scheme blocks above set background-color alone */
 .mantine-AppShell-navbar {
-  /* Replace the right border with a hairline + soft right-side shadow so
-     the sidebar reads as a layer above the main content. */
+  /* No drawn edge on the phone drawer, which covers the full width. From
+     the navbar breakpoint up the sidebar is a floating panel and gets its
+     edge in the "App shell" section. */
   border-right: none;
-  box-shadow:
-    1px 0 0 var(--surface-border-hairline),
-    4px 0 12px rgba(0, 0, 0, 0.04);
-}
-
-[data-mantine-color-scheme="dark"] .mantine-AppShell-navbar {
-  /* Dark mode needs a bit more punch on the cast shadow to stay visible
-     against the near-body backdrop. */
-  box-shadow:
-    1px 0 0 var(--surface-border-hairline),
-    4px 0 12px rgba(0, 0, 0, 0.32);
 }
 
 /* Cards take the panel edge: a top highlight, a 1px outer ring and a soft
@@ -363,18 +356,14 @@ body {
    sidebar) keeps its opaque background. */
 @media (max-width: 47.99em) {
   .mantine-AppShell-navbar {
-    background-color: color-mix(
-      in srgb,
-      var(--mantine-color-body) 80%,
-      transparent
-    );
+    background-color: color-mix(in srgb, var(--panel-bg) 80%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     backdrop-filter: blur(20px) saturate(180%);
   }
 
   @supports not (backdrop-filter: blur(20px)) {
     .mantine-AppShell-navbar {
-      background-color: var(--mantine-color-body);
+      background-color: var(--panel-bg);
     }
   }
 }
@@ -383,7 +372,7 @@ body {
   .mantine-AppShell-navbar {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background-color: var(--mantine-color-body);
+    background-color: var(--panel-bg);
   }
 }
 
@@ -420,6 +409,91 @@ body {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background-color: var(--mantine-color-body);
+  }
+}
+
+/* ============================================
+   App shell: floating sidebar and header
+   ============================================
+   From the navbar breakpoint (`sm`, 48em) up, the sidebar and the header
+   are rounded panels held `--shell-inset` away from the viewport edge and
+   from each other. Below it the shell stays edge to edge: a phone has no
+   width to spare, and the sidebar there is a full-screen drawer.
+
+   Geometry: AppLayout tells Mantine the sidebar is `--shell-inset` wider
+   than it is drawn, so `--app-shell-navbar-offset` already spans "left
+   gap + sidebar". Header and content then only add one more inset, and
+   when the sidebar is collapsed (offset 0) they land one inset from the
+   edge with no special case.
+
+   Mantine declares its `--app-shell-*` variables on `:root`; redeclaring
+   one on `.mantine-AppShell-root` wins by proximity. */
+@media (min-width: 48em) {
+  :root {
+    --shell-inset: 12px;
+  }
+
+  /* Content starts below the header's bottom edge, which is now one inset
+     (plus any status-bar inset) lower than its height. */
+  .mantine-AppShell-root {
+    --app-shell-header-offset: calc(
+      var(--app-shell-header-height, 64px) +
+      var(--shell-safe-top) +
+      var(--shell-inset)
+    );
+  }
+
+  .mantine-AppShell-navbar {
+    top: calc(var(--shell-safe-top) + var(--shell-inset));
+    inset-inline-start: var(--shell-inset);
+    width: calc(var(--app-shell-navbar-width) - var(--shell-inset));
+    height: calc(100dvh - var(--shell-safe-top) - var(--shell-inset) * 2);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--panel-radius);
+    box-shadow: var(--panel-shadow);
+  }
+
+  /* A collapsed sidebar is translated just off screen; its drop shadow is
+     wide enough to reach back in, so drop it while hidden. */
+  [data-desktop-nav="closed"] .mantine-AppShell-navbar {
+    box-shadow: none;
+  }
+
+  .mantine-AppShell-header {
+    top: calc(var(--shell-safe-top) + var(--shell-inset));
+    height: var(--app-shell-header-height, 64px);
+    padding-top: 0;
+    margin-inline-start: calc(
+      var(--app-shell-navbar-offset, 0px) +
+      var(--shell-inset)
+    );
+    margin-inline-end: var(--shell-inset);
+    /* Opaque: a floating bar with page content blurred through it reads
+       as clutter, and the panel surface is the point of the design. */
+    background-color: var(--panel-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid var(--panel-border);
+    border-radius: var(--panel-radius);
+    box-shadow: var(--panel-shadow);
+  }
+
+  /* Page content scrolls underneath the fixed header. Without this strip
+     it would show in the gap above the header and behind its rounded top
+     corners. Sits just under the header and sidebar (z-index 100). */
+  .mantine-AppShell-main::before {
+    content: "";
+    position: fixed;
+    z-index: 99;
+    top: 0;
+    inset-inline: 0;
+    height: calc(
+      var(--shell-safe-top) +
+      var(--shell-inset) +
+      var(--panel-radius)
+    );
+    background-color: var(--page-bg);
+    pointer-events: none;
   }
 }
 

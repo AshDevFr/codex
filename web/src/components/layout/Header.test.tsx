@@ -72,3 +72,62 @@ describe("Header theme toggle", () => {
     expect(iconAfter?.className).not.toContain("theme-toggle-icon--spinning");
   });
 });
+
+describe("Header controls", () => {
+  it("exposes every control by its accessible name", () => {
+    renderHeader();
+
+    for (const name of [
+      "Open navigation",
+      "Toggle sidebar",
+      "Advanced search",
+      "Open search",
+      "Toggle color scheme",
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+    expect(screen.getByPlaceholderText("Search...")).toBeInTheDocument();
+  });
+
+  it("has no account control", () => {
+    // Profile and Logout live in the sidebar.
+    renderHeader();
+    expect(
+      screen.queryByRole("button", { name: /account|profile/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("calls the matching toggle for the sidebar and the phone navigation", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const toggleMobile = vi.fn();
+    const toggleDesktop = vi.fn();
+    renderWithProviders(
+      <AppShell>
+        <Header
+          mobileOpened={false}
+          toggleMobile={toggleMobile}
+          toggleDesktop={toggleDesktop}
+        />
+      </AppShell>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Toggle sidebar" }));
+    expect(toggleDesktop).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole("button", { name: "Open navigation" }));
+    expect(toggleMobile).toHaveBeenCalledTimes(1);
+  });
+
+  it("groups the round action buttons for shared styling", () => {
+    renderHeader();
+    const actions = screen.getByTestId("header-actions");
+    expect(actions).toContainElement(
+      screen.getByRole("button", { name: "Toggle color scheme" }),
+    );
+    expect(actions).toContainElement(
+      screen.getByRole("button", { name: "Advanced search" }),
+    );
+    expect(actions).not.toContainElement(
+      screen.getByRole("button", { name: "Toggle sidebar" }),
+    );
+  });
+});

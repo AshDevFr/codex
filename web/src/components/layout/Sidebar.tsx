@@ -17,6 +17,7 @@ import { notifications } from "@mantine/notifications";
 import {
   IconAlertTriangle,
   IconArrowsRightLeft,
+  IconBook,
   IconBookmark,
   IconBooks,
   IconBrush,
@@ -401,6 +402,16 @@ export function Sidebar({
           stays locked. Enabled only while the navbar is an open mobile overlay. */}
       <RemoveScroll enabled={scrollLocked} forwardProps>
         <AppShell.Navbar p="md">
+          {/* From `sm` up the sidebar is a full-height panel and carries
+              the app name; on phones the header shows it instead. */}
+          <AppShell.Section visibleFrom="sm" className={classes.brand}>
+            <span className={classes.brandMark} aria-hidden="true">
+              <IconBook size={18} stroke={2} />
+            </span>
+            <Text fz={18} fw={700} lts="-0.01em" truncate>
+              {appName}
+            </Text>
+          </AppShell.Section>
           <AppShell.Section
             grow
             ref={navSectionRef}
@@ -888,7 +899,7 @@ export function Sidebar({
                 marginLeft: "calc(var(--mantine-spacing-md) * -1)",
                 marginRight: "calc(var(--mantine-spacing-md) * -1)",
                 background:
-                  "linear-gradient(to top, var(--mantine-color-body), transparent)",
+                  "linear-gradient(to top, var(--panel-bg), transparent)",
                 pointerEvents: "none",
                 flexShrink: 0,
                 zIndex: 1,
