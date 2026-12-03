@@ -1,28 +1,32 @@
-import {
-  ActionIcon,
-  Anchor,
-  Box,
-  Group,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
+import { ActionIcon, Anchor, Box } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { SectionPanel } from "@/components/ui";
 import classes from "./HorizontalCarousel.module.css";
 
 interface HorizontalCarouselProps {
   title: string;
   subtitle?: string;
+  /** Icon for the panel header's accent tile. */
+  icon?: ReactNode;
+  /** Total number of items in the feed, when the source reports one. */
+  count?: number;
   /** When set, renders a "See all" link in the header pointing at this route. */
   seeAllLink?: string;
   children: ReactNode;
 }
 
+/**
+ * A panel holding one horizontally scrolling row of cards, with scroll
+ * buttons in the panel header.
+ */
+
 export function HorizontalCarousel({
   title,
   subtitle,
+  icon,
+  count,
   seeAllLink,
   children,
 }: HorizontalCarouselProps) {
@@ -57,45 +61,41 @@ export function HorizontalCarousel({
   }, []);
 
   return (
-    <Stack gap="sm">
-      <Group justify="space-between" align="flex-end">
-        <Box>
-          <Title order={2}>{title}</Title>
-          {subtitle && (
-            <Text size="sm" c="dimmed">
-              {subtitle}
-            </Text>
-          )}
-        </Box>
-        <Group gap="md" align="center" wrap="nowrap">
+    <SectionPanel
+      title={title}
+      subtitle={subtitle}
+      icon={icon}
+      count={count}
+      actions={
+        <>
           {seeAllLink && (
             <Anchor component={Link} to={seeAllLink} size="sm" fw={500}>
               See all
             </Anchor>
           )}
-          <Group gap="xs" visibleFrom="xs">
+          <Box className={classes.scrollButtons} visibleFrom="xs">
             <ActionIcon
-              variant="subtle"
-              size="lg"
+              variant="default"
+              className={classes.scrollButton}
               onClick={() => scroll("left")}
               disabled={!canScrollLeft}
               aria-label="Scroll left"
             >
-              <IconChevronLeft size={20} />
+              <IconChevronLeft size={16} />
             </ActionIcon>
             <ActionIcon
-              variant="subtle"
-              size="lg"
+              variant="default"
+              className={classes.scrollButton}
               onClick={() => scroll("right")}
               disabled={!canScrollRight}
               aria-label="Scroll right"
             >
-              <IconChevronRight size={20} />
+              <IconChevronRight size={16} />
             </ActionIcon>
-          </Group>
-        </Group>
-      </Group>
-
+          </Box>
+        </>
+      }
+    >
       <div
         ref={scrollContainerRef}
         className={classes.scrollContainer}
@@ -105,6 +105,6 @@ export function HorizontalCarousel({
           {children}
         </div>
       </div>
-    </Stack>
+    </SectionPanel>
   );
 }

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { booksApi } from "@/api/books";
 import { seriesApi } from "@/api/series";
-import { createBook } from "@/mocks/data/factories";
-import { renderWithProviders, screen } from "@/test/utils";
-import type { Book, PaginatedResponse } from "@/types";
+import { createBook, createSeries } from "@/mocks/data/factories";
+import { renderWithProviders, screen, within } from "@/test/utils";
+import type { Book, PaginatedResponse, Series } from "@/types";
 import { RecommendedSection } from "./RecommendedSection";
 
 vi.mock("@/api/books", () => ({
@@ -93,5 +93,122 @@ describe("RecommendedSection - See all links", () => {
 
     const link = await screen.findByRole("link", { name: /see all/i });
     expect(link).toHaveAttribute("href", "/libraries/lib-9/on-deck");
+  });
+});
+
+describe("RecommendedSection - panels and layout", () => {
+  const series = (id: string, title: string) =>
+    createSeries({ id, title }) as Series;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(booksApi.getInProgress).mockResolvedValue(
+      page([makeBook("b1", "Reading One")], 42),
+    );
+    vi.mocked(booksApi.getOnDeck).mockResolvedValue(
+      page([makeBook("b2", "Next Up")], 3),
+    );
+    vi.mocked(booksApi.getRecentlyAdded).mockResolvedValue(
+      page([makeBook("b3", "Fresh Book")], 1),
+    );
+    vi.mocked(booksApi.getRecentlyRead).mockResolvedValue([
+      makeBook("b4", "Finished Book"),
+    ]);
+    vi.mocked(seriesApi.getRecentlyAdded).mockResolvedValue([
+      series("s1", "Fresh Series"),
+    ]);
+    vi.mocked(seriesApi.getRecentlyUpdated).mockResolvedValue([
+      series("s2", "Updated Series"),
+    ]);
+  });
+
+  const panelNames = () =>
+    screen
+      .getAllByRole("region")
+      .map((el) => el.getAttribute("aria-labelledby"))
+      .map((id) => (id ? document.getElementById(id)?.textContent : null));
+
+  it("renders each feed as a panel in the default order", async () => {
+    renderWithProviders(<RecommendedSection libraryId="all" />);
+    await screen.findByRole("region", { name: "Recently Read" });
+
+    expect(panelNames()).toEqual([
+      "Keep Reading",
+      "On Deck",
+      "Recently Added Series",
+      "Recently Added Books",
+      "Recently Updated Series",
+      "Recently Read",
+    ]);
+  });
+
+  it("puts the two reading feeds on their own rows and pairs the rest", async () => {
+    renderWithProviders(<RecommendedSection libraryId="all" />);
+    await screen.findByRole("region", { name: "Recently Read" });
+
+    const rows = screen
+      .getAllByTestId("home-row")
+      .map((row) => [
+        row.getAttribute("data-columns"),
+        within(row).getAllByRole("region").length,
+      ]);
+    expect(rows).toEqual([
+      ["1", 1],
+      ["1", 1],
+      ["2", 2],
+      ["2", 2],
+    ]);
+  });
+
+  it("re-pairs around a section that has nothing to show, leaving no gap", async () => {
+    vi.mocked(seriesApi.getRecentlyAdded).mockResolvedValue([]);
+    renderWithProviders(<RecommendedSection libraryId="all" />);
+    await screen.findByRole("region", { name: "Recently Read" });
+
+    expect(
+      screen.queryByRole("region", { name: "Recently Added Series" }),
+    ).not.toBeInTheDocument();
+
+    const rowOf = (name: string) =>
+      screen.getByRole("region", { name }).closest('[data-testid="home-row"]');
+    // The remaining halves close up: the first two share a row and the
+    // odd one out takes a full row instead of sitting beside an empty
+    // column.
+    expect(rowOf("Recently Added Books")).toBe(
+      rowOf("Recently Updated Series"),
+    );
+    expect(rowOf("Recently Added Books")).toHaveAttribute("data-columns", "2");
+    expect(rowOf("Recently Read")).toHaveAttribute("data-columns", "1");
+  });
+
+  it("shows the total on feeds that report one and no count on the others", async () => {
+    renderWithProviders(<RecommendedSection libraryId="all" />);
+    await screen.findByRole("region", { name: "Recently Read" });
+
+    const badge = (name: string) =>
+      within(screen.getByRole("region", { name })).queryByTestId("count-badge");
+    expect(badge("Keep Reading")).toHaveTextContent("42");
+    expect(badge("On Deck")).toHaveTextContent("3");
+    // These feeds return a capped list with no total; showing the cap as
+    // if it were a count would be wrong.
+    expect(badge("Recently Added Series")).toBeNull();
+    expect(badge("Recently Updated Series")).toBeNull();
+    expect(badge("Recently Read")).toBeNull();
+  });
+
+  it("follows a layout passed in by the caller", async () => {
+    renderWithProviders(
+      <RecommendedSection
+        libraryId="all"
+        layout={[
+          { id: "recently-read", width: "full" },
+          { id: "keep-reading", width: "half" },
+          { id: "on-deck", width: "half" },
+        ]}
+      />,
+    );
+    await screen.findByRole("region", { name: "Recently Read" });
+
+    expect(panelNames()).toEqual(["Recently Read", "Keep Reading", "On Deck"]);
   });
 });

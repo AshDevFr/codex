@@ -1,9 +1,23 @@
 import { Box, Card, Skeleton, Stack, Text } from "@mantine/core";
+import {
+  IconBook,
+  IconClock,
+  IconPlayerTrackNext,
+  IconPlus,
+  IconRefresh,
+  IconStack2,
+} from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { type ReactNode, useCallback } from "react";
 
 import { booksApi } from "@/api/books";
 import { seriesApi } from "@/api/series";
+import {
+  DEFAULT_HOME_LAYOUT,
+  type HomeLayoutEntry,
+  type HomeSectionId,
+  toRows,
+} from "@/components/home/homeLayout";
 import { HorizontalCarousel } from "@/components/library/HorizontalCarousel";
 import { MediaCard } from "@/components/library/MediaCard";
 import { CoverGridSkeleton } from "@/components/skeletons";
@@ -14,13 +28,33 @@ import {
   useBulkSelectionStore,
 } from "@/store/bulkSelectionStore";
 
+import type { Book, Series } from "@/types";
+import classes from "./RecommendedSection.module.css";
+
 const MAX_ITEMS_PER_SECTION = 20;
+
+interface SectionContent {
+  title: string;
+  subtitle?: string;
+  icon: ReactNode;
+  count?: number;
+  seeAllLink?: string;
+  cards: ReactNode[];
+}
 
 interface RecommendedSectionProps {
   libraryId: string;
+  /**
+   * Which sections to show, in what order and at what width. Sections with
+   * nothing to show are skipped. Defaults to `DEFAULT_HOME_LAYOUT`.
+   */
+  layout?: readonly HomeLayoutEntry[];
 }
 
-export function RecommendedSection({ libraryId }: RecommendedSectionProps) {
+export function RecommendedSection({
+  libraryId,
+  layout = DEFAULT_HOME_LAYOUT,
+}: RecommendedSectionProps) {
   // Bulk selection state - use stable selectors to minimize re-renders
   const isSelectionMode = useBulkSelectionStore(selectIsSelectionMode);
   const canSelectBooks = useBulkSelectionStore(selectCanSelectType("book"));
@@ -163,122 +197,109 @@ export function RecommendedSection({ libraryId }: RecommendedSectionProps) {
     );
   }
 
+  const bookCards = (books: Book[]) =>
+    books.map((book) => (
+      <MediaCard
+        key={book.id}
+        type="book"
+        data={book}
+        onSelect={handleBookSelect}
+        isSelected={selectedIds.has(book.id)}
+        isSelectionMode={isSelectionMode}
+        canBeSelected={canSelectBooks}
+      />
+    ));
+  const seriesCards = (list: Series[]) =>
+    list.map((series) => (
+      <MediaCard
+        key={series.id}
+        type="series"
+        data={series}
+        onSelect={handleSeriesSelect}
+        isSelected={selectedIds.has(series.id)}
+        isSelectionMode={isSelectionMode}
+        canBeSelected={canSelectSeries}
+      />
+    ));
+
+  // What each section shows. Which of them appear, in what order and at
+  // what width is decided by `layout`, not by this table.
+  //
+  // `count` is set only where the feed reports a real total. The other
+  // feeds return a capped list, and showing the cap as a count would be a
+  // made-up number.
+  const sections: Record<HomeSectionId, SectionContent> = {
+    "keep-reading": {
+      title: "Keep Reading",
+      icon: <IconBook size={18} stroke={1.8} />,
+      count: inProgressBooks?.total,
+      seeAllLink: keepReadingSeeAllLink,
+      cards: bookCards(limitedInProgressBooks),
+    },
+    "on-deck": {
+      title: "On Deck",
+      subtitle: "Next book in series you've been reading",
+      icon: <IconPlayerTrackNext size={18} stroke={1.8} />,
+      count: onDeckResponse?.total,
+      seeAllLink: onDeckSeeAllLink,
+      cards: bookCards(onDeckBooks),
+    },
+    "recently-added-series": {
+      title: "Recently Added Series",
+      icon: <IconStack2 size={18} stroke={1.8} />,
+      cards: seriesCards(recentlyAddedSeries ?? []),
+    },
+    "recently-added-books": {
+      title: "Recently Added Books",
+      icon: <IconPlus size={18} stroke={1.8} />,
+      cards: bookCards(limitedRecentlyAddedBooks),
+    },
+    "recently-updated-series": {
+      title: "Recently Updated Series",
+      subtitle: "Series with new or updated content",
+      icon: <IconRefresh size={18} stroke={1.8} />,
+      cards: seriesCards(recentlyUpdatedSeries ?? []),
+    },
+    "recently-read": {
+      title: "Recently Read",
+      subtitle: "Books you've read recently",
+      icon: <IconClock size={18} stroke={1.8} />,
+      cards: bookCards(recentlyReadBooks ?? []),
+    },
+  };
+
+  // Pair up only the sections that will render, so a half-width section
+  // whose neighbour is empty takes the row instead of sitting beside a gap.
+  const rows = toRows(
+    layout.filter((entry) => sections[entry.id].cards.length > 0),
+  );
+
   return (
-    <Stack gap="xl">
-      {/* Keep Reading Section */}
-      {limitedInProgressBooks.length > 0 && (
-        <HorizontalCarousel
-          title="Keep Reading"
-          seeAllLink={keepReadingSeeAllLink}
+    <div className={classes.rows}>
+      {rows.map((row) => (
+        <div
+          key={row.map((entry) => entry.id).join("+")}
+          className={classes.row}
+          data-testid="home-row"
+          data-columns={row.length}
         >
-          {limitedInProgressBooks.map((book) => (
-            <MediaCard
-              key={book.id}
-              type="book"
-              data={book}
-              onSelect={handleBookSelect}
-              isSelected={selectedIds.has(book.id)}
-              isSelectionMode={isSelectionMode}
-              canBeSelected={canSelectBooks}
-            />
-          ))}
-        </HorizontalCarousel>
-      )}
-
-      {/* On Deck Section */}
-      {onDeckBooks.length > 0 && (
-        <HorizontalCarousel
-          title="On Deck"
-          subtitle="Next book in series you've been reading"
-          seeAllLink={onDeckSeeAllLink}
-        >
-          {onDeckBooks.map((book) => (
-            <MediaCard
-              key={book.id}
-              type="book"
-              data={book}
-              onSelect={handleBookSelect}
-              isSelected={selectedIds.has(book.id)}
-              isSelectionMode={isSelectionMode}
-              canBeSelected={canSelectBooks}
-            />
-          ))}
-        </HorizontalCarousel>
-      )}
-
-      {/* Recently Added Books */}
-      {limitedRecentlyAddedBooks.length > 0 && (
-        <HorizontalCarousel title="Recently Added Books">
-          {limitedRecentlyAddedBooks.map((book) => (
-            <MediaCard
-              key={book.id}
-              type="book"
-              data={book}
-              onSelect={handleBookSelect}
-              isSelected={selectedIds.has(book.id)}
-              isSelectionMode={isSelectionMode}
-              canBeSelected={canSelectBooks}
-            />
-          ))}
-        </HorizontalCarousel>
-      )}
-
-      {/* Recently Added Series */}
-      {recentlyAddedSeries && recentlyAddedSeries.length > 0 && (
-        <HorizontalCarousel title="Recently Added Series">
-          {recentlyAddedSeries.map((series) => (
-            <MediaCard
-              key={series.id}
-              type="series"
-              data={series}
-              onSelect={handleSeriesSelect}
-              isSelected={selectedIds.has(series.id)}
-              isSelectionMode={isSelectionMode}
-              canBeSelected={canSelectSeries}
-            />
-          ))}
-        </HorizontalCarousel>
-      )}
-
-      {/* Recently Updated Series */}
-      {recentlyUpdatedSeries && recentlyUpdatedSeries.length > 0 && (
-        <HorizontalCarousel
-          title="Recently Updated Series"
-          subtitle="Series with new or updated content"
-        >
-          {recentlyUpdatedSeries.map((series) => (
-            <MediaCard
-              key={series.id}
-              type="series"
-              data={series}
-              onSelect={handleSeriesSelect}
-              isSelected={selectedIds.has(series.id)}
-              isSelectionMode={isSelectionMode}
-              canBeSelected={canSelectSeries}
-            />
-          ))}
-        </HorizontalCarousel>
-      )}
-
-      {/* Recently Read Books */}
-      {recentlyReadBooks && recentlyReadBooks.length > 0 && (
-        <HorizontalCarousel
-          title="Recently Read Books"
-          subtitle="Books you've read recently"
-        >
-          {recentlyReadBooks.map((book) => (
-            <MediaCard
-              key={book.id}
-              type="book"
-              data={book}
-              onSelect={handleBookSelect}
-              isSelected={selectedIds.has(book.id)}
-              isSelectionMode={isSelectionMode}
-              canBeSelected={canSelectBooks}
-            />
-          ))}
-        </HorizontalCarousel>
-      )}
+          {row.map(({ id }) => {
+            const section = sections[id];
+            return (
+              <HorizontalCarousel
+                key={id}
+                title={section.title}
+                subtitle={section.subtitle}
+                icon={section.icon}
+                count={section.count}
+                seeAllLink={section.seeAllLink}
+              >
+                {section.cards}
+              </HorizontalCarousel>
+            );
+          })}
+        </div>
+      ))}
 
       {/* Empty state */}
       {!isLoading && !hasContent && (
@@ -293,6 +314,6 @@ export function RecommendedSection({ libraryId }: RecommendedSectionProps) {
           </Stack>
         </Card>
       )}
-    </Stack>
+    </div>
   );
 }

@@ -13,7 +13,7 @@ import {
   Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconDotsVertical } from "@tabler/icons-react";
+import { IconBooks, IconDotsVertical } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
@@ -34,6 +34,7 @@ import { ReadingFeedSection } from "@/components/library/ReadingFeedSection";
 import { RecommendedSection } from "@/components/library/RecommendedSection";
 import { SeriesSection } from "@/components/library/SeriesSection";
 import { CoverGridSkeleton } from "@/components/skeletons";
+import { IconTile } from "@/components/ui";
 import { useDynamicDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTaskProgress } from "@/hooks/useTaskProgress";
@@ -479,43 +480,59 @@ export function LibraryPage() {
         >
           <Stack gap="xs">
             {/* Header with library name, count, and action menu */}
-            <Group gap="md" align="center" justify="space-between">
-              <Group gap="xs" align="baseline">
-                {!isAllLibraries &&
-                  library &&
-                  (canEditLibrary || canDeleteLibrary) && (
-                    <Menu shadow="md" width={200} position="bottom-start">
-                      <Menu.Target>
-                        <ActionIcon variant="subtle" color="gray" size="lg">
-                          <IconDotsVertical size={20} />
-                        </ActionIcon>
-                      </Menu.Target>
-                      <LibraryActionsMenu
-                        library={library}
-                        onEdit={handleEditLibrary}
-                        onDelete={handleDeleteLibrary}
-                        onPurge={handlePurgeDeleted}
-                      />
-                    </Menu>
-                  )}
-                <Title order={3} tt="capitalize">
-                  {isAllLibraries
-                    ? "All Libraries"
-                    : library?.name || "Library"}
-                </Title>
+            <Group gap="sm" align="center" wrap="nowrap">
+              <IconTile size={44} style={{ borderRadius: 12 }}>
+                <IconBooks size={22} stroke={1.8} />
+              </IconTile>
+              <Box style={{ flex: 1, minWidth: 0 }}>
+                <Group gap="xs" align="center">
+                  <Title order={1} fz={26} lh={1.2} tt="capitalize">
+                    {isAllLibraries
+                      ? "All Libraries"
+                      : library?.name || "Library"}
+                  </Title>
+                  {/* Show scan progress badge when scanning */}
+                  {activeScanTasks.length > 0 &&
+                    activeScanTasks[0].progress && (
+                      <Badge color="blue" variant="filled" size="sm">
+                        Scanning... {activeScanTasks[0].progress.current} /{" "}
+                        {activeScanTasks[0].progress.total}
+                      </Badge>
+                    )}
+                </Group>
                 {currentCount !== null && (
-                  <Text size="sm" c="dimmed" fw={500}>
+                  <Text fz={13} c="dimmed">
                     {currentCount} {countLabel}
                   </Text>
                 )}
-                {/* Show scan progress badge when scanning */}
-                {activeScanTasks.length > 0 && activeScanTasks[0].progress && (
-                  <Badge color="blue" variant="filled" size="sm">
-                    Scanning... {activeScanTasks[0].progress.current} /{" "}
-                    {activeScanTasks[0].progress.total}
-                  </Badge>
+              </Box>
+              {!isAllLibraries &&
+                library &&
+                (canEditLibrary || canDeleteLibrary) && (
+                  <Menu shadow="md" width={200} position="bottom-end">
+                    <Menu.Target>
+                      <ActionIcon
+                        variant="default"
+                        size={44}
+                        radius={12}
+                        aria-label="Library options"
+                        style={{
+                          flex: "none",
+                          borderColor: "var(--control-border)",
+                          backgroundColor: "transparent",
+                        }}
+                      >
+                        <IconDotsVertical size={18} stroke={1.8} />
+                      </ActionIcon>
+                    </Menu.Target>
+                    <LibraryActionsMenu
+                      library={library}
+                      onEdit={handleEditLibrary}
+                      onDelete={handleDeleteLibrary}
+                      onPurge={handlePurgeDeleted}
+                    />
+                  </Menu>
                 )}
-              </Group>
             </Group>
 
             {/* Toolbar with Tabs and Controls */}
