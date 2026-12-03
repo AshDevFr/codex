@@ -13,6 +13,19 @@ export interface TypedPreferences {
   // UI preferences
   "ui.theme": "light" | "dark" | "system";
 
+  /** The chosen colour palette: a preset id, or "custom". */
+  "ui.palette": string;
+  /**
+   * The user's own palette: a copy of the preset named by `base` with the
+   * accent and tints overridden. Read it through `resolvePalette`.
+   */
+  "ui.palette_custom": {
+    base: string;
+    accent: string;
+    tintDark: number;
+    tintLight: number;
+  } | null;
+
   /**
    * Which Home sections show, in what order and at what width. Empty means
    * the default layout. Read it through `resolveHomeLayout`, which repairs
@@ -48,6 +61,8 @@ export type PreferenceKey = keyof TypedPreferences;
  */
 export const PREFERENCE_DEFAULTS: TypedPreferences = {
   "ui.theme": "system",
+  "ui.palette": "graphite",
+  "ui.palette_custom": null,
   "home.layout": [],
   "library.show_deleted_books": false,
   "want_to_read.sort": "newest",
