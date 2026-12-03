@@ -9,9 +9,10 @@ import {
   Text,
   Tooltip,
 } from "@mantine/core";
-import { IconBook, IconTrash } from "@tabler/icons-react";
+import { IconBook, IconDotsVertical, IconTrash } from "@tabler/icons-react";
 import { memo } from "react";
 import { useNavigate } from "react-router-dom";
+import { BookActionsMenu } from "@/components/book/BookActionsMenu";
 import { BookKindBadge } from "@/components/book/BookKindBadge";
 import type { Book } from "@/types";
 
@@ -116,7 +117,7 @@ export const SeriesBookTable = memo(function SeriesBookTable({
             <Table.Th style={{ width: 80 }}>Pages</Table.Th>
             <Table.Th style={{ width: 90 }}>Format</Table.Th>
             <Table.Th style={{ width: 130 }}>Added</Table.Th>
-            <Table.Th style={{ width: 60 }} aria-label="Actions" />
+            <Table.Th style={{ width: 108 }} aria-label="Actions" />
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -221,26 +222,38 @@ export const SeriesBookTable = memo(function SeriesBookTable({
                   </Text>
                 </Table.Td>
                 <Table.Td onClick={(e) => e.stopPropagation()}>
-                  {!book.deleted && (
-                    <Tooltip
-                      label={book.readProgress ? "Continue reading" : "Read"}
-                      openDelay={300}
-                    >
+                  <Group gap={2} wrap="nowrap" justify="flex-end">
+                    {!book.deleted && (
+                      <Tooltip
+                        label={book.readProgress ? "Continue reading" : "Read"}
+                        openDelay={300}
+                      >
+                        <ActionIcon
+                          variant="subtle"
+                          color="red"
+                          size={44}
+                          onClick={() => handleReadClick(book)}
+                          aria-label={
+                            book.readProgress
+                              ? `Continue reading ${book.title}`
+                              : `Read ${book.title}`
+                          }
+                        >
+                          <IconBook size={18} />
+                        </ActionIcon>
+                      </Tooltip>
+                    )}
+                    <BookActionsMenu book={book} position="bottom-end">
                       <ActionIcon
                         variant="subtle"
-                        color="red"
-                        size="md"
-                        onClick={() => handleReadClick(book)}
-                        aria-label={
-                          book.readProgress
-                            ? `Continue reading ${book.title}`
-                            : `Read ${book.title}`
-                        }
+                        color="gray"
+                        size={44}
+                        aria-label={`Actions for ${book.title}`}
                       >
-                        <IconBook size={18} />
+                        <IconDotsVertical size={18} />
                       </ActionIcon>
-                    </Tooltip>
-                  )}
+                    </BookActionsMenu>
+                  </Group>
                 </Table.Td>
               </Table.Tr>
             );

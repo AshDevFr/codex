@@ -80,9 +80,6 @@ export function SidebarRail({
         <div className={classes.divider} />
 
         <Menu
-          // The item list is a scroll container on short windows; an open
-          // menu stays put if its button scrolls out of it.
-          hideDetached={false}
           position="right-start"
           offset={22}
           shadow="md"
@@ -131,7 +128,6 @@ export function SidebarRail({
         </Menu>
 
         <Menu
-          hideDetached={false}
           position="right-start"
           offset={22}
           shadow="md"
