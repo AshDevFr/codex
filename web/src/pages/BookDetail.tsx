@@ -5,14 +5,11 @@ import {
   Breadcrumbs,
   Button,
   Center,
-  Grid,
   Group,
   Image,
   Menu,
-  Progress,
   Stack,
   Text,
-  Title,
   Tooltip,
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
@@ -24,21 +21,21 @@ import {
   IconBook,
   IconBookOff,
   IconCheck,
-  IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
-  IconChevronUp,
   IconDotsVertical,
   IconEdit,
   IconEyeOff,
+  IconFile,
   IconInfoCircle,
   IconPhoto,
   IconSearch,
+  IconTag,
   IconTrash,
   IconWand,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Children, isValidElement, type ReactNode, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { booksApi } from "@/api/books";
 import {
@@ -58,6 +55,7 @@ import {
 } from "@/components/book";
 import { BookMetadataEditModal } from "@/components/books/BookMetadataEditModal";
 import { ExternalIdEditModal, MetadataLabel } from "@/components/common";
+import { DetailHero, SummaryPanel } from "@/components/detail";
 import { MetadataApplyFlow } from "@/components/metadata";
 import { DownloadButton } from "@/components/offline/DownloadButton";
 import { ReadHistorySection } from "@/components/reading/ReadHistorySection";
@@ -68,6 +66,7 @@ import {
   GenreTagChips,
 } from "@/components/series";
 import { BookDetailSkeleton } from "@/components/skeletons";
+import { SectionPanel } from "@/components/ui";
 import { WantToReadButton } from "@/components/WantToReadButton";
 import { useDynamicDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -78,6 +77,7 @@ import {
   transformFullBookToBookContext,
   transformFullSeriesToSeriesContext,
 } from "@/utils/templateUtils";
+import classes from "./SeriesDetail.module.css";
 
 // Language code mapping
 const LANGUAGE_DISPLAY: Record<string, string> = {
@@ -110,7 +110,6 @@ export function BookDetail() {
   const { bookId } = useParams<{ bookId: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [summaryOpened, { toggle: toggleSummary }] = useDisclosure(false);
   const [editModalOpened, { open: openEditModal, close: closeEditModal }] =
     useDisclosure(false);
   const [infoModalOpened, { open: openInfoModal, close: closeInfoModal }] =
@@ -481,18 +480,6 @@ export function BookDetail() {
             </Box>
           );
 
-          const titleHeading = (
-            <Group gap="sm" align="center" wrap="wrap">
-              <Title
-                order={2}
-                fz={{ base: "h3", sm: "h2" }}
-                style={{ wordBreak: "break-word" }}
-              >
-                {displayTitle}
-              </Title>
-            </Group>
-          );
-
           const statusBadges = (
             <Group gap="xs" mt={4}>
               {book.deleted && (
@@ -643,30 +630,35 @@ export function BookDetail() {
             </Text>
           );
 
-          const readingProgress =
-            hasProgress && !isCompleted ? (
-              <Group gap="sm" align="center">
-                {book.fileFormat !== "epub" && (
-                  <Text size="sm">
-                    Page {currentPage} of {book.pageCount}
-                  </Text>
-                )}
-                <Progress
-                  value={percentage}
-                  size="sm"
-                  style={{ flex: 1, maxWidth: 200 }}
-                />
-                <Text size="sm" c="dimmed">
-                  {Math.round(percentage)}%
-                </Text>
-              </Group>
-            ) : null;
+          // Shown once the book has been opened. EPUBs report a fraction,
+          // not pages, so their caption carries no page numbers.
+          const progress = hasProgress
+            ? {
+                percent: isCompleted ? 100 : percentage,
+                label: isCompleted
+                  ? "Finished"
+                  : book.fileFormat === "epub"
+                    ? "Reading progress"
+                    : `Page ${currentPage} of ${book.pageCount}`,
+              }
+            : null;
+
+          const stats = [
+            { label: "Pages", value: String(book.pageCount) },
+            { label: "Size", value: formatFileSize(book.fileSize) },
+            ...(releaseYear
+              ? [{ label: "Year", value: String(releaseYear) }]
+              : []),
+            ...(languageDisplay
+              ? [{ label: "Language", value: languageDisplay }]
+              : []),
+          ];
 
           // Renders nothing until the book has been finished at least once.
           const readHistory = <ReadHistorySection scope="book" id={book.id} />;
 
           const readActions = (
-            <Group gap="sm" mt="xs">
+            <Group gap="sm" wrap="wrap">
               <Button
                 size="xs"
                 variant="filled"
@@ -713,41 +705,6 @@ export function BookDetail() {
             </Group>
           );
 
-          // Summary - show preview with expand if long
-          const summaryBlock = metadata?.summary ? (
-            <Box mt="xs">
-              <Text
-                size="sm"
-                style={{ whiteSpace: "pre-wrap" }}
-                lineClamp={summaryOpened ? undefined : 2}
-              >
-                {metadata.summary}
-              </Text>
-              {(metadata.summary.length > 150 ||
-                metadata.summary.includes("\n")) && (
-                <Text
-                  size="sm"
-                  c="dimmed"
-                  style={{
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                  onClick={toggleSummary}
-                  mt={4}
-                >
-                  {summaryOpened ? "READ LESS" : "READ MORE"}
-                  {summaryOpened ? (
-                    <IconChevronUp size={14} />
-                  ) : (
-                    <IconChevronDown size={14} />
-                  )}
-                </Text>
-              )}
-            </Box>
-          ) : null;
-
           const analysisError = book.analysisError ? (
             <Box
               p="xs"
@@ -762,323 +719,294 @@ export function BookDetail() {
             </Box>
           ) : null;
 
-          // Mobile: give the title the full viewport width on every line, and
-          // tuck the action buttons next to the cover (top of the info column)
-          // so they don't steal width from the title's first lines.
-          if (isNarrowHeader) {
-            return (
-              <Stack gap="md">
-                {titleHeading}
-                <Grid gutter="md">
-                  <Grid.Col span={{ base: 4, xs: 3 }}>{coverImage}</Grid.Col>
-                  <Grid.Col span={{ base: 8, xs: 9 }}>
-                    <Stack gap="xs">
-                      <Group justify="flex-end">{headerActions}</Group>
-                      {statusBadges}
-                      {subtitleBlock}
-                      {seriesLink}
-                      {readingProgress}
-                      {readHistory}
-                    </Stack>
-                  </Grid.Col>
-                </Grid>
-                {readActions}
-                {summaryBlock}
-                {analysisError}
-              </Stack>
-            );
-          }
-
-          // Desktop: cover beside an info column holding everything.
           return (
-            <Grid gutter="md">
-              <Grid.Col span={{ base: 4, xs: 3, sm: 2 }}>{coverImage}</Grid.Col>
-              <Grid.Col span={{ base: 8, xs: 9, sm: 10 }}>
-                <Stack gap="xs">
-                  <Group
-                    justify="space-between"
-                    align="flex-start"
-                    wrap="nowrap"
-                  >
-                    <Box style={{ flex: 1, minWidth: 0 }}>
-                      {titleHeading}
-                      {statusBadges}
-                    </Box>
-                    {headerActions}
-                  </Group>
+            <DetailHero
+              title={displayTitle}
+              cover={coverImage}
+              meta={
+                <>
                   {subtitleBlock}
                   {seriesLink}
-                  {readingProgress}
-                  {readHistory}
+                  {statusBadges}
+                </>
+              }
+              progress={progress}
+              actions={
+                <Group gap="sm" justify="space-between" wrap="wrap">
                   {readActions}
-                  {summaryBlock}
-                  {analysisError}
-                </Stack>
-              </Grid.Col>
-            </Grid>
+                  {headerActions}
+                </Group>
+              }
+              stats={stats}
+            >
+              {readHistory}
+              {analysisError}
+              {book.genres && book.genres.length > 0 && (
+                <GenreTagChips
+                  genres={book.genres}
+                  libraryId={book.libraryId}
+                  maxDisplay={8}
+                />
+              )}
+            </DetailHero>
           );
         })()}
 
-        {/* Metadata rows - Komga style */}
-        <Stack gap="xs">
-          {/* File Info */}
-          <Group gap="md" align="center">
-            <MetadataLabel>SIZE</MetadataLabel>
-            <Text size="sm">{formatFileSize(book.fileSize)}</Text>
-          </Group>
+        {/* What is known about the book, as panels that pair up when there
+            is room. A panel with nothing to show is not rendered. */}
+        <div className={classes.panels}>
+          <SummaryPanel summary={metadata?.summary} />
 
-          <Group gap="md" align="center">
-            <MetadataLabel>PAGES</MetadataLabel>
-            <Text size="sm">{book.pageCount}</Text>
-          </Group>
+          {(() => {
+            // Each row renders only when its field is set; collect the
+            // ones that did so the panel can be skipped when none do.
+            const rows = Children.toArray(
+              <>
+                {/* Publisher */}
+                {metadata?.publisher && (
+                  <Group gap="md" align="center">
+                    <MetadataLabel>PUBLISHER</MetadataLabel>
+                    <Badge variant="outline" size="sm">
+                      {metadata.publisher}
+                    </Badge>
+                  </Group>
+                )}
 
-          {/* Publisher */}
-          {metadata?.publisher && (
-            <Group gap="md" align="center">
-              <MetadataLabel>PUBLISHER</MetadataLabel>
-              <Badge variant="outline" size="sm">
-                {metadata.publisher}
-              </Badge>
-            </Group>
-          )}
+                {/* Imprint */}
+                {metadata?.imprint && (
+                  <Group gap="md" align="center">
+                    <MetadataLabel>IMPRINT</MetadataLabel>
+                    <Badge variant="outline" size="sm">
+                      {metadata.imprint}
+                    </Badge>
+                  </Group>
+                )}
 
-          {/* Imprint */}
-          {metadata?.imprint && (
-            <Group gap="md" align="center">
-              <MetadataLabel>IMPRINT</MetadataLabel>
-              <Badge variant="outline" size="sm">
-                {metadata.imprint}
-              </Badge>
-            </Group>
-          )}
+                {/* Tags */}
+                {book.tags && book.tags.length > 0 && (
+                  <Group gap="md" align="flex-start">
+                    <MetadataLabel>TAGS</MetadataLabel>
+                    <GenreTagChips
+                      tags={book.tags}
+                      libraryId={book.libraryId}
+                      maxDisplay={8}
+                    />
+                  </Group>
+                )}
 
-          {/* Release Year */}
-          {releaseYear && (
-            <Group gap="md" align="center">
-              <MetadataLabel>YEAR</MetadataLabel>
-              <Text size="sm">{releaseYear}</Text>
-            </Group>
-          )}
+                {/* Subjects */}
+                {metadata?.subjects && metadata.subjects.length > 0 && (
+                  <Group gap="md" align="flex-start">
+                    <MetadataLabel>SUBJECTS</MetadataLabel>
+                    <GenreTagChips
+                      groups={[
+                        {
+                          items: metadata.subjects.map((s) => ({
+                            id: s,
+                            name: s,
+                          })),
+                          color: "teal",
+                        },
+                      ]}
+                      clickable={false}
+                      maxDisplay={5}
+                    />
+                  </Group>
+                )}
 
-          {/* Language */}
-          {languageDisplay && (
-            <Group gap="md" align="center">
-              <MetadataLabel>LANGUAGE</MetadataLabel>
-              <Text size="sm">{languageDisplay}</Text>
-            </Group>
-          )}
+                {/* ISBN(s) */}
+                {metadata?.isbns && (
+                  <Group gap="md" align="center">
+                    <MetadataLabel>ISBN</MetadataLabel>
+                    <Group gap="xs">
+                      {metadata.isbns.split(",").map((isbn: string) => (
+                        <Badge
+                          key={isbn.trim()}
+                          variant="outline"
+                          size="sm"
+                          leftSection={<IconBarcode size={10} />}
+                        >
+                          {isbn.trim()}
+                        </Badge>
+                      ))}
+                    </Group>
+                  </Group>
+                )}
 
-          {/* Genres */}
-          {book.genres && book.genres.length > 0 && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>GENRES</MetadataLabel>
-              <GenreTagChips
-                genres={book.genres}
-                libraryId={book.libraryId}
-                maxDisplay={8}
-              />
-            </Group>
-          )}
+                {/* Edition */}
+                {metadata?.edition && (
+                  <Group gap="md" align="center">
+                    <MetadataLabel>EDITION</MetadataLabel>
+                    <Text size="sm">{metadata.edition}</Text>
+                  </Group>
+                )}
 
-          {/* Tags */}
-          {book.tags && book.tags.length > 0 && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>TAGS</MetadataLabel>
-              <GenreTagChips
-                tags={book.tags}
-                libraryId={book.libraryId}
-                maxDisplay={8}
-              />
-            </Group>
-          )}
+                {/* Original Title */}
+                {metadata?.originalTitle && (
+                  <Group gap="md" align="center">
+                    <MetadataLabel>ORIGINAL</MetadataLabel>
+                    <Group gap="xs">
+                      <Text size="sm">{metadata.originalTitle}</Text>
+                      {metadata.originalYear && (
+                        <Text size="sm" c="dimmed">
+                          ({metadata.originalYear})
+                        </Text>
+                      )}
+                    </Group>
+                  </Group>
+                )}
 
-          {/* Subjects */}
-          {metadata?.subjects && metadata.subjects.length > 0 && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>SUBJECTS</MetadataLabel>
-              <GenreTagChips
-                groups={[
-                  {
-                    items: metadata.subjects.map((s) => ({
-                      id: s,
-                      name: s,
-                    })),
-                    color: "teal",
-                  },
-                ]}
-                clickable={false}
-                maxDisplay={5}
-              />
-            </Group>
-          )}
+                {/* Translator */}
+                {metadata?.translator && (
+                  <Group gap="md" align="center">
+                    <MetadataLabel>TRANSLATOR</MetadataLabel>
+                    <Badge variant="light" size="sm" color="orange">
+                      {metadata.translator}
+                    </Badge>
+                  </Group>
+                )}
 
-          {/* ISBN(s) */}
-          {metadata?.isbns && (
-            <Group gap="md" align="center">
-              <MetadataLabel>ISBN</MetadataLabel>
-              <Group gap="xs">
-                {metadata.isbns.split(",").map((isbn: string) => (
-                  <Badge
-                    key={isbn.trim()}
-                    variant="outline"
+                {/* Authors (from authors_json — all roles unified) */}
+                {bookAuthors.length > 0 && (
+                  <Group gap="md" align="flex-start">
+                    <MetadataLabel>
+                      {bookAuthors.length > 1 ? "AUTHORS" : "AUTHOR"}
+                    </MetadataLabel>
+                    <AuthorsList authors={bookAuthors} showRoles />
+                  </Group>
+                )}
+
+                {/* Awards */}
+                {metadata?.awards && metadata.awards.length > 0 && (
+                  <Group gap="md" align="flex-start">
+                    <MetadataLabel>AWARDS</MetadataLabel>
+                    <Group gap="xs">
+                      {metadata.awards.map((award) => (
+                        <Tooltip
+                          key={`${award.name}-${award.year ?? ""}-${award.category ?? ""}`}
+                          label={[
+                            award.category,
+                            award.year ? `(${award.year})` : null,
+                            award.won ? "Won" : "Nominated",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
+                          withArrow
+                        >
+                          <Badge
+                            variant="light"
+                            size="sm"
+                            color={award.won ? "yellow" : "gray"}
+                            leftSection={<IconAward size={10} />}
+                          >
+                            {award.name}
+                          </Badge>
+                        </Tooltip>
+                      ))}
+                    </Group>
+                  </Group>
+                )}
+
+                {/* Custom Metadata */}
+                {metadata?.customMetadata &&
+                  typeof metadata.customMetadata === "object" &&
+                  Object.keys(metadata.customMetadata).length > 0 && (
+                    <Group gap="md" align="flex-start">
+                      <MetadataLabel>CUSTOM</MetadataLabel>
+                      <Group gap="xs">
+                        {Object.entries(
+                          metadata.customMetadata as Record<string, unknown>,
+                        ).map(([key, value]) => (
+                          <Tooltip
+                            key={key}
+                            label={`${key}: ${String(value)}`}
+                            withArrow
+                          >
+                            <Badge variant="outline" size="sm">
+                              {key}: {String(value)}
+                            </Badge>
+                          </Tooltip>
+                        ))}
+                      </Group>
+                    </Group>
+                  )}
+
+                {/* External Links */}
+                {externalLinks && externalLinks.length > 0 && (
+                  <Group gap="md" align="flex-start">
+                    <MetadataLabel>LINKS</MetadataLabel>
+                    <ExternalLinks links={externalLinks} />
+                  </Group>
+                )}
+
+                {/* External IDs */}
+                {((externalIds && externalIds.length > 0) || canEditBook) && (
+                  <Group gap="md" align="flex-start">
+                    <MetadataLabel>EXTERNAL IDS</MetadataLabel>
+                    <BookExternalIds
+                      externalIds={externalIds ?? []}
+                      onEdit={canEditBook ? openExternalIdModal : undefined}
+                    />
+                  </Group>
+                )}
+              </>,
+            ).flatMap((child) =>
+              isValidElement<{ children?: ReactNode }>(child)
+                ? Children.toArray(child.props.children).filter(isValidElement)
+                : [],
+            );
+            return rows.length > 0 ? (
+              <SectionPanel
+                title="Details"
+                icon={<IconTag size={18} />}
+                actions={
+                  canEditBook ? (
+                    <Button variant="default" size="xs" onClick={openEditModal}>
+                      Edit metadata
+                    </Button>
+                  ) : undefined
+                }
+              >
+                <Stack gap="xs">{rows}</Stack>
+              </SectionPanel>
+            ) : null;
+          })()}
+
+          <SectionPanel title="File" icon={<IconFile size={18} />}>
+            <Stack gap="xs">
+              {/* File Path */}
+              <Group gap="md" align="flex-start" wrap="nowrap">
+                <MetadataLabel style={{ flexShrink: 0 }}>FILE</MetadataLabel>
+                <Tooltip label={book.path} position="top" multiline maw={400}>
+                  <Text
                     size="sm"
-                    leftSection={<IconBarcode size={10} />}
+                    style={{
+                      cursor: "help",
+                      overflowWrap: "anywhere",
+                      minWidth: 0,
+                    }}
                   >
-                    {isbn.trim()}
-                  </Badge>
-                ))}
-              </Group>
-            </Group>
-          )}
-
-          {/* Edition */}
-          {metadata?.edition && (
-            <Group gap="md" align="center">
-              <MetadataLabel>EDITION</MetadataLabel>
-              <Text size="sm">{metadata.edition}</Text>
-            </Group>
-          )}
-
-          {/* Original Title */}
-          {metadata?.originalTitle && (
-            <Group gap="md" align="center">
-              <MetadataLabel>ORIGINAL</MetadataLabel>
-              <Group gap="xs">
-                <Text size="sm">{metadata.originalTitle}</Text>
-                {metadata.originalYear && (
-                  <Text size="sm" c="dimmed">
-                    ({metadata.originalYear})
+                    {book.path.split("/").pop() || book.path}
                   </Text>
+                </Tooltip>
+              </Group>
+
+              {/* Hash */}
+              <Group gap="md" align="center">
+                <MetadataLabel>HASH</MetadataLabel>
+                {isWideScreen ? (
+                  <Text size="sm">{book.fileHash}</Text>
+                ) : (
+                  <Tooltip label={book.fileHash} position="top">
+                    <Text size="sm" style={{ cursor: "help" }}>
+                      {book.fileHash.substring(0, 16)}...
+                    </Text>
+                  </Tooltip>
                 )}
               </Group>
-            </Group>
-          )}
-
-          {/* Translator */}
-          {metadata?.translator && (
-            <Group gap="md" align="center">
-              <MetadataLabel>TRANSLATOR</MetadataLabel>
-              <Badge variant="light" size="sm" color="orange">
-                {metadata.translator}
-              </Badge>
-            </Group>
-          )}
-
-          {/* Authors (from authors_json — all roles unified) */}
-          {bookAuthors.length > 0 && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>
-                {bookAuthors.length > 1 ? "AUTHORS" : "AUTHOR"}
-              </MetadataLabel>
-              <AuthorsList authors={bookAuthors} showRoles />
-            </Group>
-          )}
-
-          {/* Awards */}
-          {metadata?.awards && metadata.awards.length > 0 && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>AWARDS</MetadataLabel>
-              <Group gap="xs">
-                {metadata.awards.map((award) => (
-                  <Tooltip
-                    key={`${award.name}-${award.year ?? ""}-${award.category ?? ""}`}
-                    label={[
-                      award.category,
-                      award.year ? `(${award.year})` : null,
-                      award.won ? "Won" : "Nominated",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    withArrow
-                  >
-                    <Badge
-                      variant="light"
-                      size="sm"
-                      color={award.won ? "yellow" : "gray"}
-                      leftSection={<IconAward size={10} />}
-                    >
-                      {award.name}
-                    </Badge>
-                  </Tooltip>
-                ))}
-              </Group>
-            </Group>
-          )}
-
-          {/* Custom Metadata */}
-          {metadata?.customMetadata &&
-            typeof metadata.customMetadata === "object" &&
-            Object.keys(metadata.customMetadata).length > 0 && (
-              <Group gap="md" align="flex-start">
-                <MetadataLabel>CUSTOM</MetadataLabel>
-                <Group gap="xs">
-                  {Object.entries(
-                    metadata.customMetadata as Record<string, unknown>,
-                  ).map(([key, value]) => (
-                    <Tooltip
-                      key={key}
-                      label={`${key}: ${String(value)}`}
-                      withArrow
-                    >
-                      <Badge variant="outline" size="sm">
-                        {key}: {String(value)}
-                      </Badge>
-                    </Tooltip>
-                  ))}
-                </Group>
-              </Group>
-            )}
-
-          {/* External Links */}
-          {externalLinks && externalLinks.length > 0 && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>LINKS</MetadataLabel>
-              <ExternalLinks links={externalLinks} />
-            </Group>
-          )}
-
-          {/* External IDs */}
-          {((externalIds && externalIds.length > 0) || canEditBook) && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>EXTERNAL IDS</MetadataLabel>
-              <BookExternalIds
-                externalIds={externalIds ?? []}
-                onEdit={canEditBook ? openExternalIdModal : undefined}
-              />
-            </Group>
-          )}
-
-          {/* File Path */}
-          <Group gap="md" align="flex-start" wrap="nowrap">
-            <MetadataLabel style={{ flexShrink: 0 }}>FILE</MetadataLabel>
-            <Tooltip label={book.path} position="top" multiline maw={400}>
-              <Text
-                size="sm"
-                style={{
-                  cursor: "help",
-                  overflowWrap: "anywhere",
-                  minWidth: 0,
-                }}
-              >
-                {book.path.split("/").pop() || book.path}
-              </Text>
-            </Tooltip>
-          </Group>
-
-          {/* Hash */}
-          <Group gap="md" align="center">
-            <MetadataLabel>HASH</MetadataLabel>
-            {isWideScreen ? (
-              <Text size="sm">{book.fileHash}</Text>
-            ) : (
-              <Tooltip label={book.fileHash} position="top">
-                <Text size="sm" style={{ cursor: "help" }}>
-                  {book.fileHash.substring(0, 16)}...
-                </Text>
-              </Tooltip>
-            )}
-          </Group>
-        </Stack>
+            </Stack>
+          </SectionPanel>
+        </div>
 
         {/* Custom Metadata (template-rendered) */}
         {book && parentSeries && (
