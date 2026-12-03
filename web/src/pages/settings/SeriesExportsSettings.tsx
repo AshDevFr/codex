@@ -731,7 +731,7 @@ export function SeriesExportsSettings() {
           </Stack>
         </Card>
       ) : (
-        <Card withBorder p={{ base: 0, xs: 0 }}>
+        <Card withBorder p={0} data-table-card>
           <ResponsiveTable
             data={exports}
             columns={exportColumns}

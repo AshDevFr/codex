@@ -469,7 +469,7 @@ export function PluginsSettings() {
         ) : plugins.length > 0 ? (
           <>
             {!isMobile && (
-              <Card withBorder p={0}>
+              <Card withBorder p={0} data-table-card>
                 <ScrollArea>
                   <Table>
                     <Table.Thead>

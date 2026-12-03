@@ -173,7 +173,7 @@ export function ReadingStats() {
 
   if (error || !data) {
     return (
-      <Container size="lg" py="md">
+      <Container fluid px={0} py="md">
         <Alert color="red" title="Could not load reading statistics">
           {error instanceof Error ? error.message : "Please try again."}
         </Alert>
@@ -190,7 +190,7 @@ export function ReadingStats() {
   const hasInferred = showingTime && summary.duration.inferredMs > 0;
 
   return (
-    <Container size="lg" py="md" className={classes.viz}>
+    <Container fluid px={0} py="md" className={classes.viz}>
       <Stack gap="lg">
         <Group justify="space-between" align="flex-end" wrap="wrap">
           <div>
@@ -310,7 +310,7 @@ export function ReadingStats() {
           </Text>
         )}
 
-        <Paper p="md" radius="md" withBorder>
+        <Paper p="md" withBorder>
           <Stack gap="sm">
             <Group justify="space-between" wrap="wrap">
               <Title order={4}>Daily activity</Title>
@@ -342,7 +342,7 @@ export function ReadingStats() {
           </Stack>
         </Paper>
 
-        <Paper p="md" radius="md" withBorder>
+        <Paper p="md" withBorder>
           <Stack gap="sm">
             <Group justify="space-between" wrap="wrap">
               <Title order={4}>
@@ -360,14 +360,14 @@ export function ReadingStats() {
         <RemovedHistoryNotice />
 
         <Group align="flex-start" gap="lg" wrap="wrap">
-          <Paper p="md" radius="md" withBorder style={{ flex: "1 1 320px" }}>
+          <Paper p="md" withBorder style={{ flex: "1 1 320px" }}>
             <Stack gap="sm">
               <Title order={4}>Most read</Title>
               <TopSeries series={data.series} metric={metric} />
             </Stack>
           </Paper>
 
-          <Paper p="md" radius="md" withBorder style={{ flex: "1 1 320px" }}>
+          <Paper p="md" withBorder style={{ flex: "1 1 320px" }}>
             <Stack gap="sm">
               <Title order={4}>Devices</Title>
               <DeviceBreakdown devices={data.devices} metric={metric} />
@@ -376,7 +376,7 @@ export function ReadingStats() {
         </Group>
 
         {data.formats.length > 0 && (
-          <Paper p="md" radius="md" withBorder>
+          <Paper p="md" withBorder>
             <Stack gap="sm">
               <Title order={4}>Formats</Title>
               <FormatBreakdown formats={data.formats} metric={metric} />
