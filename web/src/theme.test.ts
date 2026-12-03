@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cssVariablesResolver, theme } from "./theme";
+import { cssVariablesResolver, panelBases, theme } from "./theme";
 
 // Minimal WCAG 2.1 contrast helper. Kept in the test file because the only
 // place we compute contrast today is the dark-mode contrast assertions
@@ -44,6 +44,30 @@ const CARD_SHADOW_TOKENS = [
   "--shadow-card-desktop",
 ] as const;
 
+// Tokens every panel, tile and chip reads. Each must resolve in both
+// schemes so components never need a scheme-specific fallback.
+const PANEL_TOKENS = [
+  "--page-bg",
+  "--panel-bg",
+  "--tile-bg",
+  "--chip-bg",
+  "--panel-border",
+  "--control-border",
+  "--accent-soft",
+  "--accent-text",
+  "--panel-shadow",
+  "--panel-shadow-flat",
+] as const;
+// Surfaces and borders that take a share of the accent.
+const TINTED_TOKENS = [
+  "--page-bg",
+  "--panel-bg",
+  "--tile-bg",
+  "--chip-bg",
+  "--panel-border",
+  "--control-border",
+] as const;
+
 describe("cssVariablesResolver", () => {
   const resolved = cssVariablesResolver(theme as never);
 
@@ -81,9 +105,11 @@ describe("cssVariablesResolver", () => {
     // body stays white while app-shell-main warms slightly (covered in its
     // own test below).
     expect(resolved.dark["--mantine-color-body"]).toBe("#1c1c1e");
-    expect(resolved.dark["--card-bg"]).toBe("#2c2c2e");
     expect(resolved.light["--mantine-color-body"]).toBe("#ffffff");
-    expect(resolved.light["--card-bg"]).toBe("#ffffff");
+    // Cards are panels: the legacy card token follows the panel surface in
+    // both schemes instead of carrying its own hex.
+    expect(resolved.dark["--card-bg"]).toBe("var(--panel-bg)");
+    expect(resolved.light["--card-bg"]).toBe("var(--panel-bg)");
   });
 
   it("warms the light-mode app-shell-main surface", () => {
@@ -105,18 +131,116 @@ describe("cssVariablesResolver", () => {
     expect(blue?.[8]).toBe("#1d4ed8");
   });
 
-  it("keeps dimmed text WCAG AA on the dark-mode card surface", () => {
-    // Mantine's default gray[5] (`#909296`) lands at ~4.47:1 against the
-    // `#2c2c2e` card surface — just below WCAG AA's 4.5:1 floor for normal
-    // text. The dimmed token is nudged so dimmed/caption text on cards
-    // stays compliant. Computed here so a future revert can't silently
-    // land sub-AA contrast.
+  it("defines every panel token in both schemes", () => {
+    for (const token of PANEL_TOKENS) {
+      expect(resolved.light[token], `light ${token}`).toBeTruthy();
+      expect(resolved.dark[token], `dark ${token}`).toBeTruthy();
+    }
+  });
+
+  it("defaults the accent to the primary colour with no tint", () => {
+    expect(resolved.variables["--accent"]).toBe(
+      "var(--mantine-primary-color-filled)",
+    );
+    // A percentage, not a bare 0: `calc(var(--tint) * n)` inside
+    // `color-mix()` is only valid when the operand carries the unit.
+    expect(resolved.variables["--tint"]).toBe("0%");
+    expect(resolved.variables["--panel-radius"]).toBe("16px");
+    expect(resolved.variables["--tile-radius"]).toBe("12px");
+    expect(resolved.variables["--cover-radius"]).toBe("10px");
+  });
+
+  it("derives every tinted surface from --accent and --tint", () => {
+    // Retinting the app must need nothing but these two variables, so each
+    // surface has to mix the accent in by a multiple of the tint.
+    for (const scheme of ["light", "dark"] as const) {
+      for (const token of TINTED_TOKENS) {
+        const value = resolved[scheme][token] ?? "";
+        expect(value, `${scheme} ${token}`).toMatch(
+          /^color-mix\(in srgb, var\(--accent\) calc\(var\(--tint\) \* [0-9.]+\), #[0-9a-f]{6}\)$/,
+        );
+      }
+      expect(resolved[scheme]["--accent-soft"]).toContain("var(--accent)");
+      expect(resolved[scheme]["--accent-text"]).toContain("var(--accent)");
+    }
+  });
+
+  it("mixes each surface into its untinted base", () => {
+    for (const scheme of ["light", "dark"] as const) {
+      expect(resolved[scheme]["--page-bg"]).toContain(panelBases[scheme].page);
+      expect(resolved[scheme]["--panel-bg"]).toContain(
+        panelBases[scheme].panel,
+      );
+      expect(resolved[scheme]["--tile-bg"]).toContain(panelBases[scheme].tile);
+      expect(resolved[scheme]["--chip-bg"]).toContain(panelBases[scheme].chip);
+    }
+    // The dark page sits below the panel so panels stand out from it.
+    expect(panelBases.dark.page).toBe("#161618");
+    expect(panelBases.dark.panel).toBe("#1e1e21");
+  });
+
+  it("builds the panel edge from a highlight, a ring and a drop shadow", () => {
+    for (const scheme of ["light", "dark"] as const) {
+      const full = resolved[scheme]["--panel-shadow"] ?? "";
+      const flat = resolved[scheme]["--panel-shadow-flat"] ?? "";
+      expect(full).toMatch(/^inset 0 1px 0 rgba\(/);
+      expect(full).toMatch(/0 0 0 1px rgba\(/);
+      // The flat variant is the same edge without the cast shadow, for
+      // phones and dense grids where neighbouring shadows would overlap.
+      expect(full.startsWith(`${flat}, `)).toBe(true);
+      expect(flat).not.toMatch(/\d+px \d+px \d+px/);
+    }
+  });
+
+  it("keeps text WCAG AA on untinted panel, tile and chip surfaces", () => {
+    for (const scheme of ["light", "dark"] as const) {
+      const text = resolved[scheme]["--mantine-color-text"] ?? "";
+      const dimmed = resolved[scheme]["--mantine-color-dimmed"] ?? "";
+      for (const surface of ["page", "panel", "tile", "chip"] as const) {
+        const bg = panelBases[scheme][surface];
+        expect(
+          contrastRatio(text, bg),
+          `${scheme} text on ${surface}`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(dimmed, bg),
+          `${scheme} dimmed on ${surface}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("rounds Card and Paper to the panel radius, leaving controls at md", () => {
+    const radiusOf = (name: "Card" | "Paper" | "Button") =>
+      (
+        theme.components?.[name]?.defaultProps as
+          | Record<string, unknown>
+          | undefined
+      )?.radius;
+    expect(radiusOf("Card")).toBe("var(--panel-radius)");
+    expect(radiusOf("Paper")).toBe("var(--panel-radius)");
+    expect(radiusOf("Button")).toBe("md");
+    expect(theme.defaultRadius).toBe("md");
+  });
+
+  it("picks a readable label colour on filled controls", () => {
+    // Light accents such as amber need a dark label; Mantine chooses it
+    // from the fill's luminance once autoContrast is on.
+    expect(theme.autoContrast).toBe(true);
+  });
+
+  it("keeps dark-mode text WCAG AA on the elevation ladder", () => {
+    // `--surface-2` still backs hover states and some legacy surfaces, and
+    // is lighter than any panel surface, so it is the hardest case for
+    // dimmed text. Mantine's default gray[5] (`#909296`) lands at ~4.47:1
+    // there, just under the 4.5:1 floor; computed here so a revert cannot
+    // silently land sub-AA contrast.
     const dimmed = resolved.dark["--mantine-color-dimmed"] ?? "";
-    expect(contrastRatio(dimmed, "#2c2c2e")).toBeGreaterThanOrEqual(4.5);
-    // Main text comfortably exceeds AAA on both body and card surfaces.
     const text = resolved.dark["--mantine-color-text"] ?? "";
+    const raised = resolved.dark["--surface-2"] ?? "";
+    expect(contrastRatio(dimmed, raised)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(text, "#1c1c1e")).toBeGreaterThanOrEqual(7);
-    expect(contrastRatio(text, "#2c2c2e")).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(text, raised)).toBeGreaterThanOrEqual(7);
   });
 
   it("keeps light-mode text WCAG AA on the app-shell-main surface", () => {
