@@ -7,14 +7,9 @@ import { Header } from "./Header";
 import { OfflineBanner } from "./OfflineBanner";
 import { PluginStatusBanner } from "./PluginStatusBanner";
 import { Sidebar } from "./Sidebar";
+import { HEADER_BOTTOM, SHELL_INSET, SIDEBAR_WIDTH } from "./shell";
 
-/** Drawn width of the desktop sidebar, in pixels. */
-export const SIDEBAR_WIDTH = 280;
-/**
- * Gap between the viewport edge and the floating sidebar / header, in
- * pixels. Must match `--shell-inset` at the `sm` breakpoint in index.css.
- */
-export const SHELL_INSET = 12;
+export { HEADER_BOTTOM, SHELL_INSET, SIDEBAR_WIDTH };
 
 interface AppLayoutProps {
   children: React.ReactNode;

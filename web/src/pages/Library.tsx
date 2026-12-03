@@ -25,6 +25,7 @@ import {
 } from "react-router-dom";
 import { librariesApi } from "@/api/libraries";
 import { LibraryModal } from "@/components/forms/LibraryModal";
+import { HEADER_BOTTOM } from "@/components/layout/shell";
 import { BooksSection } from "@/components/library/BooksSection";
 import { BulkSelectionToolbar } from "@/components/library/BulkSelectionToolbar";
 import { LibraryActionsMenu } from "@/components/library/LibraryActionsMenu";
@@ -459,7 +460,9 @@ export function LibraryPage() {
         style={{
           display: "flex",
           flexDirection: "column",
-          height: "calc(100vh - 64px)", // Subtract AppShell header height
+          // Fill the viewport below the header; the tabs area inside
+          // scrolls on its own.
+          height: `calc(100dvh - ${HEADER_BOTTOM})`,
           overflow: "hidden",
           margin: "calc(-1 * var(--mantine-spacing-md))", // Offset AppShell padding
         }}
@@ -471,7 +474,7 @@ export function LibraryPage() {
           pb="xs"
           style={{
             flexShrink: 0,
-            backgroundColor: "var(--mantine-color-body)",
+            backgroundColor: "var(--page-bg)",
           }}
         >
           <Stack gap="xs">
