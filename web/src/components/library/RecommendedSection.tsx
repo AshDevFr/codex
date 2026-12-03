@@ -46,7 +46,8 @@ interface RecommendedSectionProps {
   libraryId: string;
   /**
    * Which sections to show, in what order and at what width. Sections with
-   * nothing to show are skipped. Defaults to `DEFAULT_HOME_LAYOUT`.
+   * nothing to show are skipped, and hidden ones are not fetched. Defaults
+   * to `DEFAULT_HOME_LAYOUT`.
    */
   layout?: readonly HomeLayoutEntry[];
 }
@@ -91,10 +92,16 @@ export function RecommendedSection({
   // multi-tab refetch storms on the heavier scan-driven lists.
   const refetchProgressOnFocus = true;
 
+  // A feed is fetched only if its section will be shown.
+  const visible = new Set(
+    layout.filter((entry) => !entry.hidden).map((entry) => entry.id),
+  );
+
   // Fetch books with reading progress (Keep Reading)
   const { data: inProgressBooks, isLoading: loadingInProgress } = useQuery({
     queryKey: ["books", "in-progress", libraryId],
     queryFn: () => booksApi.getInProgress(libraryId),
+    enabled: visible.has("keep-reading"),
     refetchOnWindowFocus: refetchProgressOnFocus,
   });
 
@@ -102,12 +109,14 @@ export function RecommendedSection({
   const { data: recentlyAddedBooks, isLoading: loadingRecentBooks } = useQuery({
     queryKey: ["books", "recently-added", libraryId],
     queryFn: () => booksApi.getRecentlyAdded(libraryId, MAX_ITEMS_PER_SECTION),
+    enabled: visible.has("recently-added-books"),
   });
 
   // Fetch on-deck books (next unread book in series where user has completed books)
   const { data: onDeckResponse, isLoading: loadingOnDeck } = useQuery({
     queryKey: ["books", "on-deck", libraryId],
     queryFn: () => booksApi.getOnDeck(libraryId),
+    enabled: visible.has("on-deck"),
     refetchOnWindowFocus: refetchProgressOnFocus,
   });
 
@@ -117,6 +126,7 @@ export function RecommendedSection({
       queryKey: ["series", "recently-added", libraryId],
       queryFn: () =>
         seriesApi.getRecentlyAdded(libraryId, { limit: MAX_ITEMS_PER_SECTION }),
+      enabled: visible.has("recently-added-series"),
     });
 
   // Fetch recently updated series
@@ -127,12 +137,14 @@ export function RecommendedSection({
         seriesApi.getRecentlyUpdated(libraryId, {
           limit: MAX_ITEMS_PER_SECTION,
         }),
+      enabled: visible.has("recently-updated-series"),
     });
 
   // Fetch recently read books
   const { data: recentlyReadBooks, isLoading: loadingRecentlyRead } = useQuery({
     queryKey: ["books", "recently-read", libraryId],
     queryFn: () => booksApi.getRecentlyRead(libraryId, MAX_ITEMS_PER_SECTION),
+    enabled: visible.has("recently-read"),
     refetchOnWindowFocus: refetchProgressOnFocus,
   });
 
@@ -271,7 +283,9 @@ export function RecommendedSection({
   // Pair up only the sections that will render, so a half-width section
   // whose neighbour is empty takes the row instead of sitting beside a gap.
   const rows = toRows(
-    layout.filter((entry) => sections[entry.id].cards.length > 0),
+    layout.filter(
+      (entry) => !entry.hidden && sections[entry.id].cards.length > 0,
+    ),
   );
 
   return (
