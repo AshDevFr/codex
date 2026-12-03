@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { formatChapterCount, formatSeriesCounts } from "./seriesCounts";
+import {
+  formatChapterCount,
+  formatSeriesCounts,
+  seriesStatTiles,
+} from "./seriesCounts";
 
 describe("formatChapterCount", () => {
   it("renders integers without a decimal", () => {
@@ -151,5 +155,50 @@ describe("formatSeriesCounts", () => {
         localMaxVolume: 0,
       }),
     ).toBe("3 books · 0/0 vol");
+  });
+});
+
+describe("seriesStatTiles", () => {
+  it("splits books into read and unread when the unread count is known", () => {
+    expect(seriesStatTiles({ bookCount: 27, unreadCount: 24 })).toEqual([
+      { label: "Books", value: "27" },
+      { label: "Read", value: "3" },
+      { label: "Unread", value: "24" },
+    ]);
+  });
+
+  it("shows only the book count when the unread count is unknown", () => {
+    expect(seriesStatTiles({ bookCount: 5, unreadCount: null })).toEqual([
+      { label: "Books", value: "5" },
+    ]);
+  });
+
+  it("adds volume and chapter tiles with the same wording rules as the count line", () => {
+    expect(
+      seriesStatTiles({
+        bookCount: 39,
+        unreadCount: 0,
+        localMaxVolume: 14,
+        totalVolumeCount: 17,
+        totalChapterCount: 223,
+      }),
+    ).toEqual([
+      { label: "Books", value: "39" },
+      { label: "Read", value: "39" },
+      { label: "Unread", value: "0" },
+      { label: "Volumes", value: "14/17" },
+      { label: "Chapters", value: "223 total" },
+    ]);
+  });
+
+  it("returns no tiles when even the book count is missing", () => {
+    expect(seriesStatTiles({ bookCount: null })).toEqual([]);
+  });
+
+  it("never reports a negative read count", () => {
+    expect(seriesStatTiles({ bookCount: 2, unreadCount: 5 })[1]).toEqual({
+      label: "Read",
+      value: "0",
+    });
   });
 });

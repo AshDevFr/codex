@@ -5,14 +5,12 @@ import {
   Breadcrumbs,
   Button,
   Center,
-  Grid,
   Group,
   Image,
   Menu,
   Modal,
   Stack,
   Text,
-  Title,
   Tooltip,
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
@@ -22,9 +20,7 @@ import {
   IconBook,
   IconBookOff,
   IconCheck,
-  IconChevronDown,
   IconChevronRight,
-  IconChevronUp,
   IconDotsVertical,
   IconDownload,
   IconEdit,
@@ -34,6 +30,8 @@ import {
   IconRefresh,
   IconRestore,
   IconSearch,
+  IconStar,
+  IconTag,
   IconWand,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -51,6 +49,7 @@ import { sharingTagsApi } from "@/api/sharingTags";
 import { AuthorsList } from "@/components/book/AuthorsList";
 import { AddToCollectionButton } from "@/components/collections/AddToCollectionButton";
 import { ExternalIdEditModal, MetadataLabel } from "@/components/common";
+import { DetailHero, SummaryPanel } from "@/components/detail";
 import { BulkSelectionToolbar } from "@/components/library/BulkSelectionToolbar";
 import { MetadataApplyFlow } from "@/components/metadata";
 import { SeriesDownloadButton } from "@/components/offline/SeriesDownloadButton";
@@ -72,8 +71,9 @@ import {
   SeriesReleasesPanel,
   TrackingPanel,
 } from "@/components/series";
-import { formatSeriesCounts } from "@/components/series/seriesCounts";
+import { seriesStatTiles } from "@/components/series/seriesCounts";
 import { SeriesDetailSkeleton } from "@/components/skeletons";
+import { SectionPanel } from "@/components/ui";
 import { WantToReadButton } from "@/components/WantToReadButton";
 import { useDynamicDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -84,6 +84,7 @@ import { useCoverUpdatesStore } from "@/store/coverUpdatesStore";
 import { PERMISSIONS } from "@/types/permissions";
 import { compareBooksByNumber } from "@/utils/bookSort";
 import { transformFullSeriesToSeriesContext } from "@/utils/templateUtils";
+import classes from "./SeriesDetail.module.css";
 
 // Helper to format reading direction
 function formatReadingDirection(dir?: string | null): string | null {
@@ -116,7 +117,6 @@ export function SeriesDetail() {
   const isNarrowHeader = useMediaQuery("(max-width: 47.99em)", false, {
     getInitialValueInEffect: false,
   });
-  const [summaryOpened, { toggle: toggleSummary }] = useDisclosure(false);
   const [editModalOpened, { open: openEditModal, close: closeEditModal }] =
     useDisclosure(false);
   const [infoModalOpened, { open: openInfoModal, close: closeInfoModal }] =
@@ -601,23 +601,6 @@ export function SeriesDetail() {
             />
           );
 
-          const titleHeading = (
-            <Group gap="sm" align="center" wrap="wrap">
-              <Title
-                order={2}
-                fz={{ base: "h3", sm: "h2" }}
-                style={{ wordBreak: "break-word" }}
-              >
-                {seriesTitle}
-              </Title>
-              {metadata?.publisher && (
-                <Text size="sm" c="dimmed">
-                  in {series.libraryName}
-                </Text>
-              )}
-            </Group>
-          );
-
           const statusBadges = (
             <Group gap="xs" mt={4}>
               {status && (
@@ -802,20 +785,28 @@ export function SeriesDetail() {
             </Group>
           );
 
-          const countsText = (() => {
-            const counts = formatSeriesCounts({
-              bookCount: series.bookCount ?? null,
-              totalVolumeCount: metadata?.totalVolumeCount ?? null,
-              totalChapterCount: metadata?.totalChapterCount ?? null,
-              localMaxVolume: series.localMaxVolume ?? null,
-              localMaxChapter: series.localMaxChapter ?? null,
-            });
-            return counts ? (
-              <Text size="sm" c="dimmed">
-                {counts}
-              </Text>
-            ) : null;
-          })();
+          const stats = seriesStatTiles({
+            bookCount: series.bookCount ?? null,
+            unreadCount: series.unreadCount ?? null,
+            totalVolumeCount: metadata?.totalVolumeCount ?? null,
+            totalChapterCount: metadata?.totalChapterCount ?? null,
+            localMaxVolume: series.localMaxVolume ?? null,
+            localMaxChapter: series.localMaxChapter ?? null,
+          });
+
+          // Read progress across the books on disk. Unknown (not zero) when
+          // the response carries no unread count.
+          const booksTotal = series.bookCount ?? 0;
+          const progress =
+            typeof series.unreadCount === "number" && booksTotal > 0
+              ? (() => {
+                  const read = Math.max(0, booksTotal - series.unreadCount);
+                  return {
+                    percent: (read / booksTotal) * 100,
+                    label: `${read} of ${booksTotal} books read`,
+                  };
+                })()
+              : null;
 
           // Behind-by-N badges: translation gap (release sources) and upstream
           // gap (metadata signal). Each badge is a no-op when the gap is
@@ -886,7 +877,7 @@ export function SeriesDetail() {
             ) : null;
 
           const readDownloadButtons = (
-            <Group gap="sm" mt="xs">
+            <Group gap="sm" wrap="wrap">
               {nextBook && (
                 <Button
                   size="xs"
@@ -934,191 +925,148 @@ export function SeriesDetail() {
             </Group>
           );
 
-          // Summary - show preview with expand if long
-          const summaryBlock = metadata?.summary ? (
-            <Box mt="xs">
-              <Text
-                size="sm"
-                style={{ whiteSpace: "pre-wrap" }}
-                lineClamp={summaryOpened ? undefined : 2}
-              >
-                {metadata.summary}
-              </Text>
-              {/* Only show READ MORE if summary is long enough (roughly > 150 chars or has newlines) */}
-              {(metadata.summary.length > 150 ||
-                metadata.summary.includes("\n")) && (
-                <Text
-                  size="sm"
-                  c="dimmed"
-                  style={{
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                  onClick={toggleSummary}
-                  mt={4}
-                >
-                  {summaryOpened ? "READ LESS" : "READ MORE"}
-                  {summaryOpened ? (
-                    <IconChevronUp size={14} />
-                  ) : (
-                    <IconChevronDown size={14} />
-                  )}
-                </Text>
-              )}
-            </Box>
-          ) : null;
-
-          // Mobile: give the title the full viewport width on every line, and
-          // tuck the action buttons next to the cover (top of the info column)
-          // so they don't steal width from the title's first lines.
-          if (isNarrowHeader) {
-            return (
-              <Stack gap="md">
-                {titleHeading}
-                <Grid gutter="md">
-                  <Grid.Col span={{ base: 4, xs: 3 }}>{coverImage}</Grid.Col>
-                  <Grid.Col span={{ base: 8, xs: 9 }}>
-                    <Stack gap="xs">
-                      <Group justify="flex-end">{headerActions}</Group>
-                      {statusBadges}
-                      {countsText}
-                      {behindBadges}
-                      {readHistory}
-                      {alternateTitlesBlock}
-                    </Stack>
-                  </Grid.Col>
-                </Grid>
-                {readDownloadButtons}
-                {summaryBlock}
-              </Stack>
-            );
-          }
-
-          // Desktop: cover beside an info column holding everything.
           return (
-            <Grid gutter="md">
-              <Grid.Col span={{ base: 4, xs: 3, sm: 2 }}>{coverImage}</Grid.Col>
-              <Grid.Col span={{ base: 8, xs: 9, sm: 10 }}>
-                <Stack gap="xs">
-                  <Group
-                    justify="space-between"
-                    align="flex-start"
-                    wrap="nowrap"
-                  >
-                    <Box style={{ flex: 1, minWidth: 0 }}>
-                      {titleHeading}
-                      {statusBadges}
-                    </Box>
-                    {headerActions}
-                  </Group>
-                  {countsText}
-                  {behindBadges}
-                  {readHistory}
-                  {alternateTitlesBlock}
+            <DetailHero
+              title={seriesTitle}
+              cover={coverImage}
+              meta={
+                <>
+                  <Text size="sm" c="dimmed">
+                    in {series.libraryName}
+                  </Text>
+                  {statusBadges}
+                </>
+              }
+              progress={progress}
+              actions={
+                <Group gap="sm" justify="space-between" wrap="wrap">
                   {readDownloadButtons}
-                  {summaryBlock}
-                </Stack>
-              </Grid.Col>
-            </Grid>
+                  {headerActions}
+                </Group>
+              }
+              stats={stats}
+            >
+              {behindBadges}
+              {readHistory}
+              {alternateTitlesBlock}
+              {series.genres && series.genres.length > 0 && (
+                <GenreTagChips
+                  genres={series.genres}
+                  libraryId={series.libraryId}
+                  maxDisplay={8}
+                />
+              )}
+            </DetailHero>
           );
         })()}
 
-        {/* Metadata rows - Komga style */}
-        <Stack gap="xs">
-          {/* Publisher */}
-          {metadata?.publisher && (
-            <Group gap="md">
-              <MetadataLabel>PUBLISHER</MetadataLabel>
-              <Badge variant="outline" size="sm">
-                {metadata.publisher}
-              </Badge>
-            </Group>
-          )}
+        {/* Everything known about the series, as panels that pair up when
+            there is room. A panel with nothing to show is not rendered. */}
+        <div className={classes.panels}>
+          <SummaryPanel summary={metadata?.summary} />
 
-          {/* Authors */}
-          {metadata?.authors && metadata.authors.length > 0 && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>
-                {metadata.authors.length > 1 ? "AUTHORS" : "AUTHOR"}
-              </MetadataLabel>
-              <AuthorsList authors={metadata.authors} showRoles />
-            </Group>
-          )}
+          <SectionPanel
+            title="Details"
+            icon={<IconTag size={18} />}
+            actions={
+              canEditSeries ? (
+                <Button variant="default" size="xs" onClick={openEditModal}>
+                  Edit metadata
+                </Button>
+              ) : undefined
+            }
+          >
+            <Stack gap="xs">
+              {/* Publisher */}
+              {metadata?.publisher && (
+                <Group gap="md">
+                  <MetadataLabel>PUBLISHER</MetadataLabel>
+                  <Badge variant="outline" size="sm">
+                    {metadata.publisher}
+                  </Badge>
+                </Group>
+              )}
 
-          {/* Genres */}
-          {series.genres && series.genres.length > 0 && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>GENRE</MetadataLabel>
-              <GenreTagChips
-                genres={series.genres}
-                libraryId={series.libraryId}
-                maxDisplay={8}
-              />
-            </Group>
-          )}
+              {/* Authors */}
+              {metadata?.authors && metadata.authors.length > 0 && (
+                <Group gap="md" align="flex-start">
+                  <MetadataLabel>
+                    {metadata.authors.length > 1 ? "AUTHORS" : "AUTHOR"}
+                  </MetadataLabel>
+                  <AuthorsList authors={metadata.authors} showRoles />
+                </Group>
+              )}
 
-          {/* Tags */}
-          {series.tags && series.tags.length > 0 && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>TAGS</MetadataLabel>
-              <GenreTagChips
-                tags={series.tags}
-                libraryId={series.libraryId}
-                maxDisplay={8}
-              />
-            </Group>
-          )}
+              {/* Tags */}
+              {series.tags && series.tags.length > 0 && (
+                <Group gap="md" align="flex-start">
+                  <MetadataLabel>TAGS</MetadataLabel>
+                  <GenreTagChips
+                    tags={series.tags}
+                    libraryId={series.libraryId}
+                    maxDisplay={8}
+                  />
+                </Group>
+              )}
 
-          {/* Sharing Tags (admin only) */}
-          {isAdmin && seriesSharingTags && seriesSharingTags.length > 0 && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>SHARING</MetadataLabel>
-              <Group gap="xs">
-                {seriesSharingTags.map((tag) => (
-                  <Tooltip
-                    key={tag.id}
-                    label={tag.description || "Sharing tag"}
-                  >
-                    <Badge variant="light" color="violet" size="sm">
-                      {tag.name}
-                    </Badge>
-                  </Tooltip>
-                ))}
-              </Group>
-            </Group>
-          )}
+              {/* Sharing Tags (admin only) */}
+              {isAdmin && seriesSharingTags && seriesSharingTags.length > 0 && (
+                <Group gap="md" align="flex-start">
+                  <MetadataLabel>SHARING</MetadataLabel>
+                  <Group gap="xs">
+                    {seriesSharingTags.map((tag) => (
+                      <Tooltip
+                        key={tag.id}
+                        label={tag.description || "Sharing tag"}
+                      >
+                        <Badge variant="light" color="violet" size="sm">
+                          {tag.name}
+                        </Badge>
+                      </Tooltip>
+                    ))}
+                  </Group>
+                </Group>
+              )}
 
-          {/* External IDs */}
-          {(series.externalIds?.length > 0 || canEditSeries) && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>EXTERNAL IDS</MetadataLabel>
-              <ExternalIds
+              {/* External IDs */}
+              {(series.externalIds?.length > 0 || canEditSeries) && (
+                <Group gap="md" align="flex-start">
+                  <MetadataLabel>EXTERNAL IDS</MetadataLabel>
+                  <ExternalIds
+                    externalIds={series.externalIds ?? []}
+                    onEdit={canEditSeries ? openExternalIdModal : undefined}
+                  />
+                </Group>
+              )}
+
+              {/* External Links */}
+              {series.externalLinks && series.externalLinks.length > 0 && (
+                <Group gap="md" align="flex-start">
+                  <MetadataLabel>LINKS</MetadataLabel>
+                  <ExternalLinks links={series.externalLinks} />
+                </Group>
+              )}
+
+              {/* Open on plugin-provided external sites (renders nothing when
+                  no enabled plugin declares web links) */}
+              <PluginWebLinks
+                title={seriesTitle}
                 externalIds={series.externalIds ?? []}
-                onEdit={canEditSeries ? openExternalIdModal : undefined}
               />
-            </Group>
-          )}
 
-          {/* External Links */}
-          {series.externalLinks && series.externalLinks.length > 0 && (
-            <Group gap="md" align="flex-start">
-              <MetadataLabel>LINKS</MetadataLabel>
-              <ExternalLinks links={series.externalLinks} />
-            </Group>
-          )}
+              {/* Custom Metadata */}
+              {series && (
+                <CustomMetadataDisplay
+                  context={transformFullSeriesToSeriesContext(series)}
+                  template={
+                    publicSettings?.["display.custom_metadata_template"]?.value
+                  }
+                />
+              )}
+            </Stack>
+          </SectionPanel>
 
-          {/* Open on plugin-provided external sites (renders nothing when
-              no enabled plugin declares web links) */}
-          <PluginWebLinks
-            title={seriesTitle}
-            externalIds={series.externalIds ?? []}
-          />
-
-          {/* Ratings Section - Your rating, Community average, External ratings */}
-          <Group gap="md" align="flex-start">
-            <MetadataLabel>RATINGS</MetadataLabel>
+          <SectionPanel title="Ratings" icon={<IconStar size={18} />}>
             <Group gap="lg" wrap="wrap">
               {/* Your rating */}
               <SeriesRating seriesId={series.id} />
@@ -1129,17 +1077,7 @@ export function SeriesDetail() {
                 <ExternalRatings ratings={series.externalRatings} />
               )}
             </Group>
-          </Group>
-
-          {/* Custom Metadata */}
-          {series && (
-            <CustomMetadataDisplay
-              context={transformFullSeriesToSeriesContext(series)}
-              template={
-                publicSettings?.["display.custom_metadata_template"]?.value
-              }
-            />
-          )}
+          </SectionPanel>
 
           {/* Release tracking (admin/editor surface; query stays cheap when collapsed).
               Hidden on libraries with no covering release-source plugin.
@@ -1156,7 +1094,7 @@ export function SeriesDetail() {
           {tracking?.tracked && releaseTrackingAvailable && (
             <SeriesReleasesPanel seriesId={series.id} />
           )}
-        </Stack>
+        </div>
 
         {/* Bulk Selection Toolbar - shows when items are selected */}
         <BulkSelectionToolbar />

@@ -23,6 +23,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { type FormEvent, useState } from "react";
+import { IconTile } from "@/components/ui";
 import {
   useCreateSeriesAlias,
   useDeleteSeriesAlias,
@@ -93,7 +94,7 @@ export function TrackingPanel({ seriesId, canEdit }: TrackingPanelProps) {
   })();
 
   return (
-    <Card withBorder padding="md" radius="md">
+    <Card withBorder padding="md">
       <Stack gap="sm">
         <Group justify="space-between" wrap="nowrap">
           <UnstyledButton
@@ -110,7 +111,9 @@ export function TrackingPanel({ seriesId, canEdit }: TrackingPanelProps) {
               ) : (
                 <IconChevronRight size={16} />
               )}
-              <IconBellRinging size={18} />
+              <IconTile>
+                <IconBellRinging size={18} />
+              </IconTile>
               <Text fw={600}>Release tracking</Text>
               {tracking?.tracked && (
                 <Badge color="green" variant="light" size="sm">

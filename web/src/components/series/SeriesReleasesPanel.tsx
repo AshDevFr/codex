@@ -24,6 +24,7 @@ import type { BulkReleaseAction, ReleaseSource } from "@/api/releases";
 import { ReleasesBulkActionBar } from "@/components/releases/ReleasesBulkActionBar";
 import { ReleasesBulkDeleteModal } from "@/components/releases/ReleasesBulkDeleteModal";
 import { ReleasesTable } from "@/components/releases/ReleasesTable";
+import { IconTile } from "@/components/ui";
 import {
   useBulkReleaseAction,
   useDeleteRelease,
@@ -100,7 +101,7 @@ export function SeriesReleasesPanel({ seriesId }: SeriesReleasesPanelProps) {
 
   if (isLoading) {
     return (
-      <Card withBorder padding="md" radius="md">
+      <Card withBorder padding="md">
         <Group>
           <Loader size="sm" />
           <Text size="sm">Loading releases…</Text>
@@ -111,7 +112,7 @@ export function SeriesReleasesPanel({ seriesId }: SeriesReleasesPanelProps) {
 
   return (
     <>
-      <Card withBorder padding="md" radius="md">
+      <Card withBorder padding="md">
         <Stack gap="sm">
           <Group justify="space-between" wrap="nowrap" id="releases">
             <Group
@@ -127,7 +128,9 @@ export function SeriesReleasesPanel({ seriesId }: SeriesReleasesPanelProps) {
               ) : (
                 <IconChevronRight size={16} />
               )}
-              <IconRss size={18} />
+              <IconTile>
+                <IconRss size={18} />
+              </IconTile>
               <Text fw={600}>Releases</Text>
               <Badge color="gray" variant="light" size="sm">
                 {data?.total ?? 0}

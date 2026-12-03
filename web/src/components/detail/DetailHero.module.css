@@ -1,0 +1,112 @@
+/* Top panel of a detail page: cover and progress in one column, the
+   heading and everything else beside it. On phones the cover shrinks and
+   sits beside the heading only; actions and figures take the full width
+   underneath so they are not squeezed into a sliver. */
+
+.hero {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-areas:
+    "cover head"
+    "cover body";
+  grid-template-rows: auto 1fr;
+  column-gap: 28px;
+  row-gap: 20px;
+}
+
+.cover {
+  grid-area: cover;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cover :global(.mantine-Image-root) {
+  border: 1px solid var(--panel-border);
+  border-radius: var(--tile-radius);
+}
+
+.head {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progressCaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--mantine-color-dimmed);
+}
+
+.progressPercent {
+  color: var(--mantine-color-text);
+  font-weight: 600;
+}
+
+.track {
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--chip-bg);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--accent-text);
+}
+
+@media (max-width: 47.99em) {
+  .hero {
+    grid-template-columns: 110px minmax(0, 1fr);
+    grid-template-areas:
+      "cover head"
+      "body body";
+    grid-template-rows: auto auto;
+    column-gap: 16px;
+    row-gap: 16px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .body {
+    gap: 16px;
+  }
+}
