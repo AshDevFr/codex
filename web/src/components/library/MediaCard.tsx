@@ -30,18 +30,15 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { memo, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { booksApi } from "@/api/books";
 import { seriesApi } from "@/api/series";
 import { trackingApi } from "@/api/tracking";
+import { BookActionsMenu } from "@/components/book/BookActionsMenu";
 import { CollectionFormModal } from "@/components/collections/CollectionFormModal";
 import { CollectionMembershipSub } from "@/components/collections/CollectionMembershipSub";
 import { AppLink } from "@/components/common";
 import { MediaCardHoverPanel } from "@/components/library/MediaCardHoverPanel";
-import { ReadListFormModal } from "@/components/readlists/ReadListFormModal";
-import { ReadListMembershipSub } from "@/components/readlists/ReadListMembershipSub";
 import { useAddSeriesToCollection } from "@/hooks/useCollections";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useAddBooksToReadList } from "@/hooks/useReadLists";
 import {
   useAddToWantToRead,
   useRemoveFromWantToRead,
@@ -82,16 +79,13 @@ export const MediaCard = memo(function MediaCard({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { hasPermission } = usePermissions();
-  const canWriteBooks = hasPermission(PERMISSIONS.BOOKS_WRITE);
   const canWriteSeries = hasPermission(PERMISSIONS.SERIES_WRITE);
   const canManageCollections = hasPermission(PERMISSIONS.COLLECTIONS_WRITE);
-  const canManageReadLists = hasPermission(PERMISSIONS.READLISTS_WRITE);
 
   // Inline-create modals for the membership submenus. These must be rendered
   // outside the card's Menu: clicking the "New…" item closes the menu, which
   // would unmount a modal living inside the dropdown before it could open.
   const [createCollectionOpen, setCreateCollectionOpen] = useState(false);
-  const [createReadListOpen, setCreateReadListOpen] = useState(false);
   const [menuOpened, setMenuOpened] = useState(false);
   // On devices without a real hover (phones, tablets) the hover panel would
   // fire on tap and cover the grid, so it is disabled there entirely — the
@@ -101,7 +95,6 @@ export const MediaCard = memo(function MediaCard({
   // Separate mutation instances drive "create then auto-add" from the modals;
   // the submenus own their own add/remove for toggling existing memberships.
   const addSeriesToCollection = useAddSeriesToCollection();
-  const addBooksToReadList = useAddBooksToReadList();
   // Want-to-read queue is per-user (no permission gate) and is a single boolean
   // on the DTO, so the menu shows a plain add/remove toggle rather than a submenu.
   const addToWantToRead = useAddToWantToRead();
@@ -236,37 +229,6 @@ export const MediaCard = memo(function MediaCard({
         ? (book.readProgress.currentPage / book.pageCount) * 100
         : 0;
 
-  // Book analysis mutation
-  const bookAnalyzeMutation = useMutation({
-    mutationFn: () => {
-      if (!book) throw new Error("Book not available");
-      return booksApi.analyze(book.id);
-    },
-    onSuccess: () => {
-      notifications.show({
-        title: "Analysis started",
-        message: "Book analysis has been queued",
-        color: "blue",
-      });
-      // Analysis is async: only a task is queued here, nothing has changed yet.
-      // The real refresh arrives via the book_updated SSE event on completion,
-      // so nudge just this book's detail (cheap) rather than the whole
-      // ["books"] namespace, which would refetch every open list/detail tab.
-      if (book) {
-        queryClient.invalidateQueries({
-          queryKey: ["books", book.id, "detail"],
-        });
-      }
-    },
-    onError: (error: Error) => {
-      notifications.show({
-        title: "Analysis failed",
-        message: error.message || "Failed to start book analysis",
-        color: "red",
-      });
-    },
-  });
-
   // Series analysis mutations
   const seriesAnalyzeMutation = useMutation({
     mutationFn: () => {
@@ -320,63 +282,6 @@ export const MediaCard = memo(function MediaCard({
       notifications.show({
         title: "Analysis failed",
         message: error.message || "Failed to start analysis",
-        color: "red",
-      });
-    },
-  });
-
-  // Book mark as read/unread mutations
-  const bookMarkAsReadMutation = useMutation({
-    mutationFn: () => {
-      if (!book) throw new Error("Book not available");
-      return booksApi.markAsRead(book.id);
-    },
-    onSuccess: () => {
-      notifications.show({
-        title: "Marked as read",
-        message: "Book marked as read",
-        color: "green",
-      });
-      // Refetch all book and series related queries to update UI
-      queryClient.refetchQueries({
-        predicate: (query) => {
-          const key = query.queryKey[0] as string;
-          return key === "books" || key === "series" || key === "series-books";
-        },
-      });
-    },
-    onError: (error: Error) => {
-      notifications.show({
-        title: "Failed to mark as read",
-        message: error.message || "Failed to mark book as read",
-        color: "red",
-      });
-    },
-  });
-
-  const bookMarkAsUnreadMutation = useMutation({
-    mutationFn: () => {
-      if (!book) throw new Error("Book not available");
-      return booksApi.markAsUnread(book.id);
-    },
-    onSuccess: () => {
-      notifications.show({
-        title: "Marked as unread",
-        message: "Book marked as unread",
-        color: "blue",
-      });
-      // Refetch all book and series related queries to update UI
-      queryClient.refetchQueries({
-        predicate: (query) => {
-          const key = query.queryKey[0] as string;
-          return key === "books" || key === "series" || key === "series-books";
-        },
-      });
-    },
-    onError: (error: Error) => {
-      notifications.show({
-        title: "Failed to mark as unread",
-        message: error.message || "Failed to mark book as unread",
         color: "red",
       });
     },
@@ -742,14 +647,14 @@ export const MediaCard = memo(function MediaCard({
                     zIndex: 3,
                   }}
                 >
-                  <Menu
-                    position="top-end"
-                    shadow="md"
-                    withinPortal
-                    opened={menuOpened}
-                    onChange={setMenuOpened}
-                  >
-                    <Menu.Target>
+                  {type === "book" && book ? (
+                    <BookActionsMenu
+                      book={book}
+                      position="top-end"
+                      withinPortal
+                      opened={menuOpened}
+                      onChange={setMenuOpened}
+                    >
                       <ActionIcon
                         variant="filled"
                         color="dark"
@@ -760,227 +665,156 @@ export const MediaCard = memo(function MediaCard({
                       >
                         <IconDotsVertical size={16} />
                       </ActionIcon>
-                    </Menu.Target>
-                    <Menu.Dropdown>
-                      {type === "book" ? (
-                        <>
-                          {/* Show Mark as Read if book is unread (no progress or not completed) */}
-                          {!book?.readProgress?.completed && (
-                            <Menu.Item
-                              leftSection={<IconCheck size={14} />}
-                              onClick={(e: React.MouseEvent) => {
-                                e.stopPropagation();
-                                bookMarkAsReadMutation.mutate();
-                              }}
-                              disabled={bookMarkAsReadMutation.isPending}
-                            >
-                              {bookMarkAsReadMutation.isPending
-                                ? "Marking..."
-                                : "Mark as Read"}
-                            </Menu.Item>
-                          )}
-                          {/* Show Mark as Unread if book has progress */}
-                          {book?.readProgress && (
+                    </BookActionsMenu>
+                  ) : (
+                    <Menu
+                      position="top-end"
+                      shadow="md"
+                      withinPortal
+                      opened={menuOpened}
+                      onChange={setMenuOpened}
+                    >
+                      <Menu.Target>
+                        <ActionIcon
+                          variant="filled"
+                          color="dark"
+                          size="sm"
+                          aria-label="Card actions"
+                          style={{ opacity: 0.8 }}
+                          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                        >
+                          <IconDotsVertical size={16} />
+                        </ActionIcon>
+                      </Menu.Target>
+                      <Menu.Dropdown>
+                        {/* Show Mark as Read if series has any unread books */}
+                        {series && (series.unreadCount ?? 0) > 0 && (
+                          <Menu.Item
+                            leftSection={<IconCheck size={14} />}
+                            onClick={(e: React.MouseEvent) => {
+                              e.stopPropagation();
+                              seriesMarkAsReadMutation.mutate();
+                            }}
+                            disabled={seriesMarkAsReadMutation.isPending}
+                          >
+                            {seriesMarkAsReadMutation.isPending
+                              ? "Marking..."
+                              : "Mark as Read"}
+                          </Menu.Item>
+                        )}
+                        {/* Show Mark as Unread if series has any read books */}
+                        {series &&
+                          (series.bookCount ?? 0) >
+                            (series.unreadCount ?? 0) && (
                             <Menu.Item
                               leftSection={<IconBookOff size={14} />}
                               onClick={(e: React.MouseEvent) => {
                                 e.stopPropagation();
-                                bookMarkAsUnreadMutation.mutate();
+                                seriesMarkAsUnreadMutation.mutate();
                               }}
-                              disabled={bookMarkAsUnreadMutation.isPending}
+                              disabled={seriesMarkAsUnreadMutation.isPending}
                             >
-                              {bookMarkAsUnreadMutation.isPending
+                              {seriesMarkAsUnreadMutation.isPending
                                 ? "Marking..."
                                 : "Mark as Unread"}
                             </Menu.Item>
                           )}
-                          {canWriteBooks && (
-                            <>
-                              <Menu.Divider />
-                              <Menu.Item
-                                leftSection={<IconAnalyze size={14} />}
-                                onClick={(e: React.MouseEvent) => {
-                                  e.stopPropagation();
-                                  bookAnalyzeMutation.mutate();
-                                }}
-                                disabled={bookAnalyzeMutation.isPending}
-                              >
-                                {bookAnalyzeMutation.isPending
-                                  ? "Analyzing..."
-                                  : "Force Analyze"}
-                              </Menu.Item>
-                            </>
-                          )}
-                          {book && (
-                            <>
-                              <Menu.Divider />
-                              <Menu.Item
-                                leftSection={
-                                  book.wantToRead ? (
-                                    <IconBookmarkFilled size={14} />
-                                  ) : (
-                                    <IconBookmark size={14} />
-                                  )
-                                }
-                                onClick={(e: React.MouseEvent) => {
-                                  e.stopPropagation();
-                                  toggleWantToRead(
-                                    "book",
-                                    book.id,
-                                    Boolean(book.wantToRead),
-                                  );
-                                }}
-                                disabled={wantToReadPending}
-                              >
-                                {book.wantToRead
-                                  ? "Remove from Want to Read"
-                                  : "Add to Want to Read"}
-                              </Menu.Item>
-                            </>
-                          )}
-                          {canManageReadLists && book && (
-                            <>
-                              <Menu.Divider />
-                              <ReadListMembershipSub
-                                bookId={book.id}
-                                onRequestCreate={() =>
-                                  setCreateReadListOpen(true)
-                                }
-                              />
-                            </>
-                          )}
-                        </>
-                      ) : (
-                        <>
-                          {/* Show Mark as Read if series has any unread books */}
-                          {series && (series.unreadCount ?? 0) > 0 && (
+                        {canWriteSeries && series && (
+                          <>
+                            {seriesHasReadingActions && <Menu.Divider />}
                             <Menu.Item
-                              leftSection={<IconCheck size={14} />}
+                              leftSection={
+                                series.tracked ? (
+                                  <IconBellOff size={14} />
+                                ) : (
+                                  <IconBell size={14} />
+                                )
+                              }
                               onClick={(e: React.MouseEvent) => {
                                 e.stopPropagation();
-                                seriesMarkAsReadMutation.mutate();
+                                seriesTrackToggleMutation.mutate(
+                                  !series.tracked,
+                                );
                               }}
-                              disabled={seriesMarkAsReadMutation.isPending}
+                              disabled={seriesTrackToggleMutation.isPending}
                             >
-                              {seriesMarkAsReadMutation.isPending
-                                ? "Marking..."
-                                : "Mark as Read"}
+                              {seriesTrackToggleMutation.isPending
+                                ? "Updating..."
+                                : series.tracked
+                                  ? "Stop Tracking"
+                                  : "Start Tracking"}
                             </Menu.Item>
-                          )}
-                          {/* Show Mark as Unread if series has any read books */}
-                          {series &&
-                            (series.bookCount ?? 0) >
-                              (series.unreadCount ?? 0) && (
-                              <Menu.Item
-                                leftSection={<IconBookOff size={14} />}
-                                onClick={(e: React.MouseEvent) => {
-                                  e.stopPropagation();
-                                  seriesMarkAsUnreadMutation.mutate();
-                                }}
-                                disabled={seriesMarkAsUnreadMutation.isPending}
-                              >
-                                {seriesMarkAsUnreadMutation.isPending
-                                  ? "Marking..."
-                                  : "Mark as Unread"}
-                              </Menu.Item>
-                            )}
-                          {canWriteSeries && series && (
-                            <>
-                              {seriesHasReadingActions && <Menu.Divider />}
-                              <Menu.Item
-                                leftSection={
-                                  series.tracked ? (
-                                    <IconBellOff size={14} />
-                                  ) : (
-                                    <IconBell size={14} />
-                                  )
-                                }
-                                onClick={(e: React.MouseEvent) => {
-                                  e.stopPropagation();
-                                  seriesTrackToggleMutation.mutate(
-                                    !series.tracked,
-                                  );
-                                }}
-                                disabled={seriesTrackToggleMutation.isPending}
-                              >
-                                {seriesTrackToggleMutation.isPending
-                                  ? "Updating..."
-                                  : series.tracked
-                                    ? "Stop Tracking"
-                                    : "Start Tracking"}
-                              </Menu.Item>
-                              <Menu.Item
-                                leftSection={<IconAnalyze size={14} />}
-                                onClick={(e: React.MouseEvent) => {
-                                  e.stopPropagation();
-                                  seriesAnalyzeMutation.mutate();
-                                }}
-                                disabled={seriesAnalyzeMutation.isPending}
-                              >
-                                {seriesAnalyzeMutation.isPending
-                                  ? "Analyzing..."
-                                  : "Force Analyze All"}
-                              </Menu.Item>
-                              <Menu.Item
-                                leftSection={<IconAnalyze size={14} />}
-                                onClick={(e: React.MouseEvent) => {
-                                  e.stopPropagation();
-                                  seriesAnalyzeUnanalyzedMutation.mutate();
-                                }}
-                                disabled={
-                                  seriesAnalyzeUnanalyzedMutation.isPending
-                                }
-                              >
-                                {seriesAnalyzeUnanalyzedMutation.isPending
-                                  ? "Analyzing..."
-                                  : "Analyze Unanalyzed"}
-                              </Menu.Item>
-                            </>
-                          )}
-                          {series && (
-                            <>
-                              {(seriesHasReadingActions || canWriteSeries) && (
-                                <Menu.Divider />
-                              )}
-                              <Menu.Item
-                                leftSection={
-                                  series.wantToRead ? (
-                                    <IconBookmarkFilled size={14} />
-                                  ) : (
-                                    <IconBookmark size={14} />
-                                  )
-                                }
-                                onClick={(e: React.MouseEvent) => {
-                                  e.stopPropagation();
-                                  toggleWantToRead(
-                                    "series",
-                                    series.id,
-                                    Boolean(series.wantToRead),
-                                  );
-                                }}
-                                disabled={wantToReadPending}
-                              >
-                                {series.wantToRead
-                                  ? "Remove from Want to Read"
-                                  : "Add to Want to Read"}
-                              </Menu.Item>
-                            </>
-                          )}
-                          {canManageCollections && series && (
-                            <>
+                            <Menu.Item
+                              leftSection={<IconAnalyze size={14} />}
+                              onClick={(e: React.MouseEvent) => {
+                                e.stopPropagation();
+                                seriesAnalyzeMutation.mutate();
+                              }}
+                              disabled={seriesAnalyzeMutation.isPending}
+                            >
+                              {seriesAnalyzeMutation.isPending
+                                ? "Analyzing..."
+                                : "Force Analyze All"}
+                            </Menu.Item>
+                            <Menu.Item
+                              leftSection={<IconAnalyze size={14} />}
+                              onClick={(e: React.MouseEvent) => {
+                                e.stopPropagation();
+                                seriesAnalyzeUnanalyzedMutation.mutate();
+                              }}
+                              disabled={
+                                seriesAnalyzeUnanalyzedMutation.isPending
+                              }
+                            >
+                              {seriesAnalyzeUnanalyzedMutation.isPending
+                                ? "Analyzing..."
+                                : "Analyze Unanalyzed"}
+                            </Menu.Item>
+                          </>
+                        )}
+                        {series && (
+                          <>
+                            {(seriesHasReadingActions || canWriteSeries) && (
                               <Menu.Divider />
-                              <CollectionMembershipSub
-                                seriesId={series.id}
-                                onRequestCreate={() =>
-                                  setCreateCollectionOpen(true)
-                                }
-                              />
-                            </>
-                          )}
-                        </>
-                      )}
-                    </Menu.Dropdown>
-                  </Menu>
+                            )}
+                            <Menu.Item
+                              leftSection={
+                                series.wantToRead ? (
+                                  <IconBookmarkFilled size={14} />
+                                ) : (
+                                  <IconBookmark size={14} />
+                                )
+                              }
+                              onClick={(e: React.MouseEvent) => {
+                                e.stopPropagation();
+                                toggleWantToRead(
+                                  "series",
+                                  series.id,
+                                  Boolean(series.wantToRead),
+                                );
+                              }}
+                              disabled={wantToReadPending}
+                            >
+                              {series.wantToRead
+                                ? "Remove from Want to Read"
+                                : "Add to Want to Read"}
+                            </Menu.Item>
+                          </>
+                        )}
+                        {canManageCollections && series && (
+                          <>
+                            <Menu.Divider />
+                            <CollectionMembershipSub
+                              seriesId={series.id}
+                              onRequestCreate={() =>
+                                setCreateCollectionOpen(true)
+                              }
+                            />
+                          </>
+                        )}
+                      </Menu.Dropdown>
+                    </Menu>
+                  )}
                 </div>
                 {/* Read button overlay - shows on hover for books only */}
                 {type === "book" && !book?.deleted && (
@@ -1146,18 +980,6 @@ export const MediaCard = memo(function MediaCard({
             addSeriesToCollection.mutate({
               collectionId: c.id,
               seriesIds: [series.id],
-            })
-          }
-        />
-      )}
-      {type === "book" && book && (
-        <ReadListFormModal
-          opened={createReadListOpen}
-          onClose={() => setCreateReadListOpen(false)}
-          onCreated={(r) =>
-            addBooksToReadList.mutate({
-              readListId: r.id,
-              bookIds: [book.id],
             })
           }
         />

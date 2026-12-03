@@ -310,4 +310,77 @@ describe("SeriesBookTable", () => {
     expect(onSelect).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
+
+  it("gives every row its own menu of book actions", () => {
+    renderWithProviders(
+      <SeriesBookTable
+        books={[
+          makeBook({ id: "b1", title: "Volume One" }),
+          makeBook({ id: "b2", number: 2, title: "Volume Two" }),
+        ]}
+        onSelect={vi.fn()}
+        selectedIds={new Set()}
+        isSelectionMode={false}
+        canBeSelected={true}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Actions for Volume One" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Actions for Volume Two" }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the row menu without selecting the row or leaving the page", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    renderWithProviders(
+      <SeriesBookTable
+        books={[makeBook({ id: "b1", title: "Volume One" })]}
+        onSelect={onSelect}
+        selectedIds={new Set()}
+        isSelectionMode={true}
+        canBeSelected={true}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Volume One" }),
+    );
+
+    expect(
+      await screen.findByRole("menuitem", { name: "Mark as Read" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "Add to Want to Read" }),
+    ).toBeInTheDocument();
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it("acts on the book from the row menu without selecting or navigating", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    renderWithProviders(
+      <SeriesBookTable
+        books={[makeBook({ id: "b1", title: "Volume One" })]}
+        onSelect={onSelect}
+        selectedIds={new Set()}
+        isSelectionMode={true}
+        canBeSelected={true}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Volume One" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Mark as Read" }),
+    );
+
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 });
