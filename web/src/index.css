@@ -190,9 +190,10 @@ body {
     background-color: #ffffff;
   }
 
-  /* Card surface stays white; the border treatment is consolidated below. */
+  /* Card surface follows the panel token; the edge treatment is
+     consolidated below. */
   .mantine-Card-root {
-    background-color: #ffffff;
+    background-color: var(--card-bg);
   }
 
   /* NavLink active state - more visible in light mode */
@@ -227,10 +228,9 @@ body {
 }
 
 /* Dark theme - ensure consistent dark styling.
-   Every dark-mode surface here is sourced from the elevation ladder
-   (`--mantine-color-body` = `--surface-1`, `--card-bg` = `--surface-2`) so
-   the AppShell, navbar, and Card all land on the iOS systemBackground
-   tiers (`#1c1c1e` / `#2c2c2e`) without per-element hex literals. */
+   Every dark-mode surface here is sourced from tokens
+   (`--mantine-color-body` for the shell, `--card-bg` = `--panel-bg` for
+   cards) so no element carries its own hex literal. */
 [data-mantine-color-scheme="dark"] {
   .mantine-AppShell-main {
     background-color: var(--mantine-color-body);
@@ -306,19 +306,20 @@ body {
     4px 0 12px rgba(0, 0, 0, 0.32);
 }
 
-/* Cards: hairline + the desktop card shadow by default; mobile widths get
-   a tighter blur so a 2-column grid doesn't bleed shadow into the gutter.
-   Mobile column count + the gutter are the constraint that drives this -
-   see Phase 2 mobile-considerations notes in ui-next.md. */
+/* Cards take the panel edge: a top highlight, a 1px outer ring and a soft
+   drop shadow (`--panel-shadow`, defined per scheme in theme.ts). Phone
+   widths drop the cast shadow and keep ring + highlight, because a
+   2-column grid leaves only about 12px between cards and a wide blur
+   would smear across that gap. */
 /* biome-ignore lint/style/noDescendingSpecificity: only adds border/shadow; the colour-scheme blocks above set background-color alone */
 .mantine-Card-root {
-  border-color: var(--card-border-hairline);
-  box-shadow: var(--shadow-card-desktop);
+  border-color: var(--panel-border);
+  box-shadow: var(--panel-shadow);
 }
 
 @media (max-width: 30.0625em) {
   .mantine-Card-root {
-    box-shadow: var(--shadow-card-mobile);
+    box-shadow: var(--panel-shadow-flat);
   }
 }
 
@@ -544,9 +545,11 @@ body {
   will-change: transform;
 }
 
+/* The hover lift swaps the drop shadow but keeps ring + highlight, so the
+   card's outline does not blink off while the pointer is over it. */
 @media (hover: hover) {
   .mantine-Card-root[data-pressable="true"]:hover {
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--panel-shadow-flat), var(--shadow-md);
   }
 }
 

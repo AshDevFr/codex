@@ -26,11 +26,66 @@ const primaryBlue: MantineColorsTuple = [
   "#1e3a8a",
 ];
 
+// Untinted base colour of each panel surface, per scheme. The resolver below
+// mixes a share of the accent into these; with `--tint: 0%` they are the
+// rendered colours. Exported so contrast can be checked against real hex
+// values, which `color-mix()` strings do not give a test.
+//
+// The dark page is deliberately darker than the panel so panels stand out
+// from it. The light values are a first pass that follows the previous
+// white-card-on-warm-grey look.
+export const panelBases = {
+  dark: {
+    page: "#161618",
+    panel: "#1e1e21",
+    tile: "#252528",
+    chip: "#2a2a2e",
+    panelBorder: "#303034",
+    controlBorder: "#3a3a3f",
+  },
+  light: {
+    page: "#f7f7f9",
+    panel: "#ffffff",
+    tile: "#f4f4f6",
+    chip: "#eeeef1",
+    panelBorder: "#e3e3e8",
+    controlBorder: "#ced4da",
+  },
+} as const;
+
+// `base` with `factor` times the tint strength of accent mixed in. `--tint`
+// is a percentage, so the product is one too.
+const tinted = (base: string, factor: number): string =>
+  `color-mix(in srgb, var(--accent) calc(var(--tint) * ${factor}), ${base})`;
+
+// How much of the tint each surface takes. Smaller surfaces sitting on a
+// panel take more so they stay distinguishable as the tint rises; borders
+// take the most so the outline carries the palette.
+const tintedSurfaces = (bases: (typeof panelBases)["dark" | "light"]) => ({
+  "--page-bg": tinted(bases.page, 0.6),
+  "--panel-bg": tinted(bases.panel, 1),
+  "--tile-bg": tinted(bases.tile, 1.2),
+  "--chip-bg": tinted(bases.chip, 1.5),
+  "--panel-border": tinted(bases.panelBorder, 2.5),
+  "--control-border": tinted(bases.controlBorder, 2.5),
+});
+
+// The panel edge without its cast shadow: an inset top highlight and a 1px
+// outer ring. Used alone where neighbouring drop shadows would overlap.
+const PANEL_EDGE_DARK =
+  "inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.55)";
+const PANEL_EDGE_LIGHT =
+  "inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(15, 23, 42, 0.08)";
+
 export const theme = createTheme({
   primaryColor: "blue",
   colors: {
     blue: primaryBlue,
   },
+
+  // Filled controls choose a dark or light label from the fill's luminance,
+  // so a light accent (amber, say) does not end up with white text on it.
+  autoContrast: true,
 
   // Only show focus ring for keyboard navigation, not mouse clicks
   focusRing: "auto",
@@ -78,10 +133,17 @@ export const theme = createTheme({
         padding: "md",
       },
     },
+    // Card and Paper are the app's panels and share the panel radius.
+    // Controls (buttons, inputs) stay on `defaultRadius`.
     Card: {
       defaultProps: {
         shadow: "sm",
-        radius: "md",
+        radius: "var(--panel-radius)",
+      },
+    },
+    Paper: {
+      defaultProps: {
+        radius: "var(--panel-radius)",
       },
     },
     Button: {
@@ -167,9 +229,37 @@ export const theme = createTheme({
 //   --shadow-card-mobile / --shadow-card-desktop: the card shadow split
 //     into two scales so the mobile 2-column grid doesn't get shadow bleed
 //     between neighbouring tiles while desktop keeps a more confident lift.
+//
+// Panel tokens. Every panel surface is a neutral base with a share of the
+// accent mixed in, so two variables retint the whole app:
+//   --accent: the palette colour (defaults to the primary colour)
+//   --tint:   how strongly surfaces take it, as a percentage (default 0%)
+//
+//   token              derived as
+//   --page-bg          accent mixed 0.6 x tint into the page base
+//   --panel-bg         accent mixed 1 x tint into the panel base
+//   --tile-bg          accent mixed 1.2 x tint into the tile base
+//   --chip-bg          accent mixed 1.5 x tint into the chip base
+//   --panel-border     accent mixed 2.5 x tint into the border base
+//   --control-border   accent mixed 2.5 x tint into the control border base
+//   --accent-soft      translucent accent, for active and selected fills
+//   --accent-text      accent pulled towards the text colour, for links
+//   --panel-shadow     top highlight + outer ring + soft drop shadow
+//   --panel-shadow-flat  highlight + ring only
+//   --panel-radius / --tile-radius / --cover-radius  16px / 12px / 10px
+//
+// Bases are in `panelBases` above. The derived tokens reference `--accent`
+// and `--tint` through `var()`, and all of them are declared on `:root`, so
+// overriding the two inputs on the root element recomputes everything.
+// Setting them on a descendant does not: the derived values are already
+// computed by the time they inherit.
 export const cssVariablesResolver: CSSVariablesResolver = (_theme) => ({
   variables: {
-    // Scheme-independent variables
+    "--accent": "var(--mantine-primary-color-filled)",
+    "--tint": "0%",
+    "--panel-radius": "16px",
+    "--tile-radius": "12px",
+    "--cover-radius": "10px",
   },
   light: {
     // Light mode: Use a clean white background with better contrast
@@ -187,8 +277,14 @@ export const cssVariablesResolver: CSSVariablesResolver = (_theme) => ({
     // App-shell-main sits one notch warmer than the body so pure-white
     // cards separate cleanly from the page; cards stay pure white.
     "--app-shell-main-bg": "#f7f7f9",
-    "--card-bg": "#ffffff",
+    "--card-bg": "var(--panel-bg)",
     "--card-border": "#e9ecef",
+
+    ...tintedSurfaces(panelBases.light),
+    "--accent-soft": "color-mix(in srgb, var(--accent) 12%, transparent)",
+    "--accent-text": "color-mix(in srgb, var(--accent) 85%, #000000)",
+    "--panel-shadow-flat": PANEL_EDGE_LIGHT,
+    "--panel-shadow": `${PANEL_EDGE_LIGHT}, 0 10px 28px rgba(15, 23, 42, 0.08)`,
 
     // Navbar styling in light mode
     "--mantine-color-gray-light": "#f1f3f5",
@@ -233,10 +329,11 @@ export const cssVariablesResolver: CSSVariablesResolver = (_theme) => ({
     // from the body without relying on a 1px solid border.
     "--mantine-color-body": "#1c1c1e",
     "--mantine-color-text": "#e0e0e0",
-    // Dimmed text needs to clear WCAG AA (4.5:1) against the `#2c2c2e`
-    // card surface; Mantine's default gray[5] (`#909296`) lands at ~4.47:1
-    // there. This value bumps just enough to pass while preserving the
-    // visual hierarchy against `--mantine-color-text`.
+    // Dimmed text needs to clear WCAG AA (4.5:1) on every panel surface
+    // and on `--surface-2`, the lightest dark surface still in use;
+    // Mantine's default gray[5] (`#909296`) lands at ~4.47:1 there. This
+    // value clears it while preserving the visual hierarchy against
+    // `--mantine-color-text`.
     "--mantine-color-dimmed": "#9a9da1",
 
     // AppShell colors for dark mode follow the new body tier so input
@@ -246,13 +343,17 @@ export const cssVariablesResolver: CSSVariablesResolver = (_theme) => ({
     "--mantine-color-default-hover": "#2c2c2e",
     "--mantine-color-default-border": "#373a40",
 
-    // Card surfaces land on the raised tier so a card on the body reads
-    // one elevation step above. Legacy `--card-bg` stays in sync with
-    // `--surface-2` so consumers that haven't migrated to the new token
-    // name still pick up the right tier.
+    // Cards are panels: `--card-bg` follows the panel surface, and the
+    // ring in `--panel-shadow` is what separates a card from the page.
     "--app-shell-main-bg": "#1c1c1e",
-    "--card-bg": "#2c2c2e",
+    "--card-bg": "var(--panel-bg)",
     "--card-border": "#373a40",
+
+    ...tintedSurfaces(panelBases.dark),
+    "--accent-soft": "color-mix(in srgb, var(--accent) 22%, transparent)",
+    "--accent-text": "color-mix(in srgb, var(--accent) 45%, #ffffff)",
+    "--panel-shadow-flat": PANEL_EDGE_DARK,
+    "--panel-shadow": `${PANEL_EDGE_DARK}, 0 10px 28px rgba(0, 0, 0, 0.35)`,
 
     // iOS-aligned elevation ladder (systemBackground / secondarySystemBackground
     // / tertiarySystemBackground). The legacy body / card tokens above

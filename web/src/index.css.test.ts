@@ -44,3 +44,42 @@ describe("index.css — Phase 7 typography micro-pass", () => {
     );
   });
 });
+
+describe("index.css card surfaces", () => {
+  // Every top-level rule for a selector, concatenated, so an assertion does
+  // not depend on which of several blocks a declaration lives in.
+  const rulesFor = (selector: string): string => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return Array.from(
+      css.matchAll(new RegExp(`(?:^|\\n)\\s*${escaped}\\s*\\{([^}]*)\\}`, "g")),
+    )
+      .map((m) => m[1] ?? "")
+      .join("\n");
+  };
+
+  it("draws cards with the panel edge and shadow", () => {
+    const card = rulesFor(".mantine-Card-root");
+    expect(card).toMatch(/box-shadow:\s*var\(--panel-shadow\)/);
+    expect(card).toMatch(/border-color:\s*var\(--panel-border\)/);
+    expect(card).toMatch(/background-color:\s*var\(--card-bg\)/);
+  });
+
+  it("drops the cast shadow on phones, keeping ring and highlight", () => {
+    // Two-column grids on a phone leave about 12px between cards; a 28px
+    // blur would smear across that gap.
+    expect(css).toMatch(
+      /@media \(max-width: 30\.0625em\)\s*\{\s*\.mantine-Card-root\s*\{\s*box-shadow:\s*var\(--panel-shadow-flat\)/,
+    );
+  });
+
+  it("keeps the ring when a pressable card lifts on hover", () => {
+    expect(css).toMatch(
+      /\.mantine-Card-root\[data-pressable="true"\]:hover\s*\{\s*box-shadow:\s*var\(--panel-shadow-flat\),\s*var\(--shadow-md\)/,
+    );
+  });
+
+  it("sets no card surface colour outside the tokens", () => {
+    expect(rulesFor(".mantine-Card-root")).not.toMatch(/#[0-9a-fA-F]{3,6}/);
+    expect(css).not.toMatch(/--shadow-card-(mobile|desktop)/);
+  });
+});
