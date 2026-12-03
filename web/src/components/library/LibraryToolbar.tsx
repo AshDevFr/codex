@@ -1,5 +1,4 @@
-import { ActionIcon, Group, Menu, Stack, Tabs } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { ActionIcon, Menu, Tabs } from "@mantine/core";
 import {
   IconChevronDown,
   IconChevronUp,
@@ -7,8 +6,9 @@ import {
   IconSortAscending,
   IconSortDescending,
 } from "@tabler/icons-react";
-import { MOBILE_MEDIA_QUERY } from "@/components/ui";
+import { SectionPanel } from "@/components/ui";
 import { BookFilterPanel } from "./BookFilterPanel";
+import classes from "./LibraryToolbar.module.css";
 import { SeriesFilterPanel } from "./SeriesFilterPanel";
 
 export interface SortOption {
@@ -60,12 +60,14 @@ export function LibraryToolbar({
   // controls apply to them.
   const showControls =
     !TABS_WITHOUT_CONTROLS.has(currentTab) && sortOptions.length > 0;
-  // Below the `xs` breakpoint the tabs + controls don't fit in one row (audit
-  // finding L1). Stack the controls underneath instead of letting the row wrap.
-  const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY) ?? false;
 
   const tabs = (
-    <Tabs value={currentTab} onChange={onTabChange}>
+    <Tabs
+      value={currentTab}
+      onChange={onTabChange}
+      variant="pills"
+      classNames={{ tab: classes.tab }}
+    >
       <Tabs.List>
         {showRecommended && (
           <Tabs.Tab value="recommended">Recommended</Tabs.Tab>
@@ -79,13 +81,12 @@ export function LibraryToolbar({
   );
 
   const controls = showControls ? (
-    <Group gap="xs" wrap="nowrap" justify={isMobile ? "flex-end" : undefined}>
+    <div className={classes.controls} data-testid="library-toolbar-controls">
       {/* Page Size Menu */}
       <Menu shadow="md" width={120} position="bottom-end">
         <Menu.Target>
           <ActionIcon
-            variant="subtle"
-            size="lg"
+            variant="default"
             title="Page size"
             aria-label="Page size options"
           >
@@ -98,11 +99,7 @@ export function LibraryToolbar({
             <Menu.Item
               key={option.value}
               onClick={() => onPageSizeChange?.(option.value)}
-              bg={
-                pageSize === option.value
-                  ? "var(--mantine-color-blue-light)"
-                  : undefined
-              }
+              bg={pageSize === option.value ? "var(--accent-soft)" : undefined}
             >
               {option.label}
             </Menu.Item>
@@ -113,12 +110,7 @@ export function LibraryToolbar({
       {/* Sort Menu */}
       <Menu shadow="md" width={200} position="bottom-end">
         <Menu.Target>
-          <ActionIcon
-            variant="subtle"
-            size="lg"
-            title="Sort"
-            aria-label="Sort options"
-          >
+          <ActionIcon variant="default" title="Sort" aria-label="Sort options">
             {sort?.endsWith(",desc") ? (
               <IconSortDescending size={20} />
             ) : (
@@ -152,7 +144,7 @@ export function LibraryToolbar({
               <Menu.Item
                 key={option.field}
                 onClick={handleClick}
-                bg={isSelected ? "var(--mantine-color-blue-light)" : undefined}
+                bg={isSelected ? "var(--accent-soft)" : undefined}
                 rightSection={
                   isSelected ? (
                     currentDirection === "desc" ? (
@@ -176,22 +168,17 @@ export function LibraryToolbar({
       ) : (
         <SeriesFilterPanel libraryId={libraryId} />
       )}
-    </Group>
+    </div>
   ) : null;
 
-  if (isMobile) {
-    return (
-      <Stack gap="xs">
+  // The bar wraps: when tabs and controls do not fit on one line the
+  // controls drop underneath and stay at the far edge.
+  return (
+    <SectionPanel padding="sm" aria-label="Library sections">
+      <div className={classes.bar}>
         {tabs}
         {controls}
-      </Stack>
-    );
-  }
-
-  return (
-    <Group justify="space-between" align="center" wrap="nowrap">
-      {tabs}
-      {controls}
-    </Group>
+      </div>
+    </SectionPanel>
   );
 }

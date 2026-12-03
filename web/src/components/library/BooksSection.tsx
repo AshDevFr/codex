@@ -6,6 +6,11 @@ import { booksApi } from "@/api/books";
 import { ActiveBookFilters } from "@/components/library/ActiveBookFilters";
 import { MediaCard } from "@/components/library/MediaCard";
 import { CoverGridSkeleton } from "@/components/skeletons";
+import {
+  COVER_GRID_COLUMNS,
+  paginationControlLabels,
+  SectionPanel,
+} from "@/components/ui";
 import { useBookFilterState } from "@/hooks/useBookFilterState";
 import { useShowSkeleton } from "@/lib/motion/useShowSkeleton";
 import {
@@ -179,7 +184,7 @@ export function BooksSection({
   );
 
   return (
-    <Stack gap="md">
+    <SectionPanel aria-label="Books">
       {/* Active Filters Summary */}
       {filterState.hasActiveFilters && <ActiveBookFilters />}
 
@@ -197,6 +202,7 @@ export function BooksSection({
                 value={page}
                 onChange={handlePageChange}
                 total={totalPages}
+                getControlProps={paginationControlLabels}
               />
             </Group>
           )}
@@ -205,7 +211,7 @@ export function BooksSection({
             data-stagger-grid="true"
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+              gridTemplateColumns: COVER_GRID_COLUMNS,
               gap: "var(--mantine-spacing-md)",
               width: "100%",
             }}
@@ -231,6 +237,7 @@ export function BooksSection({
                 value={page}
                 onChange={handlePageChange}
                 total={totalPages}
+                getControlProps={paginationControlLabels}
               />
             </Group>
           )}
@@ -256,6 +263,6 @@ export function BooksSection({
           </Stack>
         </Card>
       )}
-    </Stack>
+    </SectionPanel>
   );
 }

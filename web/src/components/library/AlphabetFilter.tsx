@@ -143,7 +143,14 @@ export function AlphabetFilter({
   }
 
   return (
-    <Group gap={4} wrap="nowrap" justify="center" className={styles.container}>
+    <Group
+      gap={4}
+      wrap="nowrap"
+      justify="center"
+      className={styles.container}
+      role="group"
+      aria-label="Filter by first letter"
+    >
       {/* ALL button - highlighted when no filter active */}
       <Tooltip
         label={allCount ? `${allCount} series` : "All series"}

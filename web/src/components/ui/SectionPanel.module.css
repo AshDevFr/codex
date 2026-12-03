@@ -14,11 +14,23 @@
   box-shadow: var(--panel-shadow);
 }
 
+/* Cards inside a panel keep their ring and highlight but not the cast
+   shadow: the panel already casts one, and a second per card overlaps its
+   neighbours in a grid or carousel and reads as smudging. */
+.panel :global(.mantine-Card-root) {
+  box-shadow: var(--panel-shadow-flat);
+}
+
 /* `--panel-pad-x` publishes the horizontal padding so content that wants
    to run to the panel's edge (a carousel track) can cancel it exactly. */
 .panel[data-padding="none"] {
   --panel-pad-x: 0px;
   padding: 0;
+}
+
+.panel[data-padding="sm"] {
+  --panel-pad-x: 10px;
+  padding: 8px var(--panel-pad-x);
 }
 
 .panel[data-padding="md"] {
