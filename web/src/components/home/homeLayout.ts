@@ -20,7 +20,12 @@ export interface HomeLayoutEntry {
   id: HomeSectionId;
   /** `half` shares a row with a neighbouring half on wide screens. */
   width: "full" | "half";
+  /** A hidden section is not shown and does not fetch. */
+  hidden?: boolean;
 }
+
+/** A layout entry with every field decided, as stored for a user. */
+export type StoredHomeLayoutEntry = Required<HomeLayoutEntry>;
 
 /**
  * What the user is in the middle of comes first and gets the full width;
@@ -60,4 +65,45 @@ export function toRows<T extends { width: "full" | "half" }>(
     }
   }
   return rows;
+}
+
+const isSectionId = (value: unknown): value is HomeSectionId =>
+  typeof value === "string" &&
+  (HOME_SECTION_IDS as readonly string[]).includes(value);
+
+/**
+ * Turn whatever was stored for a user into a layout that is safe to render.
+ *
+ * The stored value outlives the release that wrote it, so it is treated as
+ * untrusted: sections that no longer exist are dropped, a repeated section
+ * keeps its first position, and a bad width falls back to that section's
+ * default. Sections the stored layout has never heard of are appended
+ * visible, so a section added in a later release shows up instead of
+ * staying hidden behind an old saved layout.
+ */
+export function resolveHomeLayout(stored: unknown): StoredHomeLayoutEntry[] {
+  const defaultWidth = (id: HomeSectionId) =>
+    DEFAULT_HOME_LAYOUT.find((entry) => entry.id === id)?.width ?? "full";
+
+  const resolved: StoredHomeLayoutEntry[] = [];
+  const seen = new Set<HomeSectionId>();
+
+  for (const item of Array.isArray(stored) ? stored : []) {
+    if (typeof item !== "object" || item === null) continue;
+    const { id, width, hidden } = item as Record<string, unknown>;
+    if (!isSectionId(id) || seen.has(id)) continue;
+    seen.add(id);
+    resolved.push({
+      id,
+      width: width === "full" || width === "half" ? width : defaultWidth(id),
+      hidden: hidden === true,
+    });
+  }
+
+  for (const entry of DEFAULT_HOME_LAYOUT) {
+    if (!seen.has(entry.id)) {
+      resolved.push({ id: entry.id, width: entry.width, hidden: false });
+    }
+  }
+  return resolved;
 }

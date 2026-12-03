@@ -3,6 +3,7 @@ import {
   DEFAULT_HOME_LAYOUT,
   HOME_SECTION_IDS,
   type HomeLayoutEntry,
+  resolveHomeLayout,
   toRows,
 } from "./homeLayout";
 
@@ -84,5 +85,86 @@ describe("toRows", () => {
     expect(ids(toRows([full("on-deck"), full("keep-reading")])).flat()).toEqual(
       ["on-deck", "keep-reading"],
     );
+  });
+});
+
+describe("resolveHomeLayout", () => {
+  const defaults = DEFAULT_HOME_LAYOUT.map((e) => ({ ...e, hidden: false }));
+
+  it("gives the default layout when nothing is stored", () => {
+    expect(resolveHomeLayout([])).toEqual(defaults);
+    expect(resolveHomeLayout(undefined)).toEqual(defaults);
+  });
+
+  it("falls back to the default for a value that is not a list", () => {
+    expect(resolveHomeLayout("keep-reading")).toEqual(defaults);
+    expect(resolveHomeLayout({ id: "keep-reading" })).toEqual(defaults);
+    expect(resolveHomeLayout(null)).toEqual(defaults);
+  });
+
+  it("keeps the stored order, widths and hidden flags", () => {
+    const stored = [
+      { id: "recently-read", width: "full", hidden: false },
+      { id: "keep-reading", width: "half", hidden: true },
+      { id: "on-deck", width: "half", hidden: false },
+      { id: "recently-added-series", width: "full", hidden: false },
+      { id: "recently-added-books", width: "full", hidden: true },
+      { id: "recently-updated-series", width: "full", hidden: false },
+    ];
+    expect(resolveHomeLayout(stored)).toEqual(stored);
+  });
+
+  it("drops sections it does not know", () => {
+    const resolved = resolveHomeLayout([
+      { id: "retired-section", width: "full", hidden: false },
+      { id: "on-deck", width: "full", hidden: false },
+    ]);
+    expect(resolved.map((e) => e.id)).not.toContain("retired-section");
+    expect(resolved[0]).toEqual({
+      id: "on-deck",
+      width: "full",
+      hidden: false,
+    });
+  });
+
+  it("appends sections missing from the stored layout, visible, at their default width", () => {
+    const resolved = resolveHomeLayout([
+      { id: "on-deck", width: "half", hidden: true },
+    ]);
+    expect(resolved.map((e) => e.id)).toEqual([
+      "on-deck",
+      "keep-reading",
+      "recently-added-series",
+      "recently-added-books",
+      "recently-updated-series",
+      "recently-read",
+    ]);
+    expect(resolved.slice(1).every((e) => !e.hidden)).toBe(true);
+    expect(resolved.find((e) => e.id === "keep-reading")?.width).toBe("full");
+    expect(resolved.find((e) => e.id === "recently-read")?.width).toBe("half");
+  });
+
+  it("keeps the first of a repeated section", () => {
+    const resolved = resolveHomeLayout([
+      { id: "on-deck", width: "half", hidden: false },
+      { id: "on-deck", width: "full", hidden: true },
+    ]);
+    expect(resolved.filter((e) => e.id === "on-deck")).toEqual([
+      { id: "on-deck", width: "half", hidden: false },
+    ]);
+  });
+
+  it("repairs entries with a bad width or hidden flag and skips ones that are not objects", () => {
+    const resolved = resolveHomeLayout([
+      "on-deck",
+      null,
+      { id: "recently-read", width: "third", hidden: "yes" },
+    ]);
+    expect(resolved[0]).toEqual({
+      id: "recently-read",
+      width: "half",
+      hidden: false,
+    });
+    expect(resolved).toHaveLength(HOME_SECTION_IDS.length);
   });
 });

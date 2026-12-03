@@ -49,6 +49,8 @@ export const mockUserPreferences: Array<{
   updatedAt: string;
 }> = [
   { key: "ui.theme", value: "dark", updatedAt: "2024-01-01T00:00:00Z" },
+  // Empty means the default Home layout.
+  { key: "home.layout", value: [], updatedAt: "2024-01-01T00:00:00Z" },
   {
     key: "library.show_deleted_books",
     value: false,

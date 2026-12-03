@@ -13,6 +13,14 @@ export interface TypedPreferences {
   // UI preferences
   "ui.theme": "light" | "dark" | "system";
 
+  /**
+   * Which Home sections show, in what order and at what width. Empty means
+   * the default layout. Read it through `resolveHomeLayout`, which repairs
+   * values written by other releases; the entries are loosely typed here
+   * because nothing guarantees what an older or newer client stored.
+   */
+  "home.layout": { id: string; width: "full" | "half"; hidden: boolean }[];
+
   // Library preferences
   "library.show_deleted_books": boolean;
 
@@ -40,6 +48,7 @@ export type PreferenceKey = keyof TypedPreferences;
  */
 export const PREFERENCE_DEFAULTS: TypedPreferences = {
   "ui.theme": "system",
+  "home.layout": [],
   "library.show_deleted_books": false,
   "want_to_read.sort": "newest",
   "release_tracking.muted_series_ids": [],
