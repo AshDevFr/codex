@@ -35,6 +35,7 @@ import { Setup } from "@/pages/Setup";
 import {
   AccessGroupDetail,
   AccessGroupsSettings,
+  AppearanceSettings,
   BooksInErrorSettings,
   CleanupSettings,
   DownloadsSettings,
@@ -384,6 +385,17 @@ function App() {
             <ProtectedRoute>
               <AppLayout>
                 <IntegrationsSettings />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/settings/appearance"
+          element={
+            <ProtectedRoute>
+              <AppLayout>
+                <AppearanceSettings />
               </AppLayout>
             </ProtectedRoute>
           }

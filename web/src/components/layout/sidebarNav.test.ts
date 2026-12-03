@@ -24,6 +24,7 @@ describe("sidebar navigation data", () => {
     expect(labels(false)).toEqual([
       "Offline Downloads",
       "Integrations",
+      "Appearance",
       "Profile",
     ]);
   });

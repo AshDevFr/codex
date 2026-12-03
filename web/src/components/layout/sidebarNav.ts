@@ -15,6 +15,7 @@ import {
   IconLayoutGrid,
   IconLink,
   IconList,
+  IconPalette,
   IconPlugConnected,
   IconRss,
   IconServer,
@@ -148,6 +149,7 @@ const ACCOUNT_SETTINGS: NavItem[] = [
     icon: IconCloudDownload,
   },
   { to: "/settings/integrations", label: "Integrations", icon: IconLink },
+  { to: "/settings/appearance", label: "Appearance", icon: IconPalette },
   { to: "/settings/profile", label: "Profile", icon: IconUser },
 ];
 
