@@ -211,4 +211,47 @@ describe("RecommendedSection - panels and layout", () => {
 
     expect(panelNames()).toEqual(["Recently Read", "Keep Reading", "On Deck"]);
   });
+
+  it("neither shows nor fetches a hidden section", async () => {
+    renderWithProviders(
+      <RecommendedSection
+        libraryId="all"
+        layout={[
+          { id: "keep-reading", width: "full" },
+          { id: "on-deck", width: "full", hidden: true },
+          { id: "recently-updated-series", width: "half", hidden: true },
+          { id: "recently-read", width: "half" },
+        ]}
+      />,
+    );
+    await screen.findByRole("region", { name: "Recently Read" });
+
+    expect(panelNames()).toEqual(["Keep Reading", "Recently Read"]);
+    expect(booksApi.getOnDeck).not.toHaveBeenCalled();
+    expect(seriesApi.getRecentlyUpdated).not.toHaveBeenCalled();
+    // Left out of the layout altogether: not fetched either.
+    expect(booksApi.getRecentlyAdded).not.toHaveBeenCalled();
+    expect(seriesApi.getRecentlyAdded).not.toHaveBeenCalled();
+    expect(booksApi.getInProgress).toHaveBeenCalled();
+  });
+
+  it("gives a half-width section the whole row when its neighbour is hidden", async () => {
+    renderWithProviders(
+      <RecommendedSection
+        libraryId="all"
+        layout={[
+          { id: "recently-added-series", width: "half" },
+          { id: "recently-added-books", width: "half", hidden: true },
+          { id: "keep-reading", width: "full" },
+        ]}
+      />,
+    );
+    await screen.findByRole("region", { name: "Keep Reading" });
+
+    expect(
+      screen
+        .getAllByTestId("home-row")
+        .map((row) => row.getAttribute("data-columns")),
+    ).toEqual(["1", "1"]);
+  });
 });
