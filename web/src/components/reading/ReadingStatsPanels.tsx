@@ -43,7 +43,7 @@ export function StatTile({
   hint?: string;
 }) {
   return (
-    <Paper p="md" radius="md" withBorder style={{ flex: "1 1 160px" }}>
+    <Paper p="md" withBorder style={{ flex: "1 1 160px" }}>
       <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
         {label}
       </Text>
