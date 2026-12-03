@@ -1,0 +1,69 @@
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.swatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--tile-radius);
+  background-color: var(--tile-bg);
+  cursor: pointer;
+}
+
+.swatch:has(input:checked) {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.swatch:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The radio itself is the whole card; it stays focusable and readable to
+   assistive tech but draws nothing. */
+.swatch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Two overlapping discs: the palette's dark panel with its accent on top. */
+.chip {
+  position: relative;
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--control-border);
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid var(--tile-bg);
+  background-color: var(--swatch-accent);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+}

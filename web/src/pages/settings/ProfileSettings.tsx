@@ -9,7 +9,6 @@ import {
   Group,
   Modal,
   PasswordInput,
-  SegmentedControl,
   Select,
   Stack,
   Switch,
@@ -301,7 +300,7 @@ export function ProfileSettings() {
   };
 
   return (
-    <Box py="xl" px="md">
+    <Box py="xl">
       <Stack gap="xl">
         <Title order={1}>Profile Settings</Title>
 
@@ -417,34 +416,6 @@ export function ProfileSettings() {
           {/* Preferences Tab */}
           <Tabs.Panel value="preferences" pt="md">
             <Stack gap="lg">
-              <Card withBorder>
-                <Stack gap="md">
-                  <Title order={3}>Appearance</Title>
-                  <Group justify="space-between">
-                    <div>
-                      <Text fw={500}>Theme</Text>
-                      <Text size="sm" c="dimmed">
-                        Choose your preferred color theme
-                      </Text>
-                    </div>
-                    <SegmentedControl
-                      value={getPref("ui.theme")}
-                      onChange={(value) =>
-                        updatePref(
-                          "ui.theme",
-                          value as "light" | "dark" | "system",
-                        )
-                      }
-                      data={[
-                        { label: "Light", value: "light" },
-                        { label: "Dark", value: "dark" },
-                        { label: "System", value: "system" },
-                      ]}
-                    />
-                  </Group>
-                </Stack>
-              </Card>
-
               <Card withBorder>
                 <Stack gap="md">
                   <Title order={3}>Library Display</Title>
