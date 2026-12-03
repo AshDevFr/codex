@@ -250,7 +250,7 @@ export function PdfCacheSettings() {
 
   if (statsLoading) {
     return showSkeleton ? (
-      <Box py="xl" px="md">
+      <Box py="xl">
         <Stack gap="md">
           <Skeleton height={28} width="40%" radius="sm" />
           <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
@@ -264,7 +264,7 @@ export function PdfCacheSettings() {
   }
 
   return (
-    <Box py="xl" px="md">
+    <Box py="xl">
       <Stack gap="xl">
         <Group justify="space-between">
           <div>

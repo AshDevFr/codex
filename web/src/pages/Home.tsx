@@ -16,7 +16,7 @@ export function Home() {
   const layout = useMemo(() => resolveHomeLayout(storedLayout), [storedLayout]);
 
   return (
-    <Box pt={0} pb="xl" px="md">
+    <Box pt={0} pb="xl">
       <Stack gap="lg">
         <Group justify="space-between" align="center" gap="sm">
           <Title order={1}>Home</Title>
@@ -26,7 +26,7 @@ export function Home() {
               leftSection={<IconLayoutDashboard size={16} />}
               onClick={() => setEditing(true)}
             >
-              Customise
+              Customize
             </Button>
           )}
         </Group>

@@ -217,7 +217,7 @@ export function AccessGroupsSettings() {
   ];
 
   return (
-    <Box py="xl" px="md">
+    <Box py="xl">
       <Stack gap="xl">
         <Group justify="space-between">
           <div>

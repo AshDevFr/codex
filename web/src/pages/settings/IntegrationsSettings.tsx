@@ -360,7 +360,7 @@ export function IntegrationsSettings() {
 
   if (isLoading) {
     return showSkeleton ? (
-      <Box py="xl" px="md">
+      <Box py="xl">
         <CardListSkeleton count={3} lines={2} />
       </Box>
     ) : null;
@@ -368,7 +368,7 @@ export function IntegrationsSettings() {
 
   if (error) {
     return (
-      <Box py="xl" px="md">
+      <Box py="xl">
         <Alert
           icon={<IconAlertCircle size={16} />}
           title="Error loading integrations"
@@ -387,7 +387,7 @@ export function IntegrationsSettings() {
   const settingsPlugin = enabled.find((p) => p.pluginId === settingsTarget);
 
   return (
-    <Box py="xl" px="md">
+    <Box py="xl">
       <Stack gap="xl">
         <Title order={1}>Integrations</Title>
 

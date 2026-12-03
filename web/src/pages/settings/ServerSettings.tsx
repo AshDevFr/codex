@@ -617,7 +617,7 @@ export function ServerSettings() {
   const groupedSettings = settings ? groupSettingsByCategory(settings) : {};
 
   return (
-    <Box py="xl" px="md">
+    <Box py="xl">
       <Stack gap="xl">
         <Title order={1}>Server Settings</Title>
 

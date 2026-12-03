@@ -201,7 +201,7 @@ export function ReleasesInbox() {
   };
 
   return (
-    <Stack p="md" gap="md">
+    <Stack py="md" gap="md">
       <Group justify="space-between" wrap="wrap">
         <Group gap="sm">
           <IconRss size={26} />

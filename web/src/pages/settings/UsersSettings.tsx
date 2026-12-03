@@ -402,7 +402,7 @@ export function UsersSettings() {
   ];
 
   return (
-    <Box py="xl" px="md">
+    <Box py="xl">
       <Stack gap="xl">
         <Group justify="space-between">
           <Title order={1}>User Management</Title>

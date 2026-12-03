@@ -48,7 +48,7 @@ export function AccessGroupDetail() {
 
   if (isLoading) {
     return (
-      <Box py="xl" px="md">
+      <Box py="xl">
         <Group justify="center" py="xl">
           <Loader />
         </Group>
@@ -58,7 +58,7 @@ export function AccessGroupDetail() {
 
   if (error || !group) {
     return (
-      <Box py="xl" px="md">
+      <Box py="xl">
         <Alert icon={<IconAlertCircle size={16} />} color="red">
           Failed to load access group. It may have been deleted.
         </Alert>
@@ -67,7 +67,7 @@ export function AccessGroupDetail() {
   }
 
   return (
-    <Box py="xl" px="md">
+    <Box py="xl">
       <Stack gap="xl">
         {/* Header */}
         <Group justify="space-between">
