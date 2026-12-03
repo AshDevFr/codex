@@ -1,0 +1,13 @@
+/* Detail panels pair up when two fit side by side and stack otherwise.
+   Each keeps its own height, so a short panel does not stretch to match a
+   tall neighbour. */
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  gap: var(--mantine-spacing-md);
+  align-items: start;
+}
+
+.panels > * {
+  min-width: 0;
+}

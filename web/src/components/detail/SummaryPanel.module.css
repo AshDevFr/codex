@@ -1,0 +1,27 @@
+.text {
+  margin: 0;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* Collapsed, a long summary shows its first lines so the panel keeps a
+   steady height beside its neighbours. */
+.text[data-clamped] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
+}
+
+.toggle {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 0;
+  color: var(--accent-text);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}

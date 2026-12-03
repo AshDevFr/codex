@@ -12,7 +12,13 @@ import { seriesApi } from "@/api/series";
 import { createBook } from "@/mocks/data/factories";
 import { useBulkSelectionStore } from "@/store/bulkSelectionStore";
 import { useLibraryPreferencesStore } from "@/store/libraryPreferencesStore";
-import { renderWithProviders, screen, userEvent, waitFor } from "@/test/utils";
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "@/test/utils";
 import { SeriesBookList } from "./SeriesBookList";
 
 // Mock the series API
@@ -103,14 +109,18 @@ describe("SeriesBookList", () => {
       expect(screen.getByText("3 - Book Three")).toBeInTheDocument();
     });
 
-    it("should display book count in title", async () => {
+    it("is a panel titled Books with the book count beside the title", async () => {
       renderComponent();
 
-      await waitFor(() => {
-        expect(
-          screen.getByRole("heading", { name: /Books \(5\)/i }),
-        ).toBeInTheDocument();
-      });
+      const panel = await screen.findByRole("region", { name: "Books" });
+      expect(
+        within(panel).getByRole("heading", { name: "Books" }),
+      ).toBeInTheDocument();
+      expect(within(panel).getByTestId("count-badge")).toHaveTextContent("5");
+      // The view switch lives in the panel header, not in a row of its own.
+      expect(
+        within(panel).getByRole("radiogroup", { name: "View mode" }),
+      ).toBeInTheDocument();
     });
 
     it("should display empty state when no books", async () => {

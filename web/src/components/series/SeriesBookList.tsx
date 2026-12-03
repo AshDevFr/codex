@@ -6,11 +6,10 @@ import {
   Pagination,
   SegmentedControl,
   Select,
-  Stack,
   Text,
-  Title,
 } from "@mantine/core";
 import {
+  IconBook,
   IconLayoutGrid,
   IconLayoutList,
   IconSortAscending,
@@ -21,6 +20,11 @@ import { seriesApi } from "@/api/series";
 import { MediaCard } from "@/components/library/MediaCard";
 import { SeriesBookTable } from "@/components/series/SeriesBookTable";
 import { CoverGridSkeleton } from "@/components/skeletons";
+import {
+  COVER_GRID_COLUMNS,
+  paginationControlLabels,
+  SectionPanel,
+} from "@/components/ui";
 import { useShowSkeleton } from "@/lib/motion/useShowSkeleton";
 import {
   selectCanSelectType,
@@ -248,92 +252,98 @@ export function SeriesBookList({
 
   if (error) {
     return (
-      <Stack gap="md">
-        <Title order={4}>Books ({bookCount})</Title>
+      <SectionPanel
+        title="Books"
+        count={bookCount}
+        icon={<IconBook size={18} />}
+      >
         <Text c="red">Failed to load books</Text>
-      </Stack>
+      </SectionPanel>
     );
   }
 
+  const controls = (
+    <Group gap="sm">
+      <Menu shadow="md" width={200}>
+        <Menu.Target>
+          <Box
+            style={{ cursor: "pointer" }}
+            component="button"
+            bg="transparent"
+            bd="none"
+          >
+            <Group gap="xs">
+              <IconSortAscending size={16} />
+              <Text size="sm">{currentSortLabel}</Text>
+            </Group>
+          </Box>
+        </Menu.Target>
+        <Menu.Dropdown>
+          {SORT_OPTIONS.map((option) => (
+            <Menu.Item
+              key={option.value}
+              onClick={() => setSort(option.value)}
+              style={{
+                fontWeight: sort === option.value ? 600 : 400,
+              }}
+            >
+              {option.label}
+            </Menu.Item>
+          ))}
+        </Menu.Dropdown>
+      </Menu>
+
+      <Select
+        size="xs"
+        w={80}
+        value={pageSize.toString()}
+        onChange={(value) => {
+          if (value) {
+            setPageSize(parseInt(value, 10));
+          }
+        }}
+        data={PAGE_SIZES.map((size) => ({
+          value: size.toString(),
+          label: size.toString(),
+        }))}
+      />
+
+      <SegmentedControl
+        size="xs"
+        value={viewMode}
+        onChange={(value) => setViewMode(value as SeriesBooksViewMode)}
+        aria-label="View mode"
+        data={[
+          {
+            value: "card",
+            label: (
+              <Center style={{ gap: 4 }}>
+                <IconLayoutGrid size={14} />
+                <Box visibleFrom="sm">Cards</Box>
+              </Center>
+            ),
+          },
+          {
+            value: "table",
+            label: (
+              <Center style={{ gap: 4 }}>
+                <IconLayoutList size={14} />
+                <Box visibleFrom="sm">Table</Box>
+              </Center>
+            ),
+          },
+        ]}
+      />
+    </Group>
+  );
+
   return (
-    <Stack gap="md">
-      <Group justify="space-between" align="center">
-        <Title order={4}>Books ({bookCount})</Title>
-
-        <Group gap="sm">
-          <Menu shadow="md" width={200}>
-            <Menu.Target>
-              <Box
-                style={{ cursor: "pointer" }}
-                component="button"
-                bg="transparent"
-                bd="none"
-              >
-                <Group gap="xs">
-                  <IconSortAscending size={16} />
-                  <Text size="sm">{currentSortLabel}</Text>
-                </Group>
-              </Box>
-            </Menu.Target>
-            <Menu.Dropdown>
-              {SORT_OPTIONS.map((option) => (
-                <Menu.Item
-                  key={option.value}
-                  onClick={() => setSort(option.value)}
-                  style={{
-                    fontWeight: sort === option.value ? 600 : 400,
-                  }}
-                >
-                  {option.label}
-                </Menu.Item>
-              ))}
-            </Menu.Dropdown>
-          </Menu>
-
-          <Select
-            size="xs"
-            w={80}
-            value={pageSize.toString()}
-            onChange={(value) => {
-              if (value) {
-                setPageSize(parseInt(value, 10));
-              }
-            }}
-            data={PAGE_SIZES.map((size) => ({
-              value: size.toString(),
-              label: size.toString(),
-            }))}
-          />
-
-          <SegmentedControl
-            size="xs"
-            value={viewMode}
-            onChange={(value) => setViewMode(value as SeriesBooksViewMode)}
-            aria-label="View mode"
-            data={[
-              {
-                value: "card",
-                label: (
-                  <Center style={{ gap: 4 }}>
-                    <IconLayoutGrid size={14} />
-                    <Box visibleFrom="sm">Cards</Box>
-                  </Center>
-                ),
-              },
-              {
-                value: "table",
-                label: (
-                  <Center style={{ gap: 4 }}>
-                    <IconLayoutList size={14} />
-                    <Box visibleFrom="sm">Table</Box>
-                  </Center>
-                ),
-              },
-            ]}
-          />
-        </Group>
-      </Group>
-
+    <SectionPanel
+      title="Books"
+      count={bookCount}
+      icon={<IconBook size={18} />}
+      actions={controls}
+    >
       {isLoading ? (
         showSkeleton ? (
           <CoverGridSkeleton count={Math.min(pageSize, 12)} exactCount />
@@ -355,7 +365,7 @@ export function SeriesBookList({
               data-stagger-grid="true"
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+                gridTemplateColumns: COVER_GRID_COLUMNS,
                 gap: "var(--mantine-spacing-md)",
                 width: "100%",
               }}
@@ -382,6 +392,7 @@ export function SeriesBookList({
                 value={page}
                 onChange={setPage}
                 total={totalPages}
+                getControlProps={paginationControlLabels}
                 siblings={1}
                 boundaries={1}
               />
@@ -389,6 +400,6 @@ export function SeriesBookList({
           )}
         </>
       )}
-    </Stack>
+    </SectionPanel>
   );
 }

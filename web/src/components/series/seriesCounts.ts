@@ -113,3 +113,55 @@ export function formatSeriesCounts(inputs: SeriesCountInputs): string | null {
 
   return segments.length > 0 ? segments.join(" · ") : null;
 }
+
+/** One labelled figure for the series detail header. */
+export interface SeriesStatTile {
+  label: string;
+  value: string;
+}
+
+/** `14/17`, `14`, or `223 total`; null when the axis is silent. */
+function axisValue(
+  localMax: number | null | undefined,
+  total: number | null | undefined,
+): string | null {
+  const hasMax = typeof localMax === "number";
+  const hasTotal = typeof total === "number";
+  if (hasMax) {
+    return hasTotal
+      ? `${formatChapterCount(localMax)}/${formatChapterCount(total)}`
+      : formatChapterCount(localMax);
+  }
+  return hasTotal ? `${formatChapterCount(total)} total` : null;
+}
+
+/**
+ * The same counts as `formatSeriesCounts`, as separate labelled figures,
+ * plus the read/unread split of the books on disk when the unread count is
+ * known. The volume and chapter figures follow the rules documented at the
+ * top of this file: nothing is borrowed or inferred across axes.
+ */
+export function seriesStatTiles(
+  inputs: SeriesCountInputs & { unreadCount?: number | null },
+): SeriesStatTile[] {
+  const { bookCount, unreadCount } = inputs;
+  const tiles: SeriesStatTile[] = [];
+
+  if (typeof bookCount === "number") {
+    tiles.push({ label: "Books", value: String(bookCount) });
+    if (typeof unreadCount === "number") {
+      tiles.push(
+        { label: "Read", value: String(Math.max(0, bookCount - unreadCount)) },
+        { label: "Unread", value: String(unreadCount) },
+      );
+    }
+  }
+
+  const volumes = axisValue(inputs.localMaxVolume, inputs.totalVolumeCount);
+  if (volumes) tiles.push({ label: "Volumes", value: volumes });
+
+  const chapters = axisValue(inputs.localMaxChapter, inputs.totalChapterCount);
+  if (chapters) tiles.push({ label: "Chapters", value: chapters });
+
+  return tiles;
+}
