@@ -57,6 +57,7 @@ const sidebars: SidebarsConfig = {
       label: "Reading & Lists",
       items: [
         "reader-settings",
+        "appearance",
         "reading-progress",
         "reading-sessions",
         "offline-reading",
