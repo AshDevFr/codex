@@ -61,10 +61,11 @@ export interface SectionPanelProps
   extends Omit<HTMLAttributes<HTMLElement>, "title">,
     Partial<Omit<PanelHeaderProps, "titleId">> {
   /**
-   * Inner padding. `md` suits a titled section, `lg` a hero block, `none`
-   * content that runs edge to edge (a table, say). Defaults to `md`.
+   * Inner padding. `md` suits a titled section, `lg` a hero block, `sm` a
+   * slim bar of controls, `none` content that runs edge to edge (a table,
+   * say). Defaults to `md`.
    */
-  padding?: "none" | "md" | "lg";
+  padding?: "none" | "sm" | "md" | "lg";
   children?: ReactNode;
 }
 

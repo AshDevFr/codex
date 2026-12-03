@@ -1,6 +1,7 @@
 import { Box, Skeleton, Stack } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { MOBILE_MEDIA_QUERY } from "@/components/ui";
+import { COVER_GRID_COLUMNS } from "@/components/ui/coverGrid";
 
 const COVER_ASPECT_RATIO = "150/212.125";
 
@@ -8,7 +9,7 @@ const MOBILE_DEFAULT_COUNT = 6;
 const DESKTOP_DEFAULT_COUNT = 12;
 
 /**
- * Shape-matched skeleton for the `repeat(auto-fill, minmax(150px, 1fr))`
+ * Shape-matched skeleton for the `COVER_GRID_COLUMNS`
  * cover grid used by Library, SeriesDetail, and Home. Renders N cards
  * matching the cover aspect ratio + title row used by `MediaCard`, so the
  * layout doesn't shift when real data lands.
@@ -39,7 +40,7 @@ export function CoverGridSkeleton({
       data-testid={dataTestId}
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+        gridTemplateColumns: COVER_GRID_COLUMNS,
         gap: "var(--mantine-spacing-md)",
         width: "100%",
       }}

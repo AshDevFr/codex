@@ -1,6 +1,6 @@
 import { act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { renderWithProviders } from "@/test/utils";
+import { renderWithProviders, screen } from "@/test/utils";
 import { SeriesSection } from "./SeriesSection";
 
 // Mock the API - never resolves to keep loading state
@@ -68,6 +68,14 @@ describe("SeriesSection", () => {
       vi.advanceTimersByTime(200);
     });
   };
+
+  it("holds the filter, grid and pagination in one panel named for its content", () => {
+    renderComponent();
+    const panel = screen.getByRole("region", { name: "Series" });
+    expect(panel).toContainElement(
+      screen.getByRole("group", { name: "Filter by first letter" }),
+    );
+  });
 
   describe("loading state", () => {
     it("renders the shape-matched cover grid skeleton after the 150ms gate", () => {

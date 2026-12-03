@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders, screen, userEvent } from "@/test/utils";
 import { LibraryToolbar, type SortOption } from "./LibraryToolbar";
@@ -329,7 +331,7 @@ describe("LibraryToolbar", () => {
     // The selected option should have a background color
     const selectedOption = await screen.findByText("Name");
     expect(selectedOption.parentElement).toHaveStyle({
-      background: "var(--mantine-color-blue-light)",
+      background: "var(--accent-soft)",
     });
   });
 
@@ -352,7 +354,7 @@ describe("LibraryToolbar", () => {
     // The selected option should have a background color
     const selectedOption = await screen.findByText("100");
     expect(selectedOption.parentElement).toHaveStyle({
-      background: "var(--mantine-color-blue-light)",
+      background: "var(--accent-soft)",
     });
   });
 
@@ -477,7 +479,7 @@ describe("LibraryToolbar - Series Sort Options", () => {
 
     const selectedOption = await screen.findByText("Book Count");
     expect(selectedOption.parentElement).toHaveStyle({
-      background: "var(--mantine-color-blue-light)",
+      background: "var(--accent-soft)",
     });
   });
 
@@ -554,21 +556,26 @@ describe("LibraryToolbar - mobile layout", () => {
     expect(controlsGroup?.contains(tabsList as Node)).toBe(false);
   });
 
-  it("right-aligns the controls row on phones", () => {
+  it("keeps the controls in one group at the far edge when the bar wraps", () => {
     renderWithProviders(
       <LibraryToolbar {...defaultProps} sortOptions={sortOptions} />,
     );
 
-    // Mantine 8 Group applies justify via the `--group-justify` CSS variable
-    // on its root element rather than an inline `justify-content` declaration.
-    const controlsGroup = screen
-      .getByLabelText("Page size options")
-      .closest(".mantine-Group-root") as HTMLElement | null;
+    // Alignment is CSS (an auto margin on the group), which holds whether
+    // the controls sit beside the tabs or wrap beneath them on a phone.
+    const group = screen.getByTestId("library-toolbar-controls");
+    expect(group).toContainElement(screen.getByLabelText("Page size options"));
+    expect(group).toContainElement(screen.getByLabelText("Sort options"));
 
-    expect(controlsGroup).not.toBeNull();
-    expect(controlsGroup?.style.getPropertyValue("--group-justify")).toBe(
-      "flex-end",
+    const css = readFileSync(
+      resolve(
+        process.cwd(),
+        "src/components/library/LibraryToolbar.module.css",
+      ),
+      "utf8",
     );
+    expect(css).toMatch(/\.controls\s*\{[^}]*margin-inline-start:\s*auto/);
+    expect(css).toMatch(/\.bar\s*\{[^}]*flex-wrap:\s*wrap/);
   });
 
   it("does not render controls on recommended tab even on mobile", () => {
@@ -586,5 +593,28 @@ describe("LibraryToolbar - mobile layout", () => {
       screen.queryByLabelText("Page size options"),
     ).not.toBeInTheDocument();
     expect(screen.getByText("Recommended")).toBeInTheDocument();
+  });
+
+  it("is a panel named for what it navigates", () => {
+    renderWithProviders(
+      <LibraryToolbar {...defaultProps} sortOptions={sortOptions} />,
+    );
+    const panel = screen.getByRole("region", { name: "Library sections" });
+    expect(panel).toContainElement(screen.getByRole("tab", { name: "Series" }));
+    expect(panel).toContainElement(screen.getByLabelText("Sort options"));
+  });
+
+  it("marks the current tab as selected", () => {
+    renderWithProviders(
+      <LibraryToolbar {...defaultProps} currentTab="books" />,
+    );
+    expect(screen.getByRole("tab", { name: "Books" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: "Series" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
   });
 });

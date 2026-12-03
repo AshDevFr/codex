@@ -31,13 +31,6 @@
   max-width: 150px;
 }
 
-/* Cards already sit on a panel that casts the shadow; a second cast
-   shadow per card overlaps its neighbours inside the track and reads as
-   smudging. Ring and highlight are enough to outline them. */
-.itemsContainer :global(.mantine-Card-root) {
-  box-shadow: var(--panel-shadow-flat);
-}
-
 .scrollButtons {
   display: flex;
   gap: 6px;

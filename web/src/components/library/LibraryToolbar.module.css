@@ -1,0 +1,81 @@
+/* Slim bar: section tabs on one side, list controls on the other. */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Tabs read as pills; the current one is filled with the soft accent like
+   the active item in the sidebar. Two classes deep so these win over
+   Mantine's own tab rules whichever stylesheet loads last. */
+.bar .tab {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  color: var(--mantine-color-text);
+  font-weight: 400;
+}
+
+.bar .tab[data-active] {
+  background-color: var(--accent-soft);
+  color: var(--mantine-color-text);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .bar .tab:hover:not([data-active]) {
+    background-color: var(--chip-bg);
+  }
+}
+
+.controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* Applies to every icon button in the group, including the filter
+   button, which is rendered by the filter panel components. */
+.bar .controls :global(.mantine-ActionIcon-root) {
+  width: 44px;
+  height: 44px;
+  border-color: var(--control-border);
+  border-radius: 12px;
+  background-color: transparent;
+}
+
+@media (hover: hover) {
+  .bar .controls :global(.mantine-ActionIcon-root):hover {
+    background-color: var(--chip-bg);
+  }
+}
+
+/* Phones: the tabs stay on one row and scroll sideways if they do not
+   fit (wrapping them made the bar three rows tall); the controls drop to
+   their own row. */
+@media (max-width: 30.0625em) {
+  .bar > :global(.mantine-Tabs-root) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .bar :global(.mantine-Tabs-list) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .bar :global(.mantine-Tabs-list)::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bar .tab {
+    flex: none;
+    padding: 0 10px;
+  }
+}
