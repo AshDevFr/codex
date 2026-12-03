@@ -131,7 +131,7 @@ export function SeriesSharingTags({ seriesId }: SeriesSharingTagsProps) {
             component="a"
             href="/settings/sharing-tags"
             size="sm"
-            c="blue"
+            c="var(--accent-text)"
             td="underline"
           >
             Create sharing tags

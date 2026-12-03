@@ -743,7 +743,6 @@ export function SeriesExportsSettings() {
                   <Tooltip label="Download">
                     <ActionIcon
                       variant="subtle"
-                      color="blue"
                       loading={
                         downloadMutation.isPending &&
                         downloadMutation.variables?.id === exp.id

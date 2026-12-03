@@ -206,7 +206,7 @@ export function ReleasesTable({
               key={entry.id}
               withBorder
               padding="md"
-              bg={isSelected ? "var(--mantine-color-blue-light)" : undefined}
+              bg={isSelected ? "var(--accent-soft)" : undefined}
             >
               <Group justify="space-between" gap="xs" wrap="nowrap">
                 <Group gap="xs" wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
@@ -346,7 +346,6 @@ export function ReleasesTable({
                   >
                     <ActionIcon
                       variant="subtle"
-                      color="blue"
                       loading={isResetPending}
                       onClick={() => onReset(entry.id)}
                       aria-label="Reset"
@@ -452,7 +451,7 @@ export function ReleasesTable({
           return (
             <Table.Tr
               key={entry.id}
-              bg={isSelected ? "var(--mantine-color-blue-light)" : undefined}
+              bg={isSelected ? "var(--accent-soft)" : undefined}
             >
               <Table.Td
                 // Suppress the browser's shift-click text selection so the
@@ -614,7 +613,6 @@ export function ReleasesTable({
                       <ActionIcon
                         variant="subtle"
                         size="sm"
-                        color="blue"
                         loading={isResetPending}
                         onClick={() => onReset(entry.id)}
                         aria-label="Reset"

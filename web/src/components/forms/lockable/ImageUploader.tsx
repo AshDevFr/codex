@@ -209,7 +209,6 @@ export function ImageUploader({
                 <Tooltip label="Reset to original">
                   <ActionIcon
                     variant="subtle"
-                    color="blue"
                     onClick={handleRefresh}
                     aria-label="Reset to original"
                   >

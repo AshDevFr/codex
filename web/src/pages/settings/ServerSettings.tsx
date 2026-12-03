@@ -783,7 +783,6 @@ export function ServerSettings() {
                 <Tooltip label="Restore to this value">
                   <ActionIcon
                     variant="subtle"
-                    color="blue"
                     onClick={() => {
                       if (historyKey) {
                         updateSettingMutation.mutate({

@@ -598,7 +598,6 @@ export function PluginsSettings() {
                                 <Tooltip label="Configure Plugin">
                                   <ActionIcon
                                     variant="subtle"
-                                    color="blue"
                                     onClick={() => setConfigPlugin(plugin)}
                                     aria-label="Configure plugin"
                                   >
@@ -775,7 +774,6 @@ export function PluginsSettings() {
                         <Tooltip label="Configure Plugin">
                           <ActionIcon
                             variant="subtle"
-                            color="blue"
                             onClick={() => setConfigPlugin(plugin)}
                             aria-label="Configure plugin"
                           >

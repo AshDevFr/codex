@@ -105,7 +105,6 @@ function TaskActions({
         <Tooltip label="Retry Task">
           <ActionIcon
             variant="subtle"
-            color="blue"
             onClick={onRetry}
             aria-label="Retry task"
           >

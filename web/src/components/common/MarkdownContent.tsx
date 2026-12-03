@@ -66,7 +66,7 @@ export function MarkdownContent({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        c="blue"
+        c="var(--accent-text)"
         size={compact ? sizes.body : undefined}
         style={compact ? undefined : { textDecoration: "underline" }}
       >

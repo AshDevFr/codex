@@ -677,7 +677,6 @@ export function BooksInErrorSettings() {
             {hasErrors && (
               <Button
                 variant="filled"
-                color="blue"
                 leftSection={<IconRefresh size={16} />}
                 onClick={handleRetryAllErrors}
                 loading={
