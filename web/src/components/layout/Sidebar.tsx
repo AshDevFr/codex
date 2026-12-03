@@ -3,6 +3,7 @@ import {
   AppShell,
   Box,
   Button,
+  Collapse,
   Divider,
   Group,
   Menu,
@@ -12,11 +13,12 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { useLocalStorage, useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
   IconBook,
   IconBooks,
+  IconChevronRight,
   IconDotsVertical,
   IconLogout,
   IconPhoto,
@@ -91,6 +93,14 @@ export function Sidebar({
   const [libraryToDelete, setLibraryToDelete] = useState<Library | null>(null);
   const [purgeConfirmOpened, setPurgeConfirmOpened] = useState(false);
   const [libraryToPurge, setLibraryToPurge] = useState<Library | null>(null);
+  // With many libraries the list pushes Settings off screen. Whether it is
+  // folded is a standing choice, so it is kept across reloads and read
+  // synchronously to avoid the list flashing open first.
+  const [librariesOpened, setLibrariesOpened] = useLocalStorage({
+    key: "codex-sidebar-libraries-expanded",
+    defaultValue: true,
+    getInitialValueInEffect: false,
+  });
   const [settingsOpened, setSettingsOpened] = useState(
     currentPath.startsWith("/settings"),
   );
@@ -446,193 +456,231 @@ export function Sidebar({
                     to={`/libraries/all/${getLastTab("all") || "series"}`}
                     label="Libraries"
                     leftSection={<IconBooks size={20} stroke={2} />}
-                    active={currentPath.startsWith("/libraries/all")}
+                    active={
+                      currentPath.startsWith("/libraries/all") ||
+                      (!librariesOpened &&
+                        currentPath.startsWith("/libraries/"))
+                    }
                     onClick={onNavigate}
                     data-section-break="true"
                     rightSection={
-                      canEditLibrary && (
-                        <Group gap={4}>
-                          <ActionIcon
-                            variant="subtle"
-                            size="sm"
-                            onClick={(e: React.MouseEvent) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              setAddLibraryOpened(true);
-                            }}
-                            title="Add Library"
-                          >
-                            <IconPlus size={16} />
-                          </ActionIcon>
-                          <Menu shadow="md" width={200} position="bottom-end">
-                            <Menu.Target>
-                              <ActionIcon
-                                variant="subtle"
-                                size="sm"
-                                onClick={(e: React.MouseEvent) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                }}
-                                title="Options"
-                              >
-                                <IconDotsVertical size={16} />
-                              </ActionIcon>
-                            </Menu.Target>
-
-                            <Menu.Dropdown>
-                              <Menu.Item
-                                leftSection={<IconScan size={16} />}
-                                onClick={(e: React.MouseEvent) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  handleScanAll("normal");
-                                }}
-                              >
-                                Scan All Libraries
-                              </Menu.Item>
-                              <Menu.Item
-                                leftSection={<IconRadar size={16} />}
-                                onClick={(e: React.MouseEvent) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  handleScanAll("deep");
-                                }}
-                              >
-                                Scan All Libraries (Deep)
-                              </Menu.Item>
-                              {canWriteTasks && (
-                                <>
-                                  <Menu.Divider />
-                                  <Menu.Label>Book Thumbnails</Menu.Label>
-                                  <Menu.Item
-                                    leftSection={<IconPhoto size={16} />}
-                                    onClick={(e: React.MouseEvent) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      handleGenerateAllMissingThumbnails();
-                                    }}
-                                    disabled={
-                                      generateMissingThumbnailsAllMutation.isPending
-                                    }
-                                  >
-                                    Generate Missing
-                                  </Menu.Item>
-                                  <Menu.Item
-                                    leftSection={<IconPhoto size={16} />}
-                                    onClick={(e: React.MouseEvent) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      handleRegenerateAllThumbnails();
-                                    }}
-                                    disabled={
-                                      regenerateAllThumbnailsAllMutation.isPending
-                                    }
-                                  >
-                                    Regenerate All
-                                  </Menu.Item>
-                                  <Menu.Divider />
-                                  <Menu.Label>Series Thumbnails</Menu.Label>
-                                  <Menu.Item
-                                    leftSection={<IconPhoto size={16} />}
-                                    onClick={(e: React.MouseEvent) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      handleGenerateAllMissingSeriesThumbnails();
-                                    }}
-                                    disabled={
-                                      generateMissingSeriesThumbnailsAllMutation.isPending
-                                    }
-                                  >
-                                    Generate Missing
-                                  </Menu.Item>
-                                  <Menu.Item
-                                    leftSection={<IconPhoto size={16} />}
-                                    onClick={(e: React.MouseEvent) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      handleRegenerateAllSeriesThumbnails();
-                                    }}
-                                    disabled={
-                                      regenerateAllSeriesThumbnailsAllMutation.isPending
-                                    }
-                                  >
-                                    Regenerate All
-                                  </Menu.Item>
-                                  <Menu.Divider />
-                                  <Menu.Item
-                                    leftSection={<IconTrashX size={16} />}
-                                    color="orange"
-                                    onClick={(e: React.MouseEvent) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      handlePurgeAllDeleted();
-                                    }}
-                                  >
-                                    Purge All Deleted Books
-                                  </Menu.Item>
-                                </>
-                              )}
-                            </Menu.Dropdown>
-                          </Menu>
-                        </Group>
-                      )
-                    }
-                  />
-                  {libraries && libraries.length > 0 ? (
-                    libraries.map((library) => (
-                      <NavLink
-                        key={library.id}
-                        component={Link}
-                        to={`/libraries/${library.id}/${getLastTab(library.id) || "recommended"}`}
-                        label={library.name}
-                        active={currentPath.startsWith(
-                          `/libraries/${library.id}/`,
-                        )}
-                        onClick={onNavigate}
-                        data-no-accent="true"
-                        styles={{
-                          root: { paddingLeft: 48 },
-                          label: { textTransform: "capitalize" },
-                        }}
-                        rightSection={
-                          (canEditLibrary || canDeleteLibrary) && (
-                            <Menu
-                              shadow="md"
-                              width={200}
-                              position="right-start"
+                      <Group gap={4} wrap="nowrap">
+                        {canEditLibrary && (
+                          <>
+                            <ActionIcon
+                              variant="subtle"
+                              size="sm"
+                              onClick={(e: React.MouseEvent) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setAddLibraryOpened(true);
+                              }}
+                              title="Add Library"
                             >
+                              <IconPlus size={16} />
+                            </ActionIcon>
+                            <Menu shadow="md" width={200} position="bottom-end">
                               <Menu.Target>
                                 <ActionIcon
                                   variant="subtle"
-                                  size="xs"
+                                  size="sm"
                                   onClick={(e: React.MouseEvent) => {
                                     e.preventDefault();
                                     e.stopPropagation();
                                   }}
-                                  title="Library options"
+                                  title="Options"
                                 >
-                                  <IconDotsVertical size={14} />
+                                  <IconDotsVertical size={16} />
                                 </ActionIcon>
                               </Menu.Target>
-                              <LibraryActionsMenu
-                                library={library}
-                                onEdit={() => handleEditLibrary(library)}
-                                onDelete={() => handleDeleteLibrary(library)}
-                                onPurge={() => handlePurgeDeleted(library)}
-                              />
+
+                              <Menu.Dropdown>
+                                <Menu.Item
+                                  leftSection={<IconScan size={16} />}
+                                  onClick={(e: React.MouseEvent) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    handleScanAll("normal");
+                                  }}
+                                >
+                                  Scan All Libraries
+                                </Menu.Item>
+                                <Menu.Item
+                                  leftSection={<IconRadar size={16} />}
+                                  onClick={(e: React.MouseEvent) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    handleScanAll("deep");
+                                  }}
+                                >
+                                  Scan All Libraries (Deep)
+                                </Menu.Item>
+                                {canWriteTasks && (
+                                  <>
+                                    <Menu.Divider />
+                                    <Menu.Label>Book Thumbnails</Menu.Label>
+                                    <Menu.Item
+                                      leftSection={<IconPhoto size={16} />}
+                                      onClick={(e: React.MouseEvent) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        handleGenerateAllMissingThumbnails();
+                                      }}
+                                      disabled={
+                                        generateMissingThumbnailsAllMutation.isPending
+                                      }
+                                    >
+                                      Generate Missing
+                                    </Menu.Item>
+                                    <Menu.Item
+                                      leftSection={<IconPhoto size={16} />}
+                                      onClick={(e: React.MouseEvent) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        handleRegenerateAllThumbnails();
+                                      }}
+                                      disabled={
+                                        regenerateAllThumbnailsAllMutation.isPending
+                                      }
+                                    >
+                                      Regenerate All
+                                    </Menu.Item>
+                                    <Menu.Divider />
+                                    <Menu.Label>Series Thumbnails</Menu.Label>
+                                    <Menu.Item
+                                      leftSection={<IconPhoto size={16} />}
+                                      onClick={(e: React.MouseEvent) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        handleGenerateAllMissingSeriesThumbnails();
+                                      }}
+                                      disabled={
+                                        generateMissingSeriesThumbnailsAllMutation.isPending
+                                      }
+                                    >
+                                      Generate Missing
+                                    </Menu.Item>
+                                    <Menu.Item
+                                      leftSection={<IconPhoto size={16} />}
+                                      onClick={(e: React.MouseEvent) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        handleRegenerateAllSeriesThumbnails();
+                                      }}
+                                      disabled={
+                                        regenerateAllSeriesThumbnailsAllMutation.isPending
+                                      }
+                                    >
+                                      Regenerate All
+                                    </Menu.Item>
+                                    <Menu.Divider />
+                                    <Menu.Item
+                                      leftSection={<IconTrashX size={16} />}
+                                      color="orange"
+                                      onClick={(e: React.MouseEvent) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        handlePurgeAllDeleted();
+                                      }}
+                                    >
+                                      Purge All Deleted Books
+                                    </Menu.Item>
+                                  </>
+                                )}
+                              </Menu.Dropdown>
                             </Menu>
-                          )
-                        }
+                          </>
+                        )}
+                        <ActionIcon
+                          variant="subtle"
+                          color="gray"
+                          size="sm"
+                          aria-label={
+                            librariesOpened
+                              ? "Collapse libraries"
+                              : "Expand libraries"
+                          }
+                          aria-expanded={librariesOpened}
+                          aria-controls="sidebar-library-list"
+                          onClick={(e: React.MouseEvent) => {
+                            // Inside the Libraries link: toggling must not
+                            // follow it, or close the phone drawer.
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setLibrariesOpened((opened) => !opened);
+                          }}
+                        >
+                          <IconChevronRight
+                            size={16}
+                            stroke={1.5}
+                            style={{
+                              transform: librariesOpened
+                                ? "rotate(90deg)"
+                                : undefined,
+                              transition: "transform 200ms ease",
+                            }}
+                          />
+                        </ActionIcon>
+                      </Group>
+                    }
+                  />
+                  <Collapse in={librariesOpened} id="sidebar-library-list">
+                    {libraries && libraries.length > 0 ? (
+                      libraries.map((library) => (
+                        <NavLink
+                          key={library.id}
+                          component={Link}
+                          to={`/libraries/${library.id}/${getLastTab(library.id) || "recommended"}`}
+                          label={library.name}
+                          active={currentPath.startsWith(
+                            `/libraries/${library.id}/`,
+                          )}
+                          onClick={onNavigate}
+                          data-no-accent="true"
+                          styles={{
+                            root: { paddingLeft: 48 },
+                            label: { textTransform: "capitalize" },
+                          }}
+                          rightSection={
+                            (canEditLibrary || canDeleteLibrary) && (
+                              <Menu
+                                shadow="md"
+                                width={200}
+                                position="right-start"
+                              >
+                                <Menu.Target>
+                                  <ActionIcon
+                                    variant="subtle"
+                                    size="xs"
+                                    onClick={(e: React.MouseEvent) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                    }}
+                                    title="Library options"
+                                  >
+                                    <IconDotsVertical size={14} />
+                                  </ActionIcon>
+                                </Menu.Target>
+                                <LibraryActionsMenu
+                                  library={library}
+                                  onEdit={() => handleEditLibrary(library)}
+                                  onDelete={() => handleDeleteLibrary(library)}
+                                  onPurge={() => handlePurgeDeleted(library)}
+                                />
+                              </Menu>
+                            )
+                          }
+                        />
+                      ))
+                    ) : (
+                      <NavLink
+                        label="No libraries"
+                        disabled
+                        data-no-accent="true"
+                        styles={{ root: { paddingLeft: 32 } }}
                       />
-                    ))
-                  ) : (
-                    <NavLink
-                      label="No libraries"
-                      disabled
-                      data-no-accent="true"
-                      styles={{ root: { paddingLeft: 32 } }}
-                    />
-                  )}
+                    )}
+                  </Collapse>
 
                   <NavLink
                     label="Settings"

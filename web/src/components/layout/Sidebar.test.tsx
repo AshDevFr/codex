@@ -375,6 +375,121 @@ describe("Sidebar Component (via AppLayout)", () => {
       expect(libraryLink).toHaveAttribute("data-active", "true");
     });
 
+    describe("collapsing the library list", () => {
+      const reader: User = {
+        id: "1",
+        username: "testuser",
+        email: "test@example.com",
+        role: "reader",
+        emailVerified: true,
+        permissions: [],
+      };
+
+      const renderAt = (path: string) => {
+        useAuthStore.setState({
+          user: reader,
+          token: "token",
+          isAuthenticated: true,
+        });
+        vi.mocked(librariesApi.getAll).mockResolvedValue([mockLibrary]);
+        return renderWithProviders(
+          <AppLayout>
+            <div>Content</div>
+          </AppLayout>,
+          { initialEntries: [path] },
+        );
+      };
+
+      beforeEach(() => {
+        localStorage.removeItem("codex-sidebar-libraries-expanded");
+      });
+
+      it("shows the libraries by default and hides them when collapsed", async () => {
+        const user = userEvent.setup();
+        renderAt("/");
+
+        await waitFor(() => {
+          expect(screen.getByText("Test Library")).toBeVisible();
+        });
+        const toggle = screen.getByRole("button", {
+          name: "Collapse libraries",
+        });
+        expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+        await user.click(toggle);
+
+        await waitFor(() => {
+          expect(screen.getByText("Test Library")).not.toBeVisible();
+        });
+        expect(
+          screen.getByRole("button", { name: "Expand libraries" }),
+        ).toHaveAttribute("aria-expanded", "false");
+      });
+
+      it("expands again from the same button", async () => {
+        const user = userEvent.setup();
+        renderAt("/");
+        await waitFor(() => {
+          expect(screen.getByText("Test Library")).toBeVisible();
+        });
+
+        await user.click(
+          screen.getByRole("button", { name: "Collapse libraries" }),
+        );
+        await user.click(
+          screen.getByRole("button", { name: "Expand libraries" }),
+        );
+
+        await waitFor(() => {
+          expect(screen.getByText("Test Library")).toBeVisible();
+        });
+      });
+
+      it("does not navigate when the toggle is used", async () => {
+        const user = userEvent.setup();
+        renderAt("/");
+        await waitFor(() => {
+          expect(screen.getByText("Test Library")).toBeVisible();
+        });
+
+        await user.click(
+          screen.getByRole("button", { name: "Collapse libraries" }),
+        );
+
+        // Still on Home: the toggle sits inside the Libraries link but must
+        // not follow it.
+        expect(screen.getByText("Home").closest("a")).toHaveAttribute(
+          "data-active",
+          "true",
+        );
+      });
+
+      it("stays collapsed after a reload", async () => {
+        localStorage.setItem("codex-sidebar-libraries-expanded", "false");
+        renderAt("/");
+
+        await waitFor(() => {
+          expect(screen.getByText("Test Library")).toBeInTheDocument();
+        });
+        expect(screen.getByText("Test Library")).not.toBeVisible();
+      });
+
+      it("marks Libraries as current when collapsed on a library's page", async () => {
+        localStorage.setItem("codex-sidebar-libraries-expanded", "false");
+        renderAt("/libraries/lib-123/series");
+
+        await waitFor(() => {
+          expect(screen.getByText("Test Library")).toBeInTheDocument();
+        });
+        // The library's own item is hidden, so its parent carries the
+        // highlight; otherwise nothing in the sidebar shows where you are.
+        expect(screen.getByText("Libraries").closest("a")).toHaveAttribute(
+          "data-active",
+          "true",
+        );
+      });
+    });
+
     it("should highlight Home when on the root path", () => {
       const mockUser: User = {
         id: "1",
