@@ -29,6 +29,7 @@ import { useSearchParams } from "react-router-dom";
 import { booksApi } from "@/api/books";
 import { seriesApi } from "@/api/series";
 import { settingsApi } from "@/api/settings";
+import { HEADER_BOTTOM } from "@/components/layout/shell";
 import { BulkSelectionToolbar } from "@/components/library/BulkSelectionToolbar";
 import { MediaCard } from "@/components/library/MediaCard";
 import {
@@ -385,15 +386,15 @@ export function SearchPage() {
         {/* Bulk selection toolbar - sits between the filters and the tabs and
             sticks below the app header so it stays reachable while scrolling
             through results. Only mounted while a selection is active so it
-            never leaves an empty band. The body background hides result cards
+            never leaves an empty band. The page background hides result cards
             scrolling under the rounded bar. */}
         {isSelectionMode && (
           <Box
             style={{
               position: "sticky",
-              top: "var(--app-shell-header-height, 64px)",
+              top: HEADER_BOTTOM,
               zIndex: 3,
-              backgroundColor: "var(--mantine-color-body)",
+              backgroundColor: "var(--page-bg)",
               paddingBottom: "var(--mantine-spacing-xs)",
             }}
           >

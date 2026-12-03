@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderWithProviders, screen, userEvent } from "@/test/utils";
-import { AppLayout, SHELL_INSET, SIDEBAR_WIDTH } from "./AppLayout";
+import {
+  AppLayout,
+  HEADER_BOTTOM,
+  SHELL_INSET,
+  SIDEBAR_WIDTH,
+} from "./AppLayout";
 
 // The sidebar and banners pull in most of the app's data layer; this file
 // is about the shell around them.
@@ -77,5 +82,13 @@ describe("AppLayout", () => {
     // content would slide under it.
     expect(SHELL_INSET).toBe(12);
     expect(SIDEBAR_WIDTH).toBe(280);
+  });
+
+  it("measures the space under the header from its offset, not its height", () => {
+    // The header's height alone ignores the inset above the floating
+    // header; a page sized from it would overflow the viewport by that
+    // much.
+    expect(HEADER_BOTTOM).toContain("--app-shell-header-offset");
+    expect(HEADER_BOTTOM).not.toContain("--app-shell-header-height");
   });
 });
