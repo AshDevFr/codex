@@ -14,16 +14,21 @@
   box-shadow: var(--panel-shadow);
 }
 
+/* `--panel-pad-x` publishes the horizontal padding so content that wants
+   to run to the panel's edge (a carousel track) can cancel it exactly. */
 .panel[data-padding="none"] {
+  --panel-pad-x: 0px;
   padding: 0;
 }
 
 .panel[data-padding="md"] {
-  padding: 18px 20px 20px;
+  --panel-pad-x: 20px;
+  padding: 18px var(--panel-pad-x) 20px;
 }
 
 .panel[data-padding="lg"] {
-  padding: 24px;
+  --panel-pad-x: 24px;
+  padding: 24px var(--panel-pad-x);
 }
 
 /* Phones: tighter padding, and ring + highlight without the cast shadow,
@@ -34,11 +39,13 @@
   }
 
   .panel[data-padding="md"] {
-    padding: 14px 14px 16px;
+    --panel-pad-x: 14px;
+    padding: 14px var(--panel-pad-x) 16px;
   }
 
   .panel[data-padding="lg"] {
-    padding: 16px;
+    --panel-pad-x: 16px;
+    padding: 16px var(--panel-pad-x);
   }
 }
 
@@ -47,6 +54,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+  /* The height of a title with a subtitle, so panels side by side keep
+     their content aligned whether or not they have one. */
+  min-height: 40px;
 }
 
 .titles {

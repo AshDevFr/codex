@@ -1,3 +1,4 @@
+import { IconSparkles } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { recommendationsApi } from "@/api/recommendations";
 import { userPluginsApi } from "@/api/userPlugins";
@@ -35,7 +36,11 @@ export function RecommendationsWidget() {
     sourceNames.length > 0 ? `Powered by ${sourceNames.join(", ")}` : undefined;
 
   return (
-    <HorizontalCarousel title="Recommended For You" subtitle={subtitle}>
+    <HorizontalCarousel
+      title="Recommended For You"
+      subtitle={subtitle}
+      icon={<IconSparkles size={18} stroke={1.8} />}
+    >
       {limited.map((rec) => (
         <RecommendationCompactCard key={rec.externalId} recommendation={rec} />
       ))}

@@ -82,6 +82,36 @@ describe("LibraryPage", () => {
     });
   });
 
+  it("titles the page with the library name as its top-level heading", async () => {
+    vi.mocked(librariesApi.getById).mockResolvedValue({
+      id: "lib-123",
+      name: "Test Library",
+      path: "/test/path",
+      isActive: true,
+      createdAt: "2024-01-01",
+      updatedAt: "2024-01-01",
+      bookStrategy: "filename" as const,
+      defaultReadingDirection: "ltr",
+      numberStrategy: "filename" as const,
+      seriesStrategy: "flat" as const,
+    });
+
+    renderWithRouter("/libraries/lib-123/recommended");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Test Library" }),
+    ).toBeInTheDocument();
+  });
+
+  it("offers no library options on the all-libraries view", async () => {
+    renderWithRouter("/libraries/all/series");
+
+    await screen.findByRole("heading", { level: 1, name: "All Libraries" });
+    expect(
+      screen.queryByRole("button", { name: "Library options" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("should render 'All Libraries' for all libraries view", async () => {
     renderWithRouter("/libraries/all/series");
 
