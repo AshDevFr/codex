@@ -133,10 +133,10 @@ describe("index.css app shell", () => {
     );
   });
 
-  it("hides the collapsed sidebar's shadow so it does not leak on screen", () => {
-    expect(desktop).toMatch(
-      /\[data-desktop-nav="closed"\]\s*\.mantine-AppShell-navbar\s*\{[^}]*box-shadow:\s*none/,
-    );
+  it("keeps the collapsed sidebar a panel like the open one", () => {
+    // Collapsed, the sidebar is an icon rail that stays on screen, so
+    // nothing may strip its shadow or border.
+    expect(css).not.toMatch(/\[data-desktop-nav="closed"\]/);
   });
 
   it("marks the active nav item with the soft accent", () => {

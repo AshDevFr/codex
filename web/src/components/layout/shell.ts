@@ -4,6 +4,8 @@
 
 /** Drawn width of the desktop sidebar, in pixels. */
 export const SIDEBAR_WIDTH = 280;
+/** Drawn width of the desktop sidebar when collapsed to icons, in pixels. */
+export const RAIL_WIDTH = 72;
 /**
  * Gap between the viewport edge and the floating sidebar / header, in
  * pixels. Must match `--shell-inset` at the `sm` breakpoint in index.css.

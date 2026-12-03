@@ -1,0 +1,108 @@
+/* The sidebar collapsed to a column of icon buttons. Same panel, same
+   destinations; labels move to tooltips and the two groups with children
+   (Libraries, Settings) open as menus beside the rail. */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  padding: 12px 0;
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--accent);
+  color: var(--mantine-primary-color-contrast);
+}
+
+/* Scrolls on a short window so Logout below stays pinned. The side
+   padding leaves room for the focus ring and the counter badge, which
+   would otherwise be clipped by the scroll container. */
+.items {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  width: 100%;
+  padding: 4px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.items::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--mantine-color-text);
+}
+
+.item[data-active],
+.item[aria-expanded="true"] {
+  background-color: var(--accent-soft);
+}
+
+.item:not([data-active], [aria-expanded="true"], .logout) svg {
+  opacity: 0.6;
+}
+
+.item[data-active] svg,
+.item[aria-expanded="true"] svg {
+  color: var(--accent-text);
+}
+
+@media (hover: hover) {
+  .item:hover:not([data-active]) {
+    background-color: var(--chip-bg);
+  }
+}
+
+.logout {
+  color: var(--mantine-color-red-text);
+}
+
+.badge {
+  position: absolute;
+  top: -2px;
+  inset-inline-end: -4px;
+  display: flex;
+  pointer-events: none;
+}
+
+.divider {
+  flex: none;
+  width: 32px;
+  height: 1px;
+  margin: 4px 0;
+  background-color: var(--panel-border);
+}
+
+/* A long settings list must not run off a short window. */
+.dropdown {
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+}
+
+.menuItem[data-active] {
+  background-color: var(--accent-soft);
+  font-weight: 600;
+}
