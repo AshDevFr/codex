@@ -13,7 +13,7 @@ import {
 // reads identically in light and dark schemes and lines up with the PWA
 // `theme_color`. Step 9 keeps a darker navy (`#1e3a8a`) for hover/active
 // layers.
-const primaryBlue: MantineColorsTuple = [
+export const primaryBlue: MantineColorsTuple = [
   "#e6f2ff",
   "#cce4ff",
   "#99c9ff",
@@ -61,13 +61,25 @@ const tinted = (base: string, factor: number): string =>
 // How much of the tint each surface takes. Smaller surfaces sitting on a
 // panel take more so they stay distinguishable as the tint rises; borders
 // take the most so the outline carries the palette.
+export const SURFACE_TINT_FACTORS = {
+  page: 0.6,
+  panel: 1,
+  tile: 1.2,
+  chip: 1.5,
+  panelBorder: 2.5,
+  controlBorder: 2.5,
+} as const;
+
 const tintedSurfaces = (bases: (typeof panelBases)["dark" | "light"]) => ({
-  "--page-bg": tinted(bases.page, 0.6),
-  "--panel-bg": tinted(bases.panel, 1),
-  "--tile-bg": tinted(bases.tile, 1.2),
-  "--chip-bg": tinted(bases.chip, 1.5),
-  "--panel-border": tinted(bases.panelBorder, 2.5),
-  "--control-border": tinted(bases.controlBorder, 2.5),
+  "--page-bg": tinted(bases.page, SURFACE_TINT_FACTORS.page),
+  "--panel-bg": tinted(bases.panel, SURFACE_TINT_FACTORS.panel),
+  "--tile-bg": tinted(bases.tile, SURFACE_TINT_FACTORS.tile),
+  "--chip-bg": tinted(bases.chip, SURFACE_TINT_FACTORS.chip),
+  "--panel-border": tinted(bases.panelBorder, SURFACE_TINT_FACTORS.panelBorder),
+  "--control-border": tinted(
+    bases.controlBorder,
+    SURFACE_TINT_FACTORS.controlBorder,
+  ),
 });
 
 // The panel edge without its cast shadow: an inset top highlight and a 1px
