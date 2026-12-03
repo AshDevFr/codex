@@ -35,14 +35,7 @@ const SHADOW_TOKENS = [
   "--shadow-lg",
   "--shadow-xl",
 ] as const;
-const HAIRLINE_TOKENS = [
-  "--surface-border-hairline",
-  "--card-border-hairline",
-] as const;
-const CARD_SHADOW_TOKENS = [
-  "--shadow-card-mobile",
-  "--shadow-card-desktop",
-] as const;
+const HAIRLINE_TOKENS = ["--surface-border-hairline"] as const;
 
 // Tokens every panel, tile and chip reads. Each must resolve in both
 // schemes so components never need a scheme-specific fallback.
@@ -263,7 +256,6 @@ describe("cssVariablesResolver", () => {
     // near-black body. Catches regressions where the dark token gets copied
     // from the light scheme.
     expect(resolved.dark["--surface-border-hairline"]).toContain("255");
-    expect(resolved.dark["--card-border-hairline"]).toContain("255");
   });
 
   it("sets spring-feel transition defaults on Drawer and Modal", () => {
@@ -288,27 +280,5 @@ describe("cssVariablesResolver", () => {
       | undefined;
     expect(modalTransition?.timingFunction).toBe("var(--ease-out)");
     expect(modalTransition?.duration).toBeGreaterThanOrEqual(200);
-  });
-
-  it("exposes mobile- and desktop-tuned card shadow tokens", () => {
-    for (const token of CARD_SHADOW_TOKENS) {
-      expect(resolved.light[token]).toMatch(/rgba\(/);
-      expect(resolved.dark[token]).toMatch(/rgba\(/);
-    }
-    // The mobile shadow must use a smaller blur radius than desktop so it
-    // doesn't bleed into the 2-column grid gutter. Compare the largest blur
-    // value in each token.
-    const largestBlur = (value: string): number => {
-      const matches = Array.from(
-        value.matchAll(/(-?\d+)px\s+(-?\d+)px\s+(\d+)px/g),
-      );
-      return Math.max(...matches.map((m) => Number.parseInt(m[3] ?? "0", 10)));
-    };
-    for (const scheme of ["light", "dark"] as const) {
-      const mobile = resolved[scheme]["--shadow-card-mobile"] ?? "";
-      const desktop = resolved[scheme]["--shadow-card-desktop"] ?? "";
-      expect(largestBlur(mobile)).toBeLessThanOrEqual(largestBlur(desktop));
-      expect(largestBlur(mobile)).toBeLessThanOrEqual(8);
-    }
   });
 });

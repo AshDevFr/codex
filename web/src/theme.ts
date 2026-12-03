@@ -277,11 +277,6 @@ export const theme = createTheme({
 //     the old `--mantine-color-default-border` solid line on the header,
 //     sidebar, card, menu and modal surfaces. The hairline lets us keep a
 //     pixel-precise edge without the "drawn-on" look the solid border had.
-//   --card-border-hairline: same idea, slightly stronger so cards still
-//     read as discrete tiles in dense grids.
-//   --shadow-card-mobile / --shadow-card-desktop: the card shadow split
-//     into two scales so the mobile 2-column grid doesn't get shadow bleed
-//     between neighbouring tiles while desktop keeps a more confident lift.
 //
 // Panel tokens. Every panel surface is a neutral base with a share of the
 // accent mixed in, so two variables retint the whole app:
@@ -331,7 +326,6 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
     // cards separate cleanly from the page; cards stay pure white.
     "--app-shell-main-bg": "#f7f7f9",
     "--card-bg": "var(--panel-bg)",
-    "--card-border": "#e9ecef",
 
     ...tintedSurfaces(panelBases.light),
     "--accent-soft": "color-mix(in srgb, var(--accent) 12%, transparent)",
@@ -366,15 +360,6 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
     // keeps these near-black at very low alpha so they read as a soft edge
     // rather than a drawn-on line.
     "--surface-border-hairline": "rgba(15, 23, 42, 0.06)",
-    "--card-border-hairline": "rgba(15, 23, 42, 0.05)",
-
-    // Mobile cards live in a 2-column grid with only ~12px of gutter; the
-    // desktop shadow scale would bleed across that gap. Cap the mobile blur
-    // at 8px so neighbouring tiles stay visually distinct.
-    "--shadow-card-mobile":
-      "0 1px 2px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(15, 23, 42, 0.04)",
-    "--shadow-card-desktop":
-      "0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.05)",
   },
   dark: {
     // Dark mode follows the iOS systemBackground family: a near-black body
@@ -401,7 +386,6 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
     // ring in `--panel-shadow` is what separates a card from the page.
     "--app-shell-main-bg": "#1c1c1e",
     "--card-bg": "var(--panel-bg)",
-    "--card-border": "#373a40",
 
     ...tintedSurfaces(panelBases.dark),
     "--accent-soft": "color-mix(in srgb, var(--accent) 22%, transparent)",
@@ -434,14 +418,5 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
     // still reads against the near-black body. Card hairline a touch
     // stronger so grid tiles remain visible even when shadow alpha drops.
     "--surface-border-hairline": "rgba(255, 255, 255, 0.06)",
-    "--card-border-hairline": "rgba(255, 255, 255, 0.08)",
-
-    // Mobile card shadow uses a tighter blur but higher alpha to remain
-    // visible against the near-black body; desktop keeps a slightly
-    // larger spread for a more confident lift.
-    "--shadow-card-mobile":
-      "0 1px 2px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.26)",
-    "--shadow-card-desktop":
-      "0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 12px rgba(0, 0, 0, 0.24)",
   },
 });
