@@ -1,0 +1,97 @@
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Mirrors the real Home rows so the editor shows the page as it will be. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 75em) {
+  .row[data-columns="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px 16px 16px;
+  background-color: var(--panel-bg);
+  border: 1px dashed var(--control-border);
+  border-radius: var(--panel-radius);
+}
+
+.item[data-dragging="true"] {
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: var(--panel-shadow);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  flex: 1 1 140px;
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Grabbing the handle must drag the panel, not scroll the page. */
+.handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Stand-in for the carousel: a section's content is not shown while
+   arranging, so nothing scrolls or navigates under a drag. */
+.placeholder {
+  display: flex;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.placeholder span {
+  flex: 0 0 72px;
+  height: 100px;
+  border-radius: var(--cover-radius);
+  background-color: var(--tile-bg);
+  border: 1px solid var(--panel-border);
+}
+
+.hidden {
+  margin-top: 16px;
+}
+
+.hiddenList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hiddenItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}

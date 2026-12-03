@@ -14,6 +14,7 @@ import { booksApi } from "@/api/books";
 import { seriesApi } from "@/api/series";
 import {
   DEFAULT_HOME_LAYOUT,
+  HOME_SECTION_TITLES,
   type HomeLayoutEntry,
   type HomeSectionId,
   toRows,
@@ -242,14 +243,14 @@ export function RecommendedSection({
   // made-up number.
   const sections: Record<HomeSectionId, SectionContent> = {
     "keep-reading": {
-      title: "Keep Reading",
+      title: HOME_SECTION_TITLES["keep-reading"],
       icon: <IconBook size={18} stroke={1.8} />,
       count: inProgressBooks?.total,
       seeAllLink: keepReadingSeeAllLink,
       cards: bookCards(limitedInProgressBooks),
     },
     "on-deck": {
-      title: "On Deck",
+      title: HOME_SECTION_TITLES["on-deck"],
       subtitle: "Next book in series you've been reading",
       icon: <IconPlayerTrackNext size={18} stroke={1.8} />,
       count: onDeckResponse?.total,
@@ -257,23 +258,23 @@ export function RecommendedSection({
       cards: bookCards(onDeckBooks),
     },
     "recently-added-series": {
-      title: "Recently Added Series",
+      title: HOME_SECTION_TITLES["recently-added-series"],
       icon: <IconStack2 size={18} stroke={1.8} />,
       cards: seriesCards(recentlyAddedSeries ?? []),
     },
     "recently-added-books": {
-      title: "Recently Added Books",
+      title: HOME_SECTION_TITLES["recently-added-books"],
       icon: <IconPlus size={18} stroke={1.8} />,
       cards: bookCards(limitedRecentlyAddedBooks),
     },
     "recently-updated-series": {
-      title: "Recently Updated Series",
+      title: HOME_SECTION_TITLES["recently-updated-series"],
       subtitle: "Series with new or updated content",
       icon: <IconRefresh size={18} stroke={1.8} />,
       cards: seriesCards(recentlyUpdatedSeries ?? []),
     },
     "recently-read": {
-      title: "Recently Read",
+      title: HOME_SECTION_TITLES["recently-read"],
       subtitle: "Books you've read recently",
       icon: <IconClock size={18} stroke={1.8} />,
       cards: bookCards(recentlyReadBooks ?? []),
