@@ -63,7 +63,7 @@ export function ReadLists() {
   const [createOpen, setCreateOpen] = useState(false);
 
   return (
-    <Container fluid py="md">
+    <Container fluid py="md" px={0}>
       <Group justify="space-between" align="center" mb="lg">
         <Group gap="xs">
           <IconList size={28} />

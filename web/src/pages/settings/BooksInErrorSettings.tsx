@@ -641,14 +641,14 @@ export function BooksInErrorSettings() {
 
   if (isLoading) {
     return showSkeleton ? (
-      <Box py="xl" px="md">
+      <Box py="xl">
         <CardListSkeleton count={3} lines={3} />
       </Box>
     ) : null;
   }
 
   return (
-    <Box py="xl" px="md">
+    <Box py="xl">
       <Stack gap="xl">
         <Group justify="space-between">
           <div>

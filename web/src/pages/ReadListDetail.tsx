@@ -91,7 +91,7 @@ export function ReadListDetail() {
 
   if (isLoading) {
     return (
-      <Container fluid py="md">
+      <Container fluid py="md" px={0}>
         <Skeleton height={32} width={240} mb="lg" />
         <MediaGrid items={[]} loading />
       </Container>
@@ -100,7 +100,7 @@ export function ReadListDetail() {
 
   if (!readList) {
     return (
-      <Container fluid py="md">
+      <Container fluid py="md" px={0}>
         <Center mih={240}>
           <Text c="dimmed">Read list not found.</Text>
         </Center>
@@ -109,7 +109,7 @@ export function ReadListDetail() {
   }
 
   return (
-    <Container fluid py="md">
+    <Container fluid py="md" px={0}>
       <Group justify="space-between" align="flex-start" mb="md">
         <Stack gap={4} style={{ minWidth: 0 }}>
           <Group gap="sm" align="center">

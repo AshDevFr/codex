@@ -251,7 +251,7 @@ export function DownloadsSettings() {
   );
 
   return (
-    <Box py="md" px="md">
+    <Box py="md">
       <Stack gap="lg">
         <Stack gap={4}>
           <Title order={2}>Offline downloads</Title>

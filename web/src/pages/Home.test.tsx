@@ -93,13 +93,13 @@ describe("Home Component", () => {
     const user = userEvent.setup();
     renderWithProviders(<Home />);
 
-    await user.click(await screen.findByRole("button", { name: "Customise" }));
+    await user.click(await screen.findByRole("button", { name: "Customize" }));
     expect(
       screen.getByRole("list", { name: "Sections on Home" }),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("recommended-section")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Customise" }),
+      screen.queryByRole("button", { name: "Customize" }),
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
@@ -113,7 +113,7 @@ describe("Home Component", () => {
     const user = userEvent.setup();
     renderWithProviders(<Home />);
 
-    await user.click(await screen.findByRole("button", { name: "Customise" }));
+    await user.click(await screen.findByRole("button", { name: "Customize" }));
     await user.click(screen.getByRole("button", { name: "Hide On Deck" }));
     await user.click(screen.getByRole("button", { name: "Done" }));
 

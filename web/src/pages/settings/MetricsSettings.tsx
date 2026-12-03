@@ -1310,7 +1310,7 @@ export function MetricsSettings() {
 
   if (inventoryLoading || taskLoading || pluginLoading) {
     return showSkeleton ? (
-      <Box py="xl" px="md">
+      <Box py="xl">
         <Stack gap="md">
           <Skeleton height={28} width="35%" radius="sm" />
           <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="md">

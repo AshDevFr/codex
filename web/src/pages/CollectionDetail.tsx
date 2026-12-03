@@ -105,7 +105,7 @@ export function CollectionDetail() {
 
   if (isLoading) {
     return (
-      <Container fluid py="md">
+      <Container fluid py="md" px={0}>
         <Skeleton height={32} width={240} mb="lg" />
         <MediaGrid items={[]} loading />
       </Container>
@@ -114,7 +114,7 @@ export function CollectionDetail() {
 
   if (!collection) {
     return (
-      <Container fluid py="md">
+      <Container fluid py="md" px={0}>
         <Center mih={240}>
           <Text c="dimmed">Collection not found.</Text>
         </Center>
@@ -123,7 +123,7 @@ export function CollectionDetail() {
   }
 
   return (
-    <Container fluid py="md">
+    <Container fluid py="md" px={0}>
       <Group justify="space-between" align="flex-start" mb="lg">
         <Stack gap={4} style={{ minWidth: 0 }}>
           <Group gap="sm" align="center">

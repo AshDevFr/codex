@@ -146,7 +146,7 @@ export function PluginStorageSettings() {
 
   if (isLoading) {
     return showSkeleton ? (
-      <Box py="xl" px="md">
+      <Box py="xl">
         <Stack gap="xl">
           <TableSkeleton
             rows={4}
@@ -159,7 +159,7 @@ export function PluginStorageSettings() {
   }
 
   return (
-    <Box py="xl" px="md">
+    <Box py="xl">
       <Stack gap="xl">
         {/* Header */}
         <Group justify="space-between">

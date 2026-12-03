@@ -409,7 +409,7 @@ export function BookDetail() {
   }));
 
   return (
-    <Box py="md" px="md">
+    <Box py="md">
       <Stack gap="md">
         {/* Breadcrumbs */}
         <Breadcrumbs separator={<IconChevronRight size={14} />}>

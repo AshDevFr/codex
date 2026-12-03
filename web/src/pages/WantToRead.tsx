@@ -83,7 +83,7 @@ export function WantToRead() {
   };
 
   return (
-    <Container fluid py="md">
+    <Container fluid py="md" px={0}>
       <Group justify="space-between" align="center" mb="lg">
         <Group gap="xs">
           <IconBookmark size={28} />

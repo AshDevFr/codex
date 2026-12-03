@@ -182,7 +182,7 @@ export function Recommendations() {
   // Loading state
   if (isLoading) {
     return (
-      <Box py="xl" px="md">
+      <Box py="xl">
         <Stack align="center" gap="md" py="xl">
           <Loader />
           <Text c="dimmed">Loading recommendations...</Text>
@@ -197,7 +197,7 @@ export function Recommendations() {
 
     if (isNoPlugin) {
       return (
-        <Box py="xl" px="md">
+        <Box py="xl">
           <Stack gap="xl">
             <Title order={1}>Recommendations</Title>
             <Alert
@@ -224,7 +224,7 @@ export function Recommendations() {
     }
 
     return (
-      <Box py="xl" px="md">
+      <Box py="xl">
         <Alert
           icon={<IconAlertCircle size={16} />}
           title="Error loading recommendations"
@@ -239,7 +239,7 @@ export function Recommendations() {
   const isEmpty = recommendations.length === 0;
 
   return (
-    <Box py="xl" px="md">
+    <Box py="xl">
       <Stack gap="xl">
         {/* Header */}
         <Group justify="space-between" align="center">

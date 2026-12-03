@@ -194,7 +194,7 @@ export function CleanupSettings() {
 
   if (statsLoading) {
     return (
-      <Box py="xl" px="md">
+      <Box py="xl">
         <Stack gap="xl" align="center">
           <Loader size="lg" />
           <Text c="dimmed">Scanning for orphaned files...</Text>
@@ -204,7 +204,7 @@ export function CleanupSettings() {
   }
 
   return (
-    <Box py="xl" px="md">
+    <Box py="xl">
       <Stack gap="xl">
         <Group justify="space-between">
           <div>

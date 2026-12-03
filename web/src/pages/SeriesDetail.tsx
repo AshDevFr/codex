@@ -558,7 +558,7 @@ export function SeriesDetail() {
   });
 
   return (
-    <Box pt="xs" pb="md" px="md">
+    <Box pt="xs" pb="md">
       <Stack gap="md">
         {/* Breadcrumbs */}
         <Breadcrumbs separator={<IconChevronRight size={14} />}>
