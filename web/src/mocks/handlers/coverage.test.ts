@@ -25,6 +25,15 @@ describe("mock handler coverage", () => {
     ["/api/v1/series/full"],
     ["/api/v1/news"],
     ["/api/v1/news/seen"],
+    // These pages read a list straight into a table or a lookup. With no
+    // handler the request falls through to the dev server, which answers
+    // with the app's HTML, and the page throws on the first `.map`.
+    ["/api/v1/access-groups"],
+    ["/api/v1/access-groups/:groupId"],
+    ["/api/v1/access-groups/:groupId/rules"],
+    ["/api/v1/libraries/:libraryId/jobs"],
+    ["/api/v1/libraries/:libraryId/jobs/:jobId"],
+    ["/api/v1/library-jobs/metadata-refresh/field-groups"],
   ])("serves %s", (path) => {
     expect(paths).toContain(path);
   });
