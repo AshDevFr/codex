@@ -162,9 +162,10 @@
 
 /* Foldable rows (Libraries, Settings): the row's icon is also the sign
    that its list folds. At rest it is the section icon; a chevron takes its
-   place when the row is hovered or has keyboard focus. Two cases cannot
-   rely on that and show the chevron all the time: a folded list, where it
-   is the only sign that items are hidden, and devices with no hover.
+   place when the row is hovered or has keyboard focus. A folded row keeps
+   its own icon at rest, so the sidebar reads as a list of destinations;
+   the chevron is a hover detail. Devices with no hover cannot reveal it
+   that way and show the chevron all the time.
 
    On Libraries the icon is a button of its own, because the row is a link.
    On Settings the whole row toggles and the icon is only an indicator. */
@@ -195,13 +196,11 @@
   transform: rotate(90deg);
 }
 
-.foldToggle[data-expanded="false"] .foldIcon,
 .foldToggle:focus-visible .foldIcon,
 .foldRow:focus-visible .foldIcon {
   display: none;
 }
 
-.foldToggle[data-expanded="false"] .foldChevron,
 .foldToggle:focus-visible .foldChevron,
 .foldRow:focus-visible .foldChevron {
   display: block;
