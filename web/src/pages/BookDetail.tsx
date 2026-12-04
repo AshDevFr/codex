@@ -67,6 +67,7 @@ import {
 } from "@/components/series";
 import { BookDetailSkeleton } from "@/components/skeletons";
 import { SectionPanel } from "@/components/ui";
+import classes from "@/components/ui/panelGrid.module.css";
 import { WantToReadButton } from "@/components/WantToReadButton";
 import { useDynamicDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -77,7 +78,6 @@ import {
   transformFullBookToBookContext,
   transformFullSeriesToSeriesContext,
 } from "@/utils/templateUtils";
-import classes from "./SeriesDetail.module.css";
 
 // Language code mapping
 const LANGUAGE_DISPLAY: Record<string, string> = {

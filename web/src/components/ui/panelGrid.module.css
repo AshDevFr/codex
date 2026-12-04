@@ -1,11 +1,11 @@
 /* Detail panels pair up when two fit side by side and stack otherwise.
-   Each keeps its own height, so a short panel does not stretch to match a
-   tall neighbour. */
+   The panels of a row share its height, so their bottom edges line up;
+   content stays at the top of a panel that is taller than it needs. */
 .panels {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
   gap: var(--mantine-spacing-md);
-  align-items: start;
+  align-items: stretch;
 }
 
 .panels > * {
