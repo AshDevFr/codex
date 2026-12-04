@@ -167,7 +167,7 @@ export function Setup() {
         Let's set up your Codex instance
       </Text>
 
-      <Paper withBorder shadow="md" p={30} radius="md">
+      <Paper withBorder shadow="md" p={30}>
         <Stepper
           active={active}
           onStepClick={setActive}

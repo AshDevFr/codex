@@ -116,7 +116,6 @@ export function InstallPrompt() {
       <Paper
         withBorder
         shadow="md"
-        radius="md"
         p="sm"
         style={{
           position: "fixed",

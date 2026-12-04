@@ -94,7 +94,7 @@ export function Login() {
           Welcome to {appName}
         </Title>
 
-        <Paper shadow="md" p={30} radius="md" bg="var(--surface-2)">
+        <Paper shadow="md" p={30} bg="var(--surface-2)">
           {hasOidcProviders && (
             <>
               <Stack>
