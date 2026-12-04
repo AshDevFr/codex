@@ -74,6 +74,7 @@ import {
 import { seriesStatTiles } from "@/components/series/seriesCounts";
 import { SeriesDetailSkeleton } from "@/components/skeletons";
 import { SectionPanel } from "@/components/ui";
+import classes from "@/components/ui/panelGrid.module.css";
 import { WantToReadButton } from "@/components/WantToReadButton";
 import { useDynamicDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -84,7 +85,6 @@ import { useCoverUpdatesStore } from "@/store/coverUpdatesStore";
 import { PERMISSIONS } from "@/types/permissions";
 import { compareBooksByNumber } from "@/utils/bookSort";
 import { transformFullSeriesToSeriesContext } from "@/utils/templateUtils";
-import classes from "./SeriesDetail.module.css";
 
 // Helper to format reading direction
 function formatReadingDirection(dir?: string | null): string | null {
