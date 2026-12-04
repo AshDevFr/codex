@@ -1,10 +1,12 @@
 import { AppShell } from "@mantine/core";
 import { useDisclosure, useLocalStorage, useMediaQuery } from "@mantine/hooks";
 import { useRef } from "react";
+import { useLocation } from "react-router-dom";
 import type { SearchInputHandle } from "@/components/search";
 import { useSearchShortcut } from "@/hooks/useSearchShortcut";
 import { Header } from "./Header";
 import { OfflineBanner } from "./OfflineBanner";
+import { PageErrorBoundary } from "./PageErrorBoundary";
 import { PluginStatusBanner } from "./PluginStatusBanner";
 import { Sidebar } from "./Sidebar";
 import { HEADER_BOTTOM, RAIL_WIDTH, SHELL_INSET, SIDEBAR_WIDTH } from "./shell";
@@ -28,6 +30,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   });
   const toggleDesktop = () => setDesktopOpened((opened) => !opened);
   const searchInputRef = useRef<SearchInputHandle>(null);
+  const { pathname } = useLocation();
 
   // Below the navbar `breakpoint` (sm = 48em) the navbar collapses into a
   // fixed-position overlay (the burger "drawer"). When it's open we must lock
@@ -74,7 +77,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       <AppShell.Main>
         <PluginStatusBanner />
         <OfflineBanner />
-        {children}
+        <PageErrorBoundary resetKey={pathname}>{children}</PageErrorBoundary>
       </AppShell.Main>
     </AppShell>
   );
