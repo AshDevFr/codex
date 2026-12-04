@@ -84,7 +84,7 @@ export function TrustedSourcesEditor() {
   });
 
   return (
-    <Card withBorder>
+    <Card>
       <Stack gap="sm">
         <Group gap="xs" wrap="nowrap">
           <IconShieldCheck size={20} />

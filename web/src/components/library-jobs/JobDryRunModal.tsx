@@ -49,7 +49,7 @@ export function JobDryRunModal({
           ) : (
             <Stack gap="xs">
               {result.sample.map((s) => (
-                <Card key={s.seriesId} withBorder padding="sm">
+                <Card key={s.seriesId} padding="sm">
                   <Stack gap={4}>
                     <Group gap="xs">
                       <Text fw={500}>{s.seriesName}</Text>

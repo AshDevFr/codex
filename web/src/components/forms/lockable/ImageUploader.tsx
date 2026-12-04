@@ -175,7 +175,7 @@ export function ImageUploader({
       )}
 
       {value && (
-        <Card withBorder p="md">
+        <Card p="md">
           <Group wrap="nowrap" align="flex-start">
             <Image
               src={value.url}

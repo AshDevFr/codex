@@ -53,7 +53,7 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Group justify="space-between">
         <div>
           <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
@@ -212,7 +212,7 @@ export function PluginStorageSettings() {
         </SimpleGrid>
 
         {/* Per-Plugin Table */}
-        <Card withBorder>
+        <Card>
           <Stack gap="md">
             <Title order={4}>Per-Plugin Storage</Title>
             {hasPlugins ? (

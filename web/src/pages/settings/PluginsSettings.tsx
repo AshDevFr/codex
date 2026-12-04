@@ -469,7 +469,7 @@ export function PluginsSettings() {
         ) : plugins.length > 0 ? (
           <>
             {!isMobile && (
-              <Card withBorder p={0} data-table-card>
+              <Card p={0} data-table-card>
                 <ScrollArea>
                   <Table>
                     <Table.Thead>
@@ -654,7 +654,7 @@ export function PluginsSettings() {
             {isMobile && (
               <Stack gap="sm">
                 {plugins.map((plugin) => (
-                  <Card key={plugin.id} withBorder padding="md">
+                  <Card key={plugin.id} padding="md">
                     <Group justify="space-between" gap="xs" wrap="nowrap">
                       <Group
                         gap="sm"

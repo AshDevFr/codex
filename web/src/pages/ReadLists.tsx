@@ -31,7 +31,6 @@ function ReadListCard({ readList }: { readList: ReadList }) {
       shadow="sm"
       padding={0}
       radius="md"
-      withBorder
       data-pressable="true"
       style={{ height: "100%", display: "flex", flexDirection: "column" }}
     >

@@ -33,7 +33,6 @@ export function ReleasesBulkActionBar({
 }: ReleasesBulkActionBarProps) {
   return (
     <Card
-      withBorder
       padding="sm"
       radius="md"
       style={sticky ? { position: "sticky", top: 0, zIndex: 2 } : undefined}

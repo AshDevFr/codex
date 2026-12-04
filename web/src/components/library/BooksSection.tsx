@@ -250,7 +250,7 @@ export function BooksSection({
           </Text>
         </>
       ) : (
-        <Card p="xl" withBorder>
+        <Card p="xl">
           <Stack align="center" gap="sm">
             <Text size="lg" fw={600}>
               No books found

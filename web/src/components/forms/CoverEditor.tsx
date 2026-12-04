@@ -201,7 +201,7 @@ export function CoverEditor({
 
       {/* Pending upload preview */}
       {pendingUpload && uploadPreviewUrl && (
-        <Card withBorder p="md">
+        <Card p="md">
           <Group wrap="nowrap" align="flex-start">
             <Image
               src={uploadPreviewUrl}
@@ -276,7 +276,6 @@ export function CoverEditor({
             {covers.map((cover) => (
               <Card
                 key={cover.id}
-                withBorder
                 p="xs"
                 style={{
                   cursor: "pointer",

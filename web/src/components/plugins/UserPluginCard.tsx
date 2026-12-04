@@ -158,7 +158,7 @@ export function ConnectedPluginCard({
   const connectedViaAuth = plugin.connected && plugin.requiresAuth;
 
   return (
-    <Card withBorder padding="lg">
+    <Card padding="lg">
       <Group justify="space-between" mb="sm">
         <Group gap="sm">
           {plugin.externalAvatarUrl ? (
@@ -474,7 +474,7 @@ export function AvailablePluginCard({
   enabling,
 }: AvailablePluginCardProps) {
   return (
-    <Card withBorder padding="lg">
+    <Card padding="lg">
       <Group justify="space-between" mb="sm">
         <Group gap="sm">
           <Avatar size="md" radius="xl" color="gray">

@@ -433,7 +433,7 @@ export function UsersSettings() {
 
         {/* Filter Panel */}
         <Collapse in={filtersOpened}>
-          <Card withBorder p="md">
+          <Card p="md">
             <Stack gap="md">
               <Group justify="space-between">
                 <Text fw={500}>Filters</Text>
@@ -506,7 +506,7 @@ export function UsersSettings() {
             Failed to load users. Please try again.
           </Alert>
         ) : users.length === 0 ? (
-          <Card withBorder p="xl">
+          <Card p="xl">
             <Stack align="center" gap="sm">
               <Text size="lg" fw={600}>
                 No users found
@@ -531,7 +531,7 @@ export function UsersSettings() {
               </Group>
             )}
 
-            <Card withBorder p={{ base: 0, xs: "md" }}>
+            <Card p={{ base: 0, xs: "md" }}>
               <ResponsiveTable
                 data={users}
                 columns={userColumns}

@@ -94,7 +94,6 @@ export function RecommendationCard({
 
   return (
     <Card
-      withBorder
       padding="md"
       data-testid="recommendation-card"
       style={{

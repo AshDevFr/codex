@@ -63,7 +63,7 @@ function BookDuplicateGroupCard({
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Group justify="space-between" mb="md" wrap="nowrap">
         <Group gap="sm" wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
           <IconCopy size={20} style={{ flexShrink: 0 }} />
@@ -217,7 +217,7 @@ function SeriesDuplicateGroupCard({
   const members = group.members ?? [];
 
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Group justify="space-between" mb="md" wrap="nowrap">
         <Group gap="sm" wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
           <IconStack2 size={20} style={{ flexShrink: 0 }} />
@@ -553,7 +553,7 @@ export function DuplicatesSettings() {
 
           <Tabs.Panel value="books" pt="md">
             <Stack gap="xl">
-              <Card withBorder>
+              <Card>
                 <Group justify="space-around">
                   <Box style={{ textAlign: "center" }}>
                     <Text size="xl" fw={700}>
@@ -610,7 +610,7 @@ export function DuplicatesSettings() {
                   ))}
                 </Stack>
               ) : (
-                <Card withBorder>
+                <Card>
                   <Stack align="center" py="xl">
                     <IconCopy size={48} color="gray" />
                     <Text c="dimmed">No duplicate files detected.</Text>
@@ -633,7 +633,7 @@ export function DuplicatesSettings() {
 
           <Tabs.Panel value="series" pt="md">
             <Stack gap="xl">
-              <Card withBorder>
+              <Card>
                 <Group justify="space-around">
                   <Box style={{ textAlign: "center" }}>
                     <Text size="xl" fw={700}>
@@ -709,7 +709,7 @@ export function DuplicatesSettings() {
                   ))}
                 </Stack>
               ) : (
-                <Card withBorder>
+                <Card>
                   <Stack align="center" py="xl">
                     <IconStack2 size={48} color="gray" />
                     <Text c="dimmed">No duplicate series detected.</Text>

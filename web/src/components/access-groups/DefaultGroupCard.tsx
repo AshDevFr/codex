@@ -67,7 +67,7 @@ export function DefaultGroupCard({ group }: DefaultGroupCardProps) {
   });
 
   return (
-    <Card withBorder p="md">
+    <Card p="md">
       <Stack gap="md">
         <Switch
           label="Default group for new users"

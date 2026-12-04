@@ -258,6 +258,19 @@ describe("cssVariablesResolver", () => {
     expect(resolved.dark["--surface-border-hairline"]).toContain("255");
   });
 
+  it("borders cards by default but leaves Paper alone", () => {
+    const cardProps = theme.components?.Card?.defaultProps as
+      | { withBorder?: boolean }
+      | undefined;
+    const paperProps = theme.components?.Paper?.defaultProps as
+      | { withBorder?: boolean }
+      | undefined;
+    expect(cardProps?.withBorder).toBe(true);
+    // Modals and drawers are built from Paper; a default border there would
+    // outline every one of them.
+    expect(paperProps?.withBorder).toBeUndefined();
+  });
+
   it("sets spring-feel transition defaults on Drawer and Modal", () => {
     // Phase 3 routes drawers and modals through the shared `--ease-out`
     // curve so reader-side drawers, settings modals, and the mobile search

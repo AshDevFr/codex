@@ -276,7 +276,7 @@ export function PreprocessingRulesEditor({
       ) : (
         <Stack gap="sm">
           {value.map((rule, index) => (
-            <Card key={ruleKeysRef.current[index]} padding="sm" withBorder>
+            <Card key={ruleKeysRef.current[index]} padding="sm">
               <Stack gap="xs">
                 {/* Rule header with controls */}
                 <Group justify="space-between">
@@ -413,7 +413,7 @@ export function PreprocessingRulesEditor({
       )}
 
       {/* Test preview section */}
-      <Card padding="sm" withBorder bg="var(--mantine-color-dark-7)">
+      <Card padding="sm" bg="var(--mantine-color-dark-7)">
         <Stack gap="xs">
           <Text size="xs" fw={500}>
             Test Preview

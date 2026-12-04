@@ -48,7 +48,7 @@ export function JobList({
 
   if (jobs.length === 0) {
     return (
-      <Card withBorder>
+      <Card>
         <Stack align="center" py="xl" gap="xs">
           <Text fw={500}>No scheduled jobs</Text>
           <Text c="dimmed" size="sm" ta="center">
@@ -95,7 +95,7 @@ function JobRow({
   const lastRun = formatLastRun(job);
 
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Group justify="space-between" align="flex-start" wrap="nowrap">
         <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
           <Group gap="xs" wrap="nowrap">

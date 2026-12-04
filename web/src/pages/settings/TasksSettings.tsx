@@ -48,7 +48,7 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Group justify="space-between">
         <div>
           <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
@@ -388,7 +388,7 @@ export function TasksSettings() {
 
         {/* Active Progress */}
         {runningTasks.length > 0 && (
-          <Card withBorder>
+          <Card>
             <Stack gap="md">
               <Title order={3}>Active Tasks</Title>
               {runningTasks.map((task) => (
@@ -423,7 +423,7 @@ export function TasksSettings() {
         )}
 
         {/* Task List */}
-        <Card withBorder>
+        <Card>
           <Stack gap="md">
             <Group justify="space-between">
               <Title order={3}>Tasks</Title>
@@ -536,7 +536,7 @@ export function TasksSettings() {
 
         {/* Task Type Breakdown */}
         {stats?.byType && Object.keys(stats.byType).length > 0 && (
-          <Card withBorder>
+          <Card>
             <Stack gap="md">
               <Title order={3}>By Task Type</Title>
               <ResponsiveTable<{

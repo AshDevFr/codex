@@ -434,7 +434,7 @@ function DuplicatePresetModal({
           filters with your current selection?
         </Text>
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-          <Card withBorder p="sm" radius="sm">
+          <Card p="sm" radius="sm">
             <Stack gap={6}>
               <Group justify="space-between" wrap="nowrap">
                 <Text size="sm" fw={600}>
@@ -448,7 +448,7 @@ function DuplicatePresetModal({
               <PresetConditionSummary preset={existing} />
             </Stack>
           </Card>
-          <Card withBorder p="sm" radius="sm">
+          <Card p="sm" radius="sm">
             <Stack gap={6}>
               <Group justify="space-between" wrap="nowrap">
                 <Text size="sm" fw={600}>

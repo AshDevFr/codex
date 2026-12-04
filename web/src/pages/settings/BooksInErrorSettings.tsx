@@ -230,7 +230,6 @@ function StatCard({
 }) {
   return (
     <Card
-      withBorder
       padding="md"
       onClick={onClick}
       style={{ cursor: onClick ? "pointer" : "default" }}
@@ -279,7 +278,7 @@ function BookErrorCard({
   const thumbnailUrl = `/api/v1/books/${book.id}/thumbnail`;
 
   return (
-    <Card withBorder padding="sm">
+    <Card padding="sm">
       <Group align="flex-start" gap="md" wrap="nowrap">
         {/* Book thumbnail */}
         <Box
@@ -739,7 +738,7 @@ export function BooksInErrorSettings() {
             ))}
           </Accordion>
         ) : (
-          <Card withBorder>
+          <Card>
             <Stack align="center" py="xl">
               <IconAlertCircle size={48} color="var(--mantine-color-green-6)" />
               <Title order={3}>No Books in Error</Title>

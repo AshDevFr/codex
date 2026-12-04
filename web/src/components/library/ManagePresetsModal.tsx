@@ -251,7 +251,7 @@ function PresetRow({
       : (libraryNameById.get(preset.libraryId) ?? "Library");
 
   return (
-    <Card withBorder p="xs" radius="sm">
+    <Card p="xs" radius="sm">
       <Group justify="space-between" wrap="nowrap" align="center">
         <Group gap={4} wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
           {!renaming && (

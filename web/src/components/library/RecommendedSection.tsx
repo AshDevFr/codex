@@ -318,7 +318,7 @@ export function RecommendedSection({
 
       {/* Empty state */}
       {!isLoading && !hasContent && (
-        <Card p="xl" withBorder>
+        <Card p="xl">
           <Stack align="center" gap="sm">
             <Text size="lg" fw={600}>
               No content available

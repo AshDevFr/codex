@@ -369,7 +369,7 @@ export function OfficialPlugins({
   }, []);
 
   return (
-    <Card withBorder>
+    <Card>
       <UnstyledButton onClick={toggle} w="100%">
         <Group justify="space-between">
           <Group gap="sm">

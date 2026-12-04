@@ -248,7 +248,7 @@ export function AccessGroupsSettings() {
             Failed to load access groups. Please try again.
           </Alert>
         ) : accessGroups && accessGroups.length > 0 ? (
-          <Card withBorder p={{ base: 0, xs: "md" }}>
+          <Card p={{ base: 0, xs: "md" }}>
             <ResponsiveTable
               data={accessGroups}
               columns={columns}

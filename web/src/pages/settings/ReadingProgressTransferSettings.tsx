@@ -410,7 +410,7 @@ export function ReadingProgressTransferSettings() {
         belong to.
       </Alert>
 
-      <Card withBorder>
+      <Card>
         <Stack gap="sm">
           <Title order={4}>Export</Title>
           <MultiSelect
@@ -451,7 +451,7 @@ export function ReadingProgressTransferSettings() {
         </Stack>
       </Card>
 
-      <Card withBorder>
+      <Card>
         <Stack gap="sm">
           <Title order={4}>Import</Title>
 

@@ -82,7 +82,7 @@ export function TemplateTab({ form }: TemplateTabProps) {
         </Paper>
       </Stack>
 
-      <Card padding="sm" withBorder bg="var(--mantine-color-dark-7)">
+      <Card padding="sm" bg="var(--mantine-color-dark-7)">
         <Stack gap="xs">
           <Group justify="space-between" align="center">
             <Text size="xs" fw={500}>

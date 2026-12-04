@@ -25,7 +25,7 @@ function FailureCard({
   showDetails?: boolean;
 }) {
   return (
-    <Card withBorder p="xs" radius="sm">
+    <Card p="xs" radius="sm">
       <Stack gap="xs">
         <Group justify="space-between" wrap="nowrap">
           <Group gap="xs" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>

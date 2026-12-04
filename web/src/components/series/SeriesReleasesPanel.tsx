@@ -101,7 +101,7 @@ export function SeriesReleasesPanel({ seriesId }: SeriesReleasesPanelProps) {
 
   if (isLoading) {
     return (
-      <Card withBorder padding="md">
+      <Card padding="md">
         <Group>
           <Loader size="sm" />
           <Text size="sm">Loading releases…</Text>
@@ -112,7 +112,7 @@ export function SeriesReleasesPanel({ seriesId }: SeriesReleasesPanelProps) {
 
   return (
     <>
-      <Card withBorder padding="md">
+      <Card padding="md">
         <Stack gap="sm">
           <Group justify="space-between" wrap="nowrap" id="releases">
             <Group

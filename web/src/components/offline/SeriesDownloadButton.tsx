@@ -351,7 +351,7 @@ export function SeriesDownloadButton({
 
           {phase.kind === "preflight-error" && (
             <Stack gap="sm">
-              <Card withBorder padding="sm" bg="red.0">
+              <Card padding="sm" bg="red.0">
                 <Group gap={8} align="flex-start" wrap="nowrap">
                   <IconExclamationCircle
                     size={20}
@@ -451,7 +451,7 @@ function cloneState(state: SeriesQueueState): SeriesQueueState {
 
 function BookList({ books }: { books: SeriesBookSummary[] }) {
   return (
-    <Card withBorder padding="xs">
+    <Card padding="xs">
       <ScrollArea.Autosize mah={240}>
         <Stack gap={4}>
           {books.map((b) => {
@@ -497,7 +497,7 @@ interface QueueListProps {
 
 function QueueList({ state, onCancelBook, readOnly }: QueueListProps) {
   return (
-    <Card withBorder padding="xs">
+    <Card padding="xs">
       <ScrollArea.Autosize mah={320}>
         <Stack gap={4}>
           {Array.from(state.perBook.values()).map((b) => {

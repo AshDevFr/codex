@@ -71,7 +71,7 @@ export function UserVisibilityPreview({ userId }: UserVisibilityPreviewProps) {
   });
 
   return (
-    <Card withBorder p="md">
+    <Card p="md">
       <Stack gap="md">
         <Group gap="sm">
           <IconEye size={20} />

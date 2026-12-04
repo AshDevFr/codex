@@ -192,7 +192,7 @@ function MembersSection({
   }));
 
   return (
-    <Card withBorder p="md">
+    <Card p="md">
       <Stack gap="md">
         <Group gap="sm">
           <IconUsers size={20} />
@@ -326,7 +326,7 @@ function OidcMappingsSection({
   });
 
   return (
-    <Card withBorder p="md">
+    <Card p="md">
       <Stack gap="md">
         <Group gap="sm">
           <IconLink size={20} />
