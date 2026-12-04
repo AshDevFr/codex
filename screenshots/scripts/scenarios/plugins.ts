@@ -323,11 +323,18 @@ async function addPluginFromStore(page: Page, displayName: string, screenshotPre
   const createButton = page.locator('button:has-text("Create Plugin")').first();
   if ((await createButton.count()) > 0) {
     await createButton.click();
-    await page.waitForTimeout(2000);
 
-    // Check if modal is still open (validation error)
-    const modalStillOpen = await page.$('[role="dialog"], .mantine-Modal-content');
-    if (modalStillOpen) {
+    // The dialog closes itself once the plugin is saved. Saving can take a
+    // while when the plugin is started straight away, so wait for the
+    // close and only treat a dialog that outlives the wait as a failure.
+    const closed = await page
+      .waitForSelector('[role="dialog"], .mantine-Modal-content', {
+        state: "hidden",
+        timeout: 30000,
+      })
+      .then(() => true)
+      .catch(() => false);
+    if (!closed) {
       console.log(`      ⚠️  Modal still open - "${displayName}" creation may have failed`);
       await captureScreenshot(page, `${screenshotPrefix}-error`);
       await page.keyboard.press("Escape");
@@ -468,10 +475,18 @@ async function createEchoPlugin(
   const createButton = page.locator('button:has-text("Create Plugin")').first();
   if ((await createButton.count()) > 0) {
     await createButton.click();
-    await page.waitForTimeout(2000);
 
-    const modalStillOpen = await page.$('[role="dialog"], .mantine-Modal-content');
-    if (modalStillOpen) {
+    // The dialog closes itself once the plugin is saved. Saving can take a
+    // while when the plugin is started straight away, so wait for the
+    // close and only treat a dialog that outlives the wait as a failure.
+    const closed = await page
+      .waitForSelector('[role="dialog"], .mantine-Modal-content', {
+        state: "hidden",
+        timeout: 30000,
+      })
+      .then(() => true)
+      .catch(() => false);
+    if (!closed) {
       console.log(`      ⚠️  Modal still open - "${displayName}" creation may have failed`);
       await captureScreenshot(page, `${screenshotPrefix}-error`);
       await page.keyboard.press("Escape");

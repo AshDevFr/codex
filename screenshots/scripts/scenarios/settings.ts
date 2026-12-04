@@ -16,6 +16,7 @@ export async function run(page: Page, _context: BrowserContext): Promise<void> {
     { path: "/settings/metrics", name: "settings/metrics", label: "Metrics" },
     { path: "/settings/users", name: "settings/users", label: "User Management" },
     { path: "/settings/sharing-tags", name: "settings/sharing-tags", label: "Sharing Tags" },
+    { path: "/settings/access-groups", name: "settings/access-groups", label: "Access Groups" },
     { path: "/settings/duplicates", name: "settings/duplicates", label: "Duplicates" },
     { path: "/settings/book-errors", name: "settings/book-errors", label: "Book Errors" },
     { path: "/settings/cleanup", name: "settings/cleanup", label: "Thumbnail Cleanup" },
@@ -23,6 +24,7 @@ export async function run(page: Page, _context: BrowserContext): Promise<void> {
     { path: "/settings/release-tracking", name: "settings/release-tracking", label: "Release Tracking" },
     { path: "/settings/plugin-storage", name: "settings/plugin-storage", label: "Plugin Storage" },
     { path: "/settings/exports", name: "settings/exports", label: "Series Exports" },
+    { path: "/settings/reading-progress", name: "settings/reading-progress", label: "Reading Progress" },
     { path: "/settings/integrations", name: "settings/integrations", label: "Integrations" },
     { path: "/settings/profile", name: "settings/profile", label: "Profile" },
   ];

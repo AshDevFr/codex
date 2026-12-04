@@ -137,6 +137,26 @@ async function main(): Promise<void> {
       console.log("⚠️  Releases scenario not found, skipping");
     }
 
+    // Collections, read lists and Want to Read are filled from series and
+    // book pages, and reading statistics come from what the Reader scenario
+    // read, so this runs once both exist.
+    try {
+      const readingLists = await import("./scenarios/reading-lists.js");
+      scenarios.push({ name: "Reading Lists", run: readingLists.run });
+    } catch {
+      console.log("⚠️  Reading Lists scenario not found, skipping");
+    }
+
+    // Appearance switches the palette and color scheme and puts them back.
+    // It runs after the other desktop scenarios so a failure part-way
+    // cannot leave them capturing in the wrong look.
+    try {
+      const appearance = await import("./scenarios/appearance.js");
+      scenarios.push({ name: "Appearance", run: appearance.run });
+    } catch {
+      console.log("⚠️  Appearance scenario not found, skipping");
+    }
+
     // Mobile views open a separate iPhone-sized browser context that
     // shares storage with the desktop session. Runs after the desktop
     // scenarios so libraries are already populated.
