@@ -306,17 +306,14 @@ async function captureReaderForFormat(page: Page, readerConfig: ReaderConfig): P
             const settingsPanel = await page.$('.mantine-Drawer-body, .mantine-Modal-body, .mantine-Drawer-content');
             if (settingsPanel && await settingsPanel.isVisible()) {
               await captureScreenshot(page, `${prefix}-settings`);
-              // Close settings
-              await page.keyboard.press("Escape");
-              await page.waitForTimeout(500);
+              await closeSettingsPanel(page);
             } else {
               // Maybe panel takes longer to animate in
               await page.waitForTimeout(500);
               const retryPanel = await page.$('.mantine-Drawer-body, .mantine-Modal-body, .mantine-Drawer-content');
               if (retryPanel && await retryPanel.isVisible()) {
                 await captureScreenshot(page, `${prefix}-settings`);
-                await page.keyboard.press("Escape");
-                await page.waitForTimeout(500);
+                await closeSettingsPanel(page);
               } else {
                 console.log(`      ⚠️  Settings panel did not open for ${label}`);
               }
@@ -327,22 +324,11 @@ async function captureReaderForFormat(page: Page, readerConfig: ReaderConfig): P
 
           // For EPUB: try to open table of contents
           if (format === "epub") {
-            // Try finding TOC button with various selectors
-            let tocButton = await page.$('button[aria-label="Table of Contents"]');
-            if (!tocButton) {
-              tocButton = await page.$('button:has(svg[class*="icon-list"])');
-            }
-            if (!tocButton) {
-              // Look for ActionIcons containing list-related content
-              const actionIcons = await page.$$('.mantine-ActionIcon-root');
-              for (const icon of actionIcons) {
-                const html = await icon.innerHTML();
-                if (html.includes('list') || html.includes('List') || html.includes('toc') || html.includes('contents')) {
-                  tocButton = icon;
-                  break;
-                }
-              }
-            }
+            // Only the reader's own button will do: a looser match finds the
+            // "Add to read list" button if the reader is no longer open.
+            await page.mouse.move(config.viewport.width / 2, 20);
+            await page.waitForTimeout(400);
+            const tocButton = await page.$('button[aria-label="Table of Contents"]');
             if (tocButton) {
               await tocButton.scrollIntoViewIfNeeded();
               await page.waitForTimeout(200);
@@ -351,6 +337,8 @@ async function captureReaderForFormat(page: Page, readerConfig: ReaderConfig): P
               await captureScreenshot(page, `${prefix}-toc`);
               await page.keyboard.press("Escape");
               await page.waitForTimeout(500);
+            } else {
+              console.log("      ⚠️  Table of contents button not found");
             }
           }
 
@@ -369,4 +357,19 @@ async function captureReaderForFormat(page: Page, readerConfig: ReaderConfig): P
   if (!bookFound) {
     console.log(`      ⚠️  No ${label} books found, skipping`);
   }
+}
+
+/**
+ * Close the reader settings panel with its own close button. Escape would
+ * do it too, but the readers also listen for Escape to leave the book, and
+ * the steps after this one need the reader still open.
+ */
+async function closeSettingsPanel(page: Page): Promise<void> {
+  const closeButton = page.locator(".mantine-Modal-close, .mantine-Drawer-close").first();
+  if ((await closeButton.count()) > 0) {
+    await closeButton.click();
+  } else {
+    await page.keyboard.press("Escape");
+  }
+  await page.waitForTimeout(500);
 }

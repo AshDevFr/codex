@@ -22,13 +22,26 @@ Finishing something does not remove it from the queue automatically, and it does
 
 There's no manual reordering, no shared state, and no permission to configure: it's yours, and every signed-in user has one.
 
+![Want to Read page](../screenshots/collections/want-to-read.png)
+
 ## Collections
 
 A **collection** is a shared, named grouping of **series** (a "Batman" collection, a publisher line, a themed shelf). Everyone on the server sees the same collections, and a series can belong to many of them.
 
 - **Browse** all collections from **Collections** in the sidebar; open one to see its member series.
+
+  ![Collections page](../screenshots/collections/collections-list.png)
+
+  ![A collection and its member series](../screenshots/collections/collection-detail.png)
+
 - **Create / edit / delete** requires the `collections:write` / `collections:delete` permission (see below). Use **New Collection** on the Collections page.
+
+  ![New Collection dialog](../screenshots/collections/new-collection-modal.png)
+
 - **Add a series** from its detail page via the "Add to collection" menu, which can also create a new collection inline.
+
+  ![Add to collection menu on a series page](../screenshots/collections/add-to-collection-menu.png)
+
 - **Order**: a collection can be *ordered* (members kept in a manual order, reorder with the up/down controls on the detail page) or unordered (sorted by title).
 
 ### Hand-picked or automatic
@@ -89,8 +102,19 @@ A rule that does not fit the filter grammar is refused with the offending part n
 A **read list** is a shared, ordered grouping of **books** that can span multiple series. This is the comics-native concept: a crossover event like *Civil War* pulls specific issues from many series into one reading order.
 
 - **Browse** all read lists from **Read Lists** in the sidebar; open one to see its books in order.
+
+  ![Read Lists page](../screenshots/collections/read-lists-list.png)
+
+  ![A read list and its books in order](../screenshots/collections/read-list-detail.png)
+
 - **Create / edit / delete** requires the `readlists:write` / `readlists:delete` permission. A read list also has an optional **summary**.
+
+  ![New Read List dialog](../screenshots/collections/new-read-list-modal.png)
+
 - **Add a book** from its detail page via the "Add to read list" menu (create-new inline supported).
+
+  ![Add to read list menu on a book page](../screenshots/collections/add-to-read-list-menu.png)
+
 - **Order**: read lists default to *ordered* (manual reading order); reorder with the up/down controls. Turn ordering off to sort members by release date instead.
 
 ## Who can manage them

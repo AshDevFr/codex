@@ -43,6 +43,17 @@ async function collectLinks(page: Page, path: string, hrefPart: string, limit: n
 }
 
 /**
+ * Capture a grid page with the pointer parked in the top corner. A click
+ * that led here leaves the pointer over whichever card lands under it, and
+ * that card's hover panel would cover its neighbors in the picture.
+ */
+async function captureGrid(page: Page, name: string): Promise<void> {
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(400);
+  await captureScreenshot(page, name);
+}
+
+/**
  * Create a collection or read list from its index page, unless one with
  * that name is already there. Captures the creation dialog.
  */
@@ -160,14 +171,14 @@ async function captureCollections(page: Page): Promise<void> {
   await page.goto("/collections");
   await waitForPageReady(page);
   await waitForImages(page).catch(() => {});
-  await captureScreenshot(page, "collections/collections-list");
+  await captureGrid(page, "collections/collections-list");
 
   const collectionLink = page.locator(`main a[href^="/collections/"]:has-text("${COLLECTION_NAME}")`).first();
   if ((await collectionLink.count()) > 0) {
     await collectionLink.click();
     await waitForPageReady(page);
     await waitForImages(page).catch(() => {});
-    await captureScreenshot(page, "collections/collection-detail");
+    await captureGrid(page, "collections/collection-detail");
   } else {
     console.log("      ⚠️  Collection not found on the list");
   }
@@ -205,14 +216,14 @@ async function captureReadLists(page: Page): Promise<void> {
   await page.goto("/readlists");
   await waitForPageReady(page);
   await waitForImages(page).catch(() => {});
-  await captureScreenshot(page, "collections/read-lists-list");
+  await captureGrid(page, "collections/read-lists-list");
 
   const readListLink = page.locator(`main a[href^="/readlists/"]:has-text("${READ_LIST_NAME}")`).first();
   if ((await readListLink.count()) > 0) {
     await readListLink.click();
     await waitForPageReady(page);
     await waitForImages(page).catch(() => {});
-    await captureScreenshot(page, "collections/read-list-detail");
+    await captureGrid(page, "collections/read-list-detail");
   } else {
     console.log("      ⚠️  Read list not found on the list");
   }
@@ -223,7 +234,7 @@ async function captureWantToRead(page: Page): Promise<void> {
   await page.goto("/want-to-read");
   await waitForPageReady(page);
   await waitForImages(page).catch(() => {});
-  await captureScreenshot(page, "collections/want-to-read");
+  await captureGrid(page, "collections/want-to-read");
 }
 
 /**

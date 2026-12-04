@@ -84,6 +84,9 @@ Whoever adds a user to a group first owns that membership. Adding the same user 
 ### Via Web Interface
 
 1. Go to **Settings** > **Access Groups**
+
+   ![Access Groups settings page](../../screenshots/settings/access-groups.png)
+
 2. Click **Create Group** and enter a name and optional description
 3. Open the group to configure it:
    - **Default group for new users** switch and **Add all existing users**

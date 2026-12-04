@@ -28,6 +28,10 @@ Create libraries to organize your comics, manga, and ebooks. Configure general s
 
 ![Add Library - Comics Scanning](../screenshots/libraries/add-library-scanning-comics.png)
 
+![Add Library - Comics Preprocessing](../screenshots/libraries/add-library-preprocessing-comics.png)
+
+![Add Library - Comics Conditions](../screenshots/libraries/add-library-conditions-comics.png)
+
 #### Manga Library
 
 ![Add Library - Manga General](../screenshots/libraries/add-library-general-manga.png)
@@ -38,6 +42,10 @@ Create libraries to organize your comics, manga, and ebooks. Configure general s
 
 ![Add Library - Manga Scanning](../screenshots/libraries/add-library-scanning-manga.png)
 
+![Add Library - Manga Preprocessing](../screenshots/libraries/add-library-preprocessing-manga.png)
+
+![Add Library - Manga Conditions](../screenshots/libraries/add-library-conditions-manga.png)
+
 #### Books Library
 
 ![Add Library - Books General](../screenshots/libraries/add-library-general-books.png)
@@ -47,6 +55,10 @@ Create libraries to organize your comics, manga, and ebooks. Configure general s
 ![Add Library - Books Formats](../screenshots/libraries/add-library-formats-books.png)
 
 ![Add Library - Books Scanning](../screenshots/libraries/add-library-scanning-books.png)
+
+![Add Library - Books Preprocessing](../screenshots/libraries/add-library-preprocessing-books.png)
+
+![Add Library - Books Conditions](../screenshots/libraries/add-library-conditions-books.png)
 
 ### Browsing Libraries
 
@@ -160,6 +172,28 @@ Each tracked series exposes a per-series view of the same ledger.
 
 ![Series Releases Panel](../screenshots/releases/series-releases-panel.png)
 
+## Collections, Read Lists & Want to Read
+
+Group series into shared collections, put books from several series into an ordered read list, and keep a private queue of what you mean to read next. See [Want to Read, Collections & Read Lists](./collections-readlists.md).
+
+![A collection and its member series](../screenshots/collections/collection-detail.png)
+
+![A read list and its books in order](../screenshots/collections/read-list-detail.png)
+
+![Want to Read page](../screenshots/collections/want-to-read.png)
+
+## Appearance
+
+Each user picks a theme and a palette, or builds a custom one, and arranges their own Home page. See [Appearance](./appearance.md).
+
+![Appearance settings - Charcoal and Ember](../screenshots/appearance/settings-ember-dark.png)
+
+![Appearance settings - Teal, light theme](../screenshots/appearance/settings-teal-light.png)
+
+![Appearance settings - Violet](../screenshots/appearance/settings-violet-dark.png)
+
+![Home in Teal, light theme](../screenshots/appearance/home-teal-light.png)
+
 ## Readers
 
 ### Comic Reader
@@ -212,6 +246,10 @@ Codex is a progressive web app: install it to your home screen for a full-screen
 |---|---|
 | ![Codex home dashboard on mobile with the Install Codex prompt](../screenshots/mobile/home-dashboard.png) | ![Series list on mobile with the Install Codex prompt](../screenshots/mobile/series-list.png) |
 
+| Sidebar drawer | Search sheet | Admin table as cards |
+|---|---|---|
+| ![Sidebar opened as a drawer on mobile](../screenshots/mobile/sidebar-drawer.png) | ![Full-screen search sheet on mobile](../screenshots/mobile/search-sheet.png) | ![User management shown as cards on mobile](../screenshots/mobile/settings-users-cards.png) |
+
 The **Install Codex** prompt nudges first-time iOS Safari visitors toward "Add to Home Screen", which is required for durable offline storage on iOS.
 
 ## Settings & Administration
@@ -257,6 +295,12 @@ See the [Plugins](#plugins) section below for the full plugin showcase.
 Manage users and their permissions.
 
 ![User Management](../screenshots/settings/users.png)
+
+#### Access Groups
+
+Bundle library, genre, tag and sharing-tag rules and assign them to several users at once.
+
+![Access Groups](../screenshots/settings/access-groups.png)
 
 #### Sharing Tags
 

@@ -15,6 +15,8 @@ The library view includes a filter panel with common filters:
 2. Click the **Filter** button in the toolbar
 3. The filter panel opens as a drawer
 
+![Filter panel open on the series grid](../screenshots/appearance/filter-panel.png)
+
 ### Filter Groups
 
 #### Read Status

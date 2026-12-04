@@ -34,6 +34,8 @@ every reader to re-mark their progress by hand.
 
 ## The workflow
 
+![Reading Progress settings page with the export and import forms](../../screenshots/settings/reading-progress.png)
+
 1. **Export.** From Settings → Reading Progress, download the export (or call
    `GET /api/v1/reading-progress/export` directly). This is a snapshot of your
    own `read_progress`, `read_completions`, `reading_sessions`, and series
