@@ -160,12 +160,15 @@
   }
 }
 
-/* Libraries row: its icon is also the control that folds the library list.
-   At rest it is the section icon; the chevron takes its place when the row
-   is hovered or the control has keyboard focus. Two cases cannot rely on
-   that and show the chevron all the time: a folded list, where it is the
-   only sign that items are hidden, and devices with no hover. */
-.librariesToggle {
+/* Foldable rows (Libraries, Settings): the row's icon is also the sign
+   that its list folds. At rest it is the section icon; a chevron takes its
+   place when the row is hovered or has keyboard focus. Two cases cannot
+   rely on that and show the chevron all the time: a folded list, where it
+   is the only sign that items are hidden, and devices with no hover.
+
+   On Libraries the icon is a button of its own, because the row is a link.
+   On Settings the whole row toggles and the icon is only an indicator. */
+.foldToggle {
   display: grid;
   place-items: center;
   width: 20px;
@@ -174,40 +177,49 @@
   color: inherit;
 }
 
-.librariesToggle > * {
+.foldToggle > * {
   grid-area: 1 / 1;
 }
 
-.librariesToggle:focus-visible {
+.foldToggle:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.librariesChevron {
+.foldChevron {
   display: none;
   transition: transform 200ms var(--ease-out, ease);
 }
 
-.librariesToggle[data-expanded="true"] .librariesChevron {
+.foldToggle[data-expanded="true"] .foldChevron {
   transform: rotate(90deg);
 }
 
-.librariesToggle[data-expanded="false"] .librariesIcon,
-.librariesToggle:focus-visible .librariesIcon {
+.foldToggle[data-expanded="false"] .foldIcon,
+.foldToggle:focus-visible .foldIcon,
+.foldRow:focus-visible .foldIcon {
   display: none;
 }
 
-.librariesToggle[data-expanded="false"] .librariesChevron,
-.librariesToggle:focus-visible .librariesChevron {
+.foldToggle[data-expanded="false"] .foldChevron,
+.foldToggle:focus-visible .foldChevron,
+.foldRow:focus-visible .foldChevron {
   display: block;
 }
 
+/* The component library draws its own chevron at the right of a row with
+   children. The icon carries that role here. */
+.foldRow[data-own-chevron="hidden"]
+  > :global(.mantine-NavLink-section[data-position="right"]) {
+  display: none;
+}
+
 @media (hover: hover) {
-  .librariesRow:hover .librariesIcon {
+  .foldRow:hover .foldIcon {
     display: none;
   }
 
-  .librariesRow:hover .librariesChevron {
+  .foldRow:hover .foldChevron {
     display: block;
   }
 }
@@ -217,11 +229,11 @@
    takes the tap: up to the row's left edge and across the gap to the
    label. */
 @media (pointer: coarse) {
-  .librariesToggle {
+  .foldToggle {
     position: relative;
   }
 
-  .librariesToggle::before {
+  .foldToggle::before {
     content: "";
     position: absolute;
     inset: -12px;
@@ -229,17 +241,17 @@
 }
 
 @media (hover: none) {
-  .librariesIcon {
+  .foldIcon {
     display: none;
   }
 
-  .librariesChevron {
+  .foldChevron {
     display: block;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .librariesChevron {
+  .foldChevron {
     transition: none;
   }
 }

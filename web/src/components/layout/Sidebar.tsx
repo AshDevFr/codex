@@ -456,14 +456,14 @@ export function Sidebar({
                     component={Link}
                     to={`/libraries/all/${getLastTab("all") || "series"}`}
                     label="Libraries"
-                    className={classes.librariesRow}
+                    className={classes.foldRow}
                     leftSection={
                       // The section icon doubles as the fold control: the
                       // stylesheet swaps it for a chevron on hover or focus,
                       // and whenever the list is folded or there is no hover
                       // to rely on.
                       <UnstyledButton
-                        className={classes.librariesToggle}
+                        className={classes.foldToggle}
                         data-expanded={librariesOpened}
                         aria-label={
                           librariesOpened
@@ -483,12 +483,12 @@ export function Sidebar({
                         <IconBooks
                           size={20}
                           stroke={2}
-                          className={classes.librariesIcon}
+                          className={classes.foldIcon}
                         />
                         <IconChevronRight
                           size={18}
                           stroke={2}
-                          className={classes.librariesChevron}
+                          className={classes.foldChevron}
                         />
                       </UnstyledButton>
                     }
@@ -688,7 +688,27 @@ export function Sidebar({
 
                   <NavLink
                     label="Settings"
-                    leftSection={<IconSettings size={20} stroke={2} />}
+                    className={classes.foldRow}
+                    data-own-chevron="hidden"
+                    aria-expanded={settingsOpened}
+                    leftSection={
+                      <span
+                        className={classes.foldToggle}
+                        data-expanded={settingsOpened}
+                        aria-hidden="true"
+                      >
+                        <IconSettings
+                          size={20}
+                          stroke={2}
+                          className={classes.foldIcon}
+                        />
+                        <IconChevronRight
+                          size={18}
+                          stroke={2}
+                          className={classes.foldChevron}
+                        />
+                      </span>
+                    }
                     opened={settingsOpened}
                     onChange={setSettingsOpened}
                     childrenOffset={32}
