@@ -1,4 +1,6 @@
+import { DEFAULT_THEME, mergeMantineTheme } from "@mantine/core";
 import { describe, expect, it } from "vitest";
+import { mixHex } from "./colorMath";
 import { cssVariablesResolver, panelBases, theme } from "./theme";
 
 // Minimal WCAG 2.1 contrast helper. Kept in the test file because the only
@@ -256,6 +258,65 @@ describe("cssVariablesResolver", () => {
     // near-black body. Catches regressions where the dark token gets copied
     // from the light scheme.
     expect(resolved.dark["--surface-border-hairline"]).toContain("255");
+  });
+
+  describe("status colours as text in light mode", () => {
+    // Text in these colours sits on white panels, on the grey page, and
+    // on the pale fill of a light badge or button in the same colour. The
+    // last is the hardest case.
+    const STATUS = [
+      "yellow",
+      "orange",
+      "green",
+      "lime",
+      "red",
+      "gray",
+      "grape",
+      "teal",
+      "cyan",
+      "pink",
+    ] as const;
+    const roles = ["text", "light-color", "outline"] as const;
+    // The app hands the resolver the merged theme, with every built-in
+    // colour present; the bare override used elsewhere here has only ours.
+    const full = cssVariablesResolver(mergeMantineTheme(DEFAULT_THEME, theme));
+
+    it.each(STATUS)("%s text is readable on light surfaces", (name) => {
+      const fill = mixHex(
+        DEFAULT_THEME.colors[name][6],
+        panelBases.light.page,
+        0.12,
+      );
+      for (const role of roles) {
+        const value = full.light[`--mantine-color-${name}-${role}`];
+        expect(value, `${name}-${role}`).toMatch(/^#[0-9a-f]{6}$/);
+        for (const background of [
+          panelBases.light.panel,
+          panelBases.light.page,
+          fill,
+        ]) {
+          expect(
+            contrastRatio(value as string, background),
+            `${name}-${role} on ${background}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+
+    it("keeps each colour a colour and does not push it to black", () => {
+      for (const name of STATUS) {
+        const value = full.light[`--mantine-color-${name}-text`] as string;
+        expect(contrastRatio(value, "#ffffff"), name).toBeLessThan(9);
+      }
+    });
+
+    it("does not touch the dark scheme, where these colours already read", () => {
+      for (const name of STATUS) {
+        for (const role of roles) {
+          expect(full.dark[`--mantine-color-${name}-${role}`]).toBeUndefined();
+        }
+      }
+    });
   });
 
   it("borders cards by default but leaves Paper alone", () => {
