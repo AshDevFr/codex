@@ -200,6 +200,20 @@ describe("MediaCard", () => {
       const badge = screen.getByText("3").closest("div");
       expect(badge).toHaveStyle({ borderTopRightRadius: "10px" });
     });
+
+    it("draws the series unread count in a dark numeral on its orange corner", () => {
+      // A light numeral on this orange is about two to one; near-black is
+      // above seven. The count is small, so it needs the margin.
+      const series = createSeries({ unreadCount: 3 });
+
+      renderWithProviders(<MediaCard type="series" data={series} />);
+
+      const count = screen.getByText("3");
+      expect(count).toHaveStyle({ color: "rgb(18, 18, 18)" });
+      expect(count.closest("div")).toHaveStyle({
+        backgroundColor: "rgb(255, 107, 53)",
+      });
+    });
   });
 
   describe("hover overlay and progress", () => {
