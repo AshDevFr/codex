@@ -63,6 +63,9 @@ COPY assets/ ./assets/
 COPY migration/ ./migration/
 COPY crates/ ./crates/
 COPY src/ ./src/
+# codex-config embeds the starter config with include_str!, so the file
+# has to be in the build tree even though the rest of config/ is not.
+COPY config/codex.example.yaml ./config/codex.example.yaml
 
 # Copy frontend dist from frontend-builder
 COPY --from=frontend-builder /web/dist ./web/dist
