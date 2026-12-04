@@ -1,4 +1,7 @@
+import { MantineProvider } from "@mantine/core";
 import { describe, expect, it } from "vitest";
+import { PALETTES } from "@/palette";
+import { themeForPalette } from "@/paletteTheme";
 import { renderWithProviders, screen, userEvent } from "@/test/utils";
 import { GenreTagChips } from "./GenreTagChips";
 
@@ -46,12 +49,31 @@ describe("GenreTagChips", () => {
     expect(screen.queryByRole("group")).not.toBeInTheDocument();
   });
 
-  it("should render genres as blue badges", () => {
+  it("should render genres as badges", () => {
     renderWithProviders(<GenreTagChips genres={mockGenres} />);
 
     expect(screen.getByText("Action")).toBeInTheDocument();
     expect(screen.getByText("Adventure")).toBeInTheDocument();
     expect(screen.getByText("Comedy")).toBeInTheDocument();
+  });
+
+  it("colours genres with the palette's accent, not a fixed blue", () => {
+    const ember = PALETTES.find((p) => p.id === "charcoal-ember");
+    if (!ember) throw new Error("preset missing");
+    renderWithProviders(
+      <MantineProvider theme={themeForPalette(ember)}>
+        <GenreTagChips genres={mockGenres} tags={mockTags} />
+      </MantineProvider>,
+    );
+
+    const badgeOf = (label: string) =>
+      screen.getByText(label).closest(".mantine-Badge-root") as HTMLElement;
+    expect(badgeOf("Action").getAttribute("style")).toContain(
+      "--mantine-color-accent-light",
+    );
+    expect(badgeOf("Action").getAttribute("style")).not.toContain("blue");
+    // Tags are neutral whatever the palette.
+    expect(badgeOf("Favorite").getAttribute("style")).toContain("gray");
   });
 
   it("should render tags as gray badges", () => {
