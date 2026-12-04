@@ -1,7 +1,5 @@
-/* Filter panel info-design (Phase 9).
-   - Section headers stick to the top of the scroll container as the user
-     scrolls past them. A hairline below the header appears only when
-     content scrolls beneath it (managed by the sticky shadow rule below).
+/* Filter panel.
+   - Filters are grouped into sections, each a tile with one heading.
    - The action footer (Clear all / Apply) pins to the bottom of the
      drawer body and detaches from the scrolling chip lists via a top
      hairline + a soft upward shadow.
@@ -15,26 +13,34 @@
   height: calc(100% - 60px);
 }
 
-/* Sticky section header — uppercase label + small leading icon. Sits
-   flush against the top of its scroll container. The hairline below
-   only renders when content scrolls under the header (the box-shadow
-   acts as a 1px line that gets clipped by the parent's overflow when
-   nothing is scrolled beneath it). */
+/* A section is a tile on the drawer's panel surface: one heading, then
+   the groups or switches that belong together. Its colours come from the
+   palette tokens, so the panel tints with the rest of the app. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--tile-radius);
+  background-color: var(--tile-bg);
+}
+
 .sectionHeader {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 0;
-  background-color: var(--surface-1);
+  color: var(--mantine-color-dimmed);
+}
+
+.sectionTitle {
+  margin: 0;
   font-size: 11px;
   font-weight: 700;
+  line-height: 1.4;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--mantine-color-dimmed);
-  box-shadow: 0 1px 0 var(--surface-border-hairline);
+  color: inherit;
 }
 
 .sectionHeaderIcon {
@@ -44,7 +50,6 @@
   width: 14px;
   height: 14px;
   flex-shrink: 0;
-  color: var(--mantine-color-dimmed);
 }
 
 /* Sticky action footer.
@@ -62,7 +67,7 @@
     var(--mantine-spacing-sm) +
     env(safe-area-inset-bottom, 0px)
   );
-  background-color: var(--surface-1);
+  background-color: var(--panel-bg);
   border-top: 1px solid var(--surface-border-hairline);
   box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.04);
 }
@@ -92,7 +97,7 @@
   height: 90dvh;
   border-top-left-radius: 16px;
   border-top-right-radius: 16px;
-  background-color: var(--surface-1);
+  background-color: var(--panel-bg);
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.18);
   /* Reserve room for the drag handle row at the top. */
   padding-top: 0;
@@ -156,6 +161,10 @@
 
 /* Mobile-first responsive adjustments */
 @media (max-width: 768px) {
+  .section {
+    padding: 10px;
+  }
+
   .drawerBody {
     height: calc(100% - 80px);
   }

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { librariesApi } from "@/api/libraries";
-import { renderWithProviders, screen, userEvent } from "@/test/utils";
+import { renderWithProviders, screen, userEvent, within } from "@/test/utils";
 import { SeriesFilterPanel } from "./SeriesFilterPanel";
 
 vi.mock("@/api/libraries");
@@ -77,5 +77,32 @@ describe("SeriesFilterPanel libraries group", () => {
     // exactly one All/Any control proves Libraries did not add a second.
     expect(screen.getAllByText("Any")).toHaveLength(1);
     expect(screen.getAllByText("All")).toHaveLength(1);
+  });
+});
+
+describe("SeriesFilterPanel sections", () => {
+  beforeEach(() => {
+    vi.mocked(librariesApi.getAll).mockResolvedValue(
+      LIBRARIES as Awaited<ReturnType<typeof librariesApi.getAll>>,
+    );
+  });
+
+  it("groups its filters into named sections, each with one heading", async () => {
+    renderWithProviders(<SeriesFilterPanel />);
+    await openDrawer();
+
+    const progress = await screen.findByRole("region", {
+      name: "Reading Progress",
+    });
+    expect(within(progress).getByText("Read Status")).toBeInTheDocument();
+    expect(within(progress).getByText("My Rating")).toBeInTheDocument();
+
+    const publication = screen.getByRole("region", { name: "Publication" });
+    expect(within(publication).getByText("Completeness")).toBeInTheDocument();
+
+    // A section with a single group does not repeat its name.
+    const libraries = screen.getByRole("region", { name: "Libraries" });
+    expect(within(libraries).getAllByText("Libraries")).toHaveLength(1);
+    expect(screen.queryByText("Scope")).not.toBeInTheDocument();
   });
 });

@@ -3,7 +3,6 @@ import {
   Badge,
   Box,
   Button,
-  Divider,
   Drawer,
   Group,
   Indicator,
@@ -23,10 +22,9 @@ import {
   IconNotebook,
   IconTag,
   IconX,
-  type TablerIcon,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useMemo } from "react";
+import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { FilterPresetDto } from "@/api/filterPresets";
 import { librariesApi } from "@/api/libraries";
@@ -45,6 +43,7 @@ import {
 import { FilterBottomSheet } from "./FilterBottomSheet";
 import { FilterGroup } from "./FilterGroup";
 import classes from "./FilterPanel.module.css";
+import { FilterSection } from "./FilterSection";
 import { ListPresetControls } from "./ListPresetControls";
 
 // Read status options (user's reading progress)
@@ -62,30 +61,6 @@ const SERIES_STATUS_OPTIONS = [
   { value: "abandoned", label: "Abandoned" },
   { value: "unknown", label: "Unknown" },
 ];
-
-/**
- * Sticky section header for the filter panel. The label sits flush
- * against the top of the scrolling region; a hairline below appears
- * only when content scrolls under it (the rule lives in
- * FilterPanel.module.css; the React side only needs to render the
- * structure with the leading icon).
- */
-function SectionHeader({
-  icon: Icon,
-  children,
-}: {
-  icon: TablerIcon;
-  children: ReactNode;
-}) {
-  return (
-    <div className={classes.sectionHeader}>
-      <span className={classes.sectionHeaderIcon} aria-hidden>
-        <Icon size={14} />
-      </span>
-      {children}
-    </div>
-  );
-}
 
 /**
  * Filter panel component that displays filter groups in a drawer.
@@ -277,156 +252,146 @@ export function SeriesFilterPanel({ libraryId }: SeriesFilterPanelProps = {}) {
         onApply={handleApplyPreset}
       />
 
-      <Divider my={4} />
-
       {/* Scope - only in all-libraries mode */}
       {showLibraryFilter && libraryOptions.length > 0 && (
-        <>
-          <SectionHeader icon={IconLibrary}>Scope</SectionHeader>
-
-          <FilterGroup
-            title="Libraries"
-            options={libraryOptions}
-            state={draftState.draftFilters.libraries}
-            onValueChange={draftState.setLibraryState}
-            // A series belongs to exactly one library, so an "all of" mode
-            // could never match. The group is always an OR.
-            onModeChange={() => {}}
-            onClear={() => draftState.clearGroupDraft("libraries")}
-            showModeToggle={false}
-            searchable
-          />
-
-          <Divider my={4} />
-        </>
+        <FilterGroup
+          title="Libraries"
+          icon={IconLibrary}
+          options={libraryOptions}
+          state={draftState.draftFilters.libraries}
+          onValueChange={draftState.setLibraryState}
+          // A series belongs to exactly one library, so an "all of" mode
+          // could never match. The group is always an OR.
+          onModeChange={() => {}}
+          onClear={() => draftState.clearGroupDraft("libraries")}
+          showModeToggle={false}
+          searchable
+        />
       )}
 
       {/* Reading Progress */}
-      <SectionHeader icon={IconBookmark}>Reading Progress</SectionHeader>
+      <FilterSection title="Reading Progress" icon={IconBookmark}>
+        <FilterGroup
+          title="Read Status"
+          options={READ_STATUS_OPTIONS}
+          state={draftState.draftFilters.readStatus}
+          onValueChange={draftState.setReadStatusState}
+          onModeChange={draftState.setReadStatusMode}
+          onClear={() => draftState.clearGroupDraft("readStatus")}
+          showModeToggle={false}
+          variant="progress"
+        />
 
-      <FilterGroup
-        title="Read Status"
-        options={READ_STATUS_OPTIONS}
-        state={draftState.draftFilters.readStatus}
-        onValueChange={draftState.setReadStatusState}
-        onModeChange={draftState.setReadStatusMode}
-        onClear={() => draftState.clearGroupDraft("readStatus")}
-        showModeToggle={false}
-        variant="progress"
-      />
-
-      <FilterGroup
-        title="My Rating"
-        options={[{ value: "rated", label: "Has Rating" }]}
-        state={{
-          mode: "allOf",
-          values:
-            draftState.draftFilters.hasUserRating !== "neutral"
-              ? new Map([["rated", draftState.draftFilters.hasUserRating]])
-              : new Map(),
-        }}
-        onValueChange={(_value, state) =>
-          draftState.setHasUserRatingState(state)
-        }
-        onModeChange={() => {}}
-        showModeToggle={false}
-        variant="neutral"
-      />
-
-      <Divider my={4} />
+        <FilterGroup
+          title="My Rating"
+          options={[{ value: "rated", label: "Has Rating" }]}
+          state={{
+            mode: "allOf",
+            values:
+              draftState.draftFilters.hasUserRating !== "neutral"
+                ? new Map([["rated", draftState.draftFilters.hasUserRating]])
+                : new Map(),
+          }}
+          onValueChange={(_value, state) =>
+            draftState.setHasUserRatingState(state)
+          }
+          onModeChange={() => {}}
+          showModeToggle={false}
+          variant="neutral"
+        />
+      </FilterSection>
 
       {/* Publication */}
-      <SectionHeader icon={IconNotebook}>Publication</SectionHeader>
+      <FilterSection title="Publication" icon={IconNotebook}>
+        <FilterGroup
+          title="Status"
+          options={SERIES_STATUS_OPTIONS}
+          state={draftState.draftFilters.status}
+          onValueChange={draftState.setStatusState}
+          onModeChange={draftState.setStatusMode}
+          onClear={() => draftState.clearGroupDraft("status")}
+          showModeToggle={false}
+          variant="status"
+        />
 
-      <FilterGroup
-        title="Status"
-        options={SERIES_STATUS_OPTIONS}
-        state={draftState.draftFilters.status}
-        onValueChange={draftState.setStatusState}
-        onModeChange={draftState.setStatusMode}
-        onClear={() => draftState.clearGroupDraft("status")}
-        showModeToggle={false}
-        variant="status"
-      />
+        <FilterGroup
+          title="Completeness"
+          options={[{ value: "complete", label: "Complete" }]}
+          state={{
+            mode: "allOf",
+            values:
+              draftState.draftFilters.completion !== "neutral"
+                ? new Map([["complete", draftState.draftFilters.completion]])
+                : new Map(),
+          }}
+          onValueChange={(_value, state) =>
+            draftState.setCompletionState(state)
+          }
+          onModeChange={() => {}}
+          showModeToggle={false}
+          variant="neutral"
+        />
 
-      <FilterGroup
-        title="Completeness"
-        options={[{ value: "complete", label: "Complete" }]}
-        state={{
-          mode: "allOf",
-          values:
-            draftState.draftFilters.completion !== "neutral"
-              ? new Map([["complete", draftState.draftFilters.completion]])
-              : new Map(),
-        }}
-        onValueChange={(_value, state) => draftState.setCompletionState(state)}
-        onModeChange={() => {}}
-        showModeToggle={false}
-        variant="neutral"
-      />
+        <FilterGroup
+          title="Metadata Source"
+          options={[{ value: "linked", label: "Has External ID" }]}
+          state={{
+            mode: "allOf",
+            values:
+              draftState.draftFilters.hasExternalSourceId !== "neutral"
+                ? new Map([
+                    ["linked", draftState.draftFilters.hasExternalSourceId],
+                  ])
+                : new Map(),
+          }}
+          onValueChange={(_value, state) =>
+            draftState.setHasExternalSourceIdState(state)
+          }
+          onModeChange={() => {}}
+          showModeToggle={false}
+          variant="neutral"
+        />
 
-      <FilterGroup
-        title="Metadata Source"
-        options={[{ value: "linked", label: "Has External ID" }]}
-        state={{
-          mode: "allOf",
-          values:
-            draftState.draftFilters.hasExternalSourceId !== "neutral"
-              ? new Map([
-                  ["linked", draftState.draftFilters.hasExternalSourceId],
-                ])
-              : new Map(),
-        }}
-        onValueChange={(_value, state) =>
-          draftState.setHasExternalSourceIdState(state)
-        }
-        onModeChange={() => {}}
-        showModeToggle={false}
-        variant="neutral"
-      />
+        <FilterGroup
+          title="Release Tracking"
+          options={[{ value: "tracked", label: "Tracked" }]}
+          state={{
+            mode: "allOf",
+            values:
+              draftState.draftFilters.isTracked !== "neutral"
+                ? new Map([["tracked", draftState.draftFilters.isTracked]])
+                : new Map(),
+          }}
+          onValueChange={(_value, state) => draftState.setIsTrackedState(state)}
+          onModeChange={() => {}}
+          showModeToggle={false}
+          variant="neutral"
+        />
 
-      <FilterGroup
-        title="Release Tracking"
-        options={[{ value: "tracked", label: "Tracked" }]}
-        state={{
-          mode: "allOf",
-          values:
-            draftState.draftFilters.isTracked !== "neutral"
-              ? new Map([["tracked", draftState.draftFilters.isTracked]])
-              : new Map(),
-        }}
-        onValueChange={(_value, state) => draftState.setIsTrackedState(state)}
-        onModeChange={() => {}}
-        showModeToggle={false}
-        variant="neutral"
-      />
-
-      <FilterGroup
-        title="Collections"
-        options={[{ value: "inCollection", label: "In Collection" }]}
-        state={{
-          mode: "allOf",
-          values:
-            draftState.draftFilters.inCollection !== "neutral"
-              ? new Map([
-                  ["inCollection", draftState.draftFilters.inCollection],
-                ])
-              : new Map(),
-        }}
-        onValueChange={(_value, state) =>
-          draftState.setInCollectionState(state)
-        }
-        onModeChange={() => {}}
-        showModeToggle={false}
-        variant="neutral"
-      />
+        <FilterGroup
+          title="Collections"
+          options={[{ value: "inCollection", label: "In Collection" }]}
+          state={{
+            mode: "allOf",
+            values:
+              draftState.draftFilters.inCollection !== "neutral"
+                ? new Map([
+                    ["inCollection", draftState.draftFilters.inCollection],
+                  ])
+                : new Map(),
+          }}
+          onValueChange={(_value, state) =>
+            draftState.setInCollectionState(state)
+          }
+          onModeChange={() => {}}
+          showModeToggle={false}
+          variant="neutral"
+        />
+      </FilterSection>
 
       {/* Metadata Section - Only show if there's data */}
       {hasMetadataFilters && (
-        <>
-          <Divider my={4} />
-          <SectionHeader icon={IconTag}>Metadata</SectionHeader>
-
+        <FilterSection title="Metadata" icon={IconTag}>
           {genreOptions.length > 0 && (
             <FilterGroup
               title="Genres"
@@ -450,7 +415,7 @@ export function SeriesFilterPanel({ libraryId }: SeriesFilterPanelProps = {}) {
               searchable
             />
           )}
-        </>
+        </FilterSection>
       )}
 
       {/* Empty state hint when no metadata */}
@@ -463,10 +428,7 @@ export function SeriesFilterPanel({ libraryId }: SeriesFilterPanelProps = {}) {
 
       {/* Access Control Section - Admin only */}
       {hasSharingTagFilters && (
-        <>
-          <Divider my={4} />
-          <SectionHeader icon={IconLock}>Access Control</SectionHeader>
-
+        <FilterSection title="Access Control" icon={IconLock}>
           <FilterGroup
             title="Sharing Tags"
             options={sharingTagOptions}
@@ -476,7 +438,7 @@ export function SeriesFilterPanel({ libraryId }: SeriesFilterPanelProps = {}) {
             onClear={() => draftState.clearGroupDraft("sharingTags")}
             searchable
           />
-        </>
+        </FilterSection>
       )}
     </Stack>
   );
@@ -492,7 +454,6 @@ export function SeriesFilterPanel({ libraryId }: SeriesFilterPanelProps = {}) {
       >
         <ActionIcon
           variant={hasCommittedFilters ? "filled" : "subtle"}
-          color={hasCommittedFilters ? "blue" : undefined}
           size="lg"
           title="Filters"
           aria-label="Filter options"

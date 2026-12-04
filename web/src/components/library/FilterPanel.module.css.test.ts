@@ -12,19 +12,21 @@ const css = readFileSync(
 );
 
 describe("FilterPanel.module.css — Phase 9 info-design", () => {
-  it("renders the section header sticky to the top of its scroll container", () => {
-    // Sticky section headers must pin to the top of the drawer body /
-    // sheet body so users keep their bearings as they scroll between
-    // groups. Anchoring them only to the viewport would cause them to
-    // float off when the sheet is partially translated down.
-    const block = /\.sectionHeader\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(block).toMatch(/position:\s*sticky/);
-    expect(block).toMatch(/top:\s*0/);
-    // The hairline below the header is the box-shadow trick — using a
-    // border would always render, even before content scrolled under it.
-    expect(block).toMatch(
-      /box-shadow:\s*0 1px 0\s*var\(--surface-border-hairline\)/,
-    );
+  it("draws each section as a tile from the palette tokens", () => {
+    // Fixed greys here would not tint with the palette, and would differ
+    // from the tiles on every other page.
+    const block = /\.section\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(block).toMatch(/background-color:\s*var\(--tile-bg\)/);
+    expect(block).toMatch(/border:\s*1px solid\s*var\(--panel-border\)/);
+    expect(block).toMatch(/border-radius:\s*var\(--tile-radius\)/);
+  });
+
+  it("gives the footer and the bottom sheet the drawer's own surface", () => {
+    for (const name of ["footer", "bottomSheet"]) {
+      const block =
+        new RegExp(`\\.${name}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+      expect(block, name).toMatch(/background-color:\s*var\(--panel-bg\)/);
+    }
   });
 
   it("pins the action footer with a top hairline and upward shadow", () => {
