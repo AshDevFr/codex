@@ -1,9 +1,15 @@
+import {
+  DEFAULT_THEME,
+  defaultVariantColorsResolver,
+  mergeMantineTheme,
+} from "@mantine/core";
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   accentShades,
   contrastRatio,
   PALETTES,
+  type Palette,
   paletteSurface,
   resolvePalette,
 } from "./palette";
@@ -33,6 +39,56 @@ describe("themeForPalette", () => {
   it("gives the default palette the same primary shades as before", () => {
     const built = themeForPalette(resolvePalette("graphite", null));
     expect(built.colors?.accent).toEqual(primaryBlue);
+  });
+});
+
+describe("label on an accent fill", () => {
+  const labelFor = (accent: string, color: string | undefined = "accent") => {
+    const palette = { ...(PALETTES[0] as Palette), accent };
+    const merged = mergeMantineTheme(DEFAULT_THEME, themeForPalette(palette));
+    return merged.variantColorResolver({
+      color,
+      variant: "filled",
+      theme: merged,
+    });
+  };
+
+  it.each(PALETTES.map((palette) => [palette.label, palette.accent] as const))(
+    "is readable on a filled %s control",
+    (_label, accent) => {
+      const label = labelFor(accent).color;
+      expect(
+        contrastRatio(label, accentShades(accent)[6] as string),
+      ).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  it("is dark on a pale accent and light on a deep one", () => {
+    expect(labelFor("#ffee55").color).toBe("#121212");
+    expect(labelFor("#3b0764").color).toBe("#ffffff");
+  });
+
+  it("applies to controls that take the primary colour implicitly", () => {
+    expect(labelFor("#f26a1b", undefined).color).toBe(
+      labelFor("#f26a1b", "accent").color,
+    );
+  });
+
+  it("leaves other colours and other variants to the default resolver", () => {
+    const palette = { ...(PALETTES[0] as Palette), accent: "#f26a1b" };
+    const merged = mergeMantineTheme(DEFAULT_THEME, themeForPalette(palette));
+    for (const [color, variant] of [
+      ["red", "filled"],
+      ["blue", "filled"],
+      ["accent", "light"],
+      ["accent", "outline"],
+    ] as const) {
+      expect(
+        merged.variantColorResolver({ color, variant, theme: merged }),
+      ).toEqual(
+        defaultVariantColorsResolver({ color, variant, theme: merged }),
+      );
+    }
   });
 });
 
