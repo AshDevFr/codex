@@ -57,9 +57,9 @@ export async function run(parentPage: Page, parentContext: BrowserContext): Prom
     // Open the full-screen search sheet that replaces the inline search box
     // below the xs breakpoint.
     console.log("    📷 Mobile search sheet");
-    const searchButton = await page.$(
-      'button[aria-label*="Search" i], [data-testid="open-search-sheet"]'
-    );
+    // Matched by its exact label: the header also holds an "Advanced
+    // search" button, which is hidden at this width and comes first.
+    const searchButton = await page.$('button[aria-label="Open search"]');
     if (searchButton) {
       await searchButton.click();
       await page.waitForTimeout(400);
