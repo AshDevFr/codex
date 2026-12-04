@@ -624,7 +624,7 @@ export const MediaCard = memo(function MediaCard({
                       <Text
                         size="xs"
                         fw={700}
-                        c="white"
+                        c="#121212"
                         style={{
                           fontSize: "12px",
                           lineHeight: 1,
