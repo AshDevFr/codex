@@ -347,7 +347,7 @@ export function SeriesSection({
           </Text>
         </>
       ) : (
-        <Card p="xl" withBorder>
+        <Card p="xl">
           <Stack align="center" gap="sm">
             <Text size="lg" fw={600}>
               No series found

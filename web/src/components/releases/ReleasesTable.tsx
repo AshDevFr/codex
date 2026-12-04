@@ -204,7 +204,6 @@ export function ReleasesTable({
           return (
             <Card
               key={entry.id}
-              withBorder
               padding="md"
               bg={isSelected ? "var(--accent-soft)" : undefined}
             >

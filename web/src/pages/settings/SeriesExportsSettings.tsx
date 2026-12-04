@@ -459,7 +459,7 @@ function FieldSection({
 
       <Stack gap="sm">
         {groups.map((group) => (
-          <Card key={group.label} withBorder padding="xs">
+          <Card key={group.label} padding="xs">
             <Text size="xs" fw={600} c="dimmed" mb="xs">
               {group.label}
             </Text>
@@ -721,7 +721,7 @@ export function SeriesExportsSettings() {
           />
         ) : null
       ) : !exports || exports.length === 0 ? (
-        <Card withBorder padding="xl">
+        <Card padding="xl">
           <Stack align="center" gap="sm">
             <IconFileExport size={48} color="gray" opacity={0.5} />
             <Text c="dimmed">No exports yet</Text>
@@ -731,7 +731,7 @@ export function SeriesExportsSettings() {
           </Stack>
         </Card>
       ) : (
-        <Card withBorder p={0} data-table-card>
+        <Card p={0} data-table-card>
           <ResponsiveTable
             data={exports}
             columns={exportColumns}

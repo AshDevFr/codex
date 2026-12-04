@@ -107,7 +107,7 @@ export function AccessGroupRulesCard({ groupId }: AccessGroupRulesCardProps) {
 
   if (isLoading || !rules) {
     return (
-      <Card withBorder p="md">
+      <Card p="md">
         <Group justify="center">
           <Loader size="sm" />
         </Group>
@@ -125,7 +125,7 @@ export function AccessGroupRulesCard({ groupId }: AccessGroupRulesCardProps) {
   const usedTags = new Set(rules.tags.map((r) => r.name.toLowerCase()));
 
   return (
-    <Card withBorder p="md">
+    <Card p="md">
       <Stack gap="md">
         <Group gap="sm">
           <IconFilter size={20} />

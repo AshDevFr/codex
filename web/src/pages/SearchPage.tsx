@@ -362,7 +362,7 @@ export function SearchPage() {
         </Group>
 
         <Collapse in={builderOpened}>
-          <Card withBorder p="md">
+          <Card p="md">
             <FilterBuilder
               condition={conditionDraft}
               target={state.tab}
@@ -471,7 +471,7 @@ export function SearchPage() {
               </Tabs.Panel>
             </>
           ) : (
-            <Card mt="md" p="xl" withBorder>
+            <Card mt="md" p="xl">
               <Stack align="center" gap="sm">
                 <Text size="lg" fw={600}>
                   Nothing to search yet
@@ -582,7 +582,7 @@ function ResultsGrid({
   }
   if (loading) {
     return (
-      <Card p="xl" withBorder>
+      <Card p="xl">
         <Text size="sm" c="dimmed" ta="center">
           Loading…
         </Text>
@@ -591,7 +591,7 @@ function ResultsGrid({
   }
   if (data.length === 0) {
     return (
-      <Card p="xl" withBorder>
+      <Card p="xl">
         <Stack align="center" gap="sm">
           <Text size="lg" fw={600}>
             No results
@@ -653,7 +653,7 @@ function FilterOnlyForOtherTab({ type }: { type: "series" | "books" }) {
   const otherTab = type === "series" ? "Books" : "Series";
   const selfLabel = type === "series" ? "series" : "books";
   return (
-    <Card mt="md" p="xl" withBorder>
+    <Card mt="md" p="xl">
       <Stack align="center" gap="sm">
         <Text size="lg" fw={600}>
           Filter doesn't apply to {selfLabel}

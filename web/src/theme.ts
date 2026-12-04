@@ -188,10 +188,14 @@ export const theme = createTheme({
     },
     // Card and Paper are the app's panels and share the panel radius.
     // Controls (buttons, inputs) stay on `defaultRadius`.
+    // Every card is a bordered panel, so the border is the default and call
+    // sites do not repeat it. Paper is left without one on purpose: modals
+    // and drawers are built from Paper and would gain an outline.
     Card: {
       defaultProps: {
         shadow: "sm",
         radius: "var(--panel-radius)",
+        withBorder: true,
       },
     },
     Paper: {

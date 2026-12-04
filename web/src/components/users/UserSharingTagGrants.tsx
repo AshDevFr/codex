@@ -133,7 +133,7 @@ export function UserSharingTagGrants({
 
   if (isLoading) {
     return (
-      <Card withBorder p="md">
+      <Card p="md">
         <Stack gap="md">
           <Group gap="sm">
             <IconShare size={20} />
@@ -150,7 +150,7 @@ export function UserSharingTagGrants({
   // If no tags exist in the system, show a helpful message
   if (!allTags || allTags.length === 0) {
     return (
-      <Card withBorder p="md">
+      <Card p="md">
         <Stack gap="md">
           <Group gap="sm">
             <IconShare size={20} />
@@ -175,7 +175,7 @@ export function UserSharingTagGrants({
   }
 
   return (
-    <Card withBorder p="md">
+    <Card p="md">
       <Stack gap="md">
         <Group gap="sm">
           <IconShare size={20} />

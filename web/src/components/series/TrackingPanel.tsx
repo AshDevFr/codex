@@ -94,7 +94,7 @@ export function TrackingPanel({ seriesId, canEdit }: TrackingPanelProps) {
   })();
 
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Stack gap="sm">
         <Group justify="space-between" wrap="nowrap">
           <UnstyledButton

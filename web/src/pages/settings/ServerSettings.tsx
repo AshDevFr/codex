@@ -316,7 +316,7 @@ function SettingMobileCard({
   };
 
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Stack gap="xs">
         <Group justify="space-between" wrap="nowrap" align="flex-start">
           <Stack gap={2} style={{ minWidth: 0, flex: 1 }}>
@@ -478,7 +478,7 @@ function SettingsCategorySection({
   const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY) ?? false;
 
   return (
-    <Card withBorder>
+    <Card>
       <Group
         onClick={toggle}
         style={{ cursor: "pointer" }}

@@ -41,7 +41,7 @@ export function TableSkeleton({
         <Stack gap="sm">
           {Array.from({ length: rows }).map((_, rIdx) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholder, never reorders
-            <Card key={`ts-card-${rIdx}`} withBorder padding="md">
+            <Card key={`ts-card-${rIdx}`} padding="md">
               <Stack gap="xs">
                 {withMobilePrimary && (
                   <Skeleton height={18} width="60%" radius="sm" />
@@ -134,7 +134,7 @@ export function CardListSkeleton({
     <Stack gap="sm" data-testid={dataTestid}>
       {Array.from({ length: count }).map((_, idx) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholder, never reorders
-        <Card key={`cls-card-${idx}`} withBorder padding="md">
+        <Card key={`cls-card-${idx}`} padding="md">
           <Stack gap="xs">
             <Skeleton height={18} width="55%" radius="sm" />
             {Array.from({ length: lines }).map((__, lineIdx) => (

@@ -136,12 +136,7 @@ export function ResponsiveTable<T>({
       <Box {...mobileWrapperProps} data-testid={dataTestid}>
         <Stack gap="sm">
           {data.map((row, idx) => (
-            <Card
-              key={getRowKey(row, idx)}
-              withBorder
-              padding="md"
-              {...cardProps}
-            >
+            <Card key={getRowKey(row, idx)} padding="md" {...cardProps}>
               {renderMobileCard ? (
                 renderMobileCard(row, idx)
               ) : (

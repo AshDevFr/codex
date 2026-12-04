@@ -262,7 +262,7 @@ export function DownloadsSettings() {
           </Text>
         </Stack>
 
-        <Card withBorder padding="md">
+        <Card padding="md">
           <Stack gap="sm">
             <Group justify="space-between" wrap="nowrap">
               <Stack gap={2}>
@@ -488,7 +488,7 @@ function MobileRecordList({ records, busyId, onRemove }: RowProps) {
   return (
     <Stack gap="xs">
       {records.map((r) => (
-        <Card key={r.id} withBorder padding="sm">
+        <Card key={r.id} padding="sm">
           <Stack gap={4}>
             <Group justify="space-between" wrap="nowrap" align="flex-start">
               <Stack gap={2} style={{ minWidth: 0, flex: 1 }}>

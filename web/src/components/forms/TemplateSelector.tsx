@@ -120,7 +120,6 @@ function TemplateCard({
 
   return (
     <Card
-      withBorder
       padding="sm"
       onClick={onSelect}
       style={{
@@ -174,7 +173,7 @@ function TemplateCard({
         </Group>
 
         {/* Preview */}
-        <Card withBorder padding="xs">
+        <Card padding="xs">
           <Text size="xs" c="dimmed" mb={4}>
             Preview:
           </Text>

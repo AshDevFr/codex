@@ -217,7 +217,7 @@ export function ReleaseTrackingSettings() {
             />
           ) : null
         ) : sourcesQuery.error ? (
-          <Card withBorder padding="md">
+          <Card padding="md">
             <Group gap="xs">
               <IconAlertCircle color="red" size={16} />
               <Text c="red" size="sm">
@@ -226,14 +226,14 @@ export function ReleaseTrackingSettings() {
             </Group>
           </Card>
         ) : (sourcesQuery.data ?? []).length === 0 ? (
-          <Card withBorder padding="md">
+          <Card padding="md">
             <Text size="sm" c="dimmed">
               No release sources configured. Install a plugin that declares the
               `release_source` capability and configure at least one source.
             </Text>
           </Card>
         ) : (
-          <Card withBorder p={0} data-table-card>
+          <Card p={0} data-table-card>
             <ResponsiveTable<ReleaseSource>
               data={sourcesQuery.data ?? []}
               columns={[
@@ -409,7 +409,7 @@ function DefaultScheduleCard() {
   };
 
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Stack gap="sm">
         <Group
           gap="xs"
@@ -576,7 +576,7 @@ function NotificationPreferencesCard() {
   const summary = summaryParts.length > 0 ? summaryParts.join(" · ") : null;
 
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Stack gap="sm">
         <Group
           gap="xs"

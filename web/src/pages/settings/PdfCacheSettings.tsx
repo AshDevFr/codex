@@ -60,7 +60,7 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Group justify="space-between">
         <div>
           <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
@@ -375,7 +375,7 @@ export function PdfCacheSettings() {
             />
           </SimpleGrid>
 
-          <Card withBorder>
+          <Card>
             <Stack gap="md">
               <Group justify="space-between">
                 <Title order={4}>Status</Title>
@@ -504,7 +504,7 @@ export function PdfCacheSettings() {
             />
           </SimpleGrid>
 
-          <Card withBorder>
+          <Card>
             <Stack gap="md">
               <Group justify="space-between">
                 <Title order={4}>Resident Documents</Title>

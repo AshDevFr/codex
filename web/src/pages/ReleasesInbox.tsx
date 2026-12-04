@@ -212,7 +212,7 @@ export function ReleasesInbox() {
         </Group>
       </Group>
 
-      <Card withBorder padding="md">
+      <Card padding="md">
         <Group gap="md" wrap="wrap" align="flex-end">
           <Select
             label="State"
@@ -281,7 +281,7 @@ export function ReleasesInbox() {
       )}
 
       {error && (
-        <Card withBorder padding="md">
+        <Card padding="md">
           <Text size="sm" c="red">
             Failed to load releases:{" "}
             {error instanceof Error ? error.message : String(error)}
@@ -298,14 +298,14 @@ export function ReleasesInbox() {
           />
         ) : null
       ) : entries.length === 0 ? (
-        <Card withBorder padding="md">
+        <Card padding="md">
           <Text size="sm" c="dimmed">
             No releases match these filters. New chapters and volumes show up
             here once a release source picks them up.
           </Text>
         </Card>
       ) : (
-        <Card withBorder padding={0} data-table-card>
+        <Card padding={0} data-table-card>
           <ReleasesTable
             entries={entries}
             sourceById={sourceById}

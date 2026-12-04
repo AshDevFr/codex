@@ -15,7 +15,7 @@ export function UserEffectiveGrants({ userId }: UserEffectiveGrantsProps) {
 
   if (isLoading) {
     return (
-      <Card withBorder p="md">
+      <Card p="md">
         <Stack gap="md">
           <Group gap="sm">
             <IconShieldCheck size={20} />
@@ -32,7 +32,7 @@ export function UserEffectiveGrants({ userId }: UserEffectiveGrantsProps) {
   const grants = effectiveGrants?.grants || [];
 
   return (
-    <Card withBorder p="md">
+    <Card p="md">
       <Stack gap="md">
         <Group gap="sm">
           <IconShieldCheck size={20} />

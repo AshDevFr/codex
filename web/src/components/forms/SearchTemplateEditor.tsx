@@ -368,7 +368,7 @@ export function SearchTemplateEditor({
 
       {/* Help section */}
       {showHelp && (
-        <Card padding="sm" withBorder>
+        <Card padding="sm">
           <Stack gap="sm">
             <Text size="sm" fw={500}>
               Available Fields

@@ -259,7 +259,7 @@ export function SharingTagsSettings() {
             Failed to load sharing tags. Please try again.
           </Alert>
         ) : sharingTags && sharingTags.length > 0 ? (
-          <Card withBorder p={{ base: 0, xs: "md" }}>
+          <Card p={{ base: 0, xs: "md" }}>
             <ResponsiveTable
               data={sharingTags}
               columns={sharingTagColumns}

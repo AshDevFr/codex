@@ -407,7 +407,7 @@ function GroupNodeView({
   }
 
   return (
-    <Card withBorder p="sm" radius="sm">
+    <Card p="sm" radius="sm">
       {inner}
     </Card>
   );

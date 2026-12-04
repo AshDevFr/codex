@@ -551,7 +551,7 @@ export function TemplateEditor({
       } as unknown as Record<string, unknown>);
 
   const metadataSection = (
-    <Card withBorder padding="sm">
+    <Card padding="sm">
       <Group
         onClick={toggleMetadata}
         style={{ cursor: "pointer" }}
@@ -832,7 +832,7 @@ export function TemplateEditor({
       {metadataSection}
 
       {/* Help section */}
-      <Card withBorder padding="sm">
+      <Card padding="sm">
         <Group
           onClick={toggleHelp}
           style={{ cursor: "pointer" }}

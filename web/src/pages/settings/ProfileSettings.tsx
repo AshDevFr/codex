@@ -323,7 +323,7 @@ export function ProfileSettings() {
           {/* Account Tab */}
           <Tabs.Panel value="account" pt="md">
             <Stack gap="lg">
-              <Card withBorder>
+              <Card>
                 <Stack gap="md">
                   <Title order={3}>Account Information</Title>
                   <Group>
@@ -347,7 +347,7 @@ export function ProfileSettings() {
                 </Stack>
               </Card>
 
-              <Card withBorder>
+              <Card>
                 <form
                   onSubmit={passwordForm.onSubmit((values) =>
                     changePasswordMutation.mutate({
@@ -385,7 +385,7 @@ export function ProfileSettings() {
                 </form>
               </Card>
 
-              <Card withBorder>
+              <Card>
                 <Stack gap="md">
                   <Title order={3}>Reading History</Title>
                   <Text size="sm" c="dimmed">
@@ -416,7 +416,7 @@ export function ProfileSettings() {
           {/* Preferences Tab */}
           <Tabs.Panel value="preferences" pt="md">
             <Stack gap="lg">
-              <Card withBorder>
+              <Card>
                 <Stack gap="md">
                   <Title order={3}>Library Display</Title>
                   <Group justify="space-between">
@@ -444,7 +444,7 @@ export function ProfileSettings() {
           {/* API Keys Tab */}
           <Tabs.Panel value="api-keys" pt="md">
             <Stack gap="lg">
-              <Card withBorder>
+              <Card>
                 <Stack gap="md">
                   <Group justify="space-between">
                     <Title order={3}>API Keys</Title>
@@ -684,7 +684,7 @@ export function ProfileSettings() {
                 }}
               />
               {permissionPreset === "custom" && (
-                <Card withBorder p="md">
+                <Card p="md">
                   <Stack gap="md">
                     <div>
                       <Text size="sm" fw={500}>
@@ -782,7 +782,7 @@ export function ProfileSettings() {
         size="lg"
       >
         <Stack gap="md">
-          <Card withBorder p="md">
+          <Card p="md">
             <Stack gap="md">
               <div>
                 <Text size="sm" fw={500}>

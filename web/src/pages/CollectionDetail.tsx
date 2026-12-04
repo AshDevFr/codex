@@ -256,7 +256,7 @@ export function CollectionDetail() {
       </Group>
 
       {isAutomatic && rule && (
-        <Card withBorder p="sm" mb="md">
+        <Card p="sm" mb="md">
           <Stack gap="xs">
             <Group gap={6}>
               <IconWand size={14} />

@@ -108,7 +108,7 @@ function StatCard({
 // Library metrics card
 function LibraryCard({ library }: { library: LibraryMetricsDto }) {
   return (
-    <Card withBorder shadow="sm">
+    <Card shadow="sm">
       <Group justify="space-between" mb="xs">
         <Group gap="xs">
           <IconFolder size={18} />
@@ -382,7 +382,7 @@ function TaskTypeMobileCard({ metrics }: { metrics: TaskTypeMetricsDto }) {
         : "red";
 
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Group
         justify="space-between"
         wrap="nowrap"
@@ -983,7 +983,7 @@ function PluginMetricsMobileCard({ metrics }: { metrics: PluginMetricsDto }) {
           : "gray";
 
   return (
-    <Card withBorder padding="md">
+    <Card padding="md">
       <Group
         justify="space-between"
         wrap="nowrap"

@@ -712,7 +712,7 @@ export function ConditionsEditor({
 
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: Rules don't have unique IDs
-              <Card key={index} padding="sm" withBorder>
+              <Card key={index} padding="sm">
                 <Stack gap="xs">
                   <Group justify="space-between">
                     <Group gap="xs">
@@ -887,7 +887,7 @@ export function ConditionsEditor({
 
       {/* Test preview section */}
       {conditions.rules.length > 0 && (
-        <Card padding="sm" withBorder bg="var(--mantine-color-dark-7)">
+        <Card padding="sm" bg="var(--mantine-color-dark-7)">
           <Stack gap="xs">
             <Group justify="space-between" align="center">
               <Text size="xs" fw={500}>

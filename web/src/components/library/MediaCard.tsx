@@ -401,7 +401,6 @@ export const MediaCard = memo(function MediaCard({
         shadow="sm"
         padding={0}
         radius="md"
-        withBorder
         onClick={handleCardClick}
         className={cardClassNames || undefined}
         // Opts into the Phase 3 press/hover affordance (press scale 0.98 +
