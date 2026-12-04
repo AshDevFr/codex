@@ -34,7 +34,6 @@ export function ReleasesBulkActionBar({
   return (
     <Card
       padding="sm"
-      radius="md"
       style={sticky ? { position: "sticky", top: 0, zIndex: 2 } : undefined}
     >
       <Group justify="space-between" wrap="wrap">

@@ -90,7 +90,7 @@ export function Register() {
           Create Account
         </Title>
 
-        <Paper shadow="md" p={30} radius="md" bg="var(--surface-2)">
+        <Paper shadow="md" p={30} bg="var(--surface-2)">
           <form onSubmit={handleSubmit}>
             <Stack>
               <TextInput
