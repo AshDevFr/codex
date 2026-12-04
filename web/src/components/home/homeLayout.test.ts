@@ -24,12 +24,15 @@ describe("DEFAULT_HOME_LAYOUT", () => {
     expect(new Set(listed).size).toBe(listed.length);
   });
 
-  it("leads with the reading sections at full width, then pairs the rest", () => {
+  it("pairs only the two recently-added sections; everything else has its own row", () => {
+    // Recently Read is the user's own history and Recently Updated Series
+    // is library news: they are not a pair, so neither is a half.
     expect(ids(toRows(DEFAULT_HOME_LAYOUT))).toEqual([
       ["keep-reading"],
       ["on-deck"],
       ["recently-added-series", "recently-added-books"],
-      ["recently-updated-series", "recently-read"],
+      ["recently-updated-series"],
+      ["recently-read"],
     ]);
   });
 });
@@ -141,7 +144,10 @@ describe("resolveHomeLayout", () => {
     ]);
     expect(resolved.slice(1).every((e) => !e.hidden)).toBe(true);
     expect(resolved.find((e) => e.id === "keep-reading")?.width).toBe("full");
-    expect(resolved.find((e) => e.id === "recently-read")?.width).toBe("half");
+    expect(resolved.find((e) => e.id === "recently-read")?.width).toBe("full");
+    expect(resolved.find((e) => e.id === "recently-added-books")?.width).toBe(
+      "half",
+    );
   });
 
   it("keeps the first of a repeated section", () => {
@@ -162,7 +168,7 @@ describe("resolveHomeLayout", () => {
     ]);
     expect(resolved[0]).toEqual({
       id: "recently-read",
-      width: "half",
+      width: "full",
       hidden: false,
     });
     expect(resolved).toHaveLength(HOME_SECTION_IDS.length);

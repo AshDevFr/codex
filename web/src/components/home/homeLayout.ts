@@ -46,8 +46,8 @@ export const DEFAULT_HOME_LAYOUT: readonly HomeLayoutEntry[] = [
   { id: "on-deck", width: "full" },
   { id: "recently-added-series", width: "half" },
   { id: "recently-added-books", width: "half" },
-  { id: "recently-updated-series", width: "half" },
-  { id: "recently-read", width: "half" },
+  { id: "recently-updated-series", width: "full" },
+  { id: "recently-read", width: "full" },
 ];
 
 /**
