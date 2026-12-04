@@ -5,6 +5,7 @@ import {
   type MantineTheme,
   type ModalProps,
 } from "@mantine/core";
+import { contrastRatio, isHexColor, mixHex } from "./colorMath";
 
 // Primary blue color palette (inspired by Komga).
 //
@@ -305,6 +306,42 @@ export const theme = createTheme({
 // overriding the two inputs on the root element recomputes everything.
 // Setting them on a descendant does not: the derived values are already
 // computed by the time they inherit.
+const TEXT_CONTRAST = 4.5;
+
+/**
+ * Darker text for the built-in colours in the light scheme.
+ *
+ * The component library draws coloured text, and the label of a light or
+ * outline badge or button, in the same shade it uses for fills. On a white
+ * panel that is too pale to read for most hues: yellow is under two to
+ * one, green and orange about two and a half.
+ *
+ * Each colour is mixed towards black only as far as it takes to reach text
+ * contrast on the hardest background it meets, which is the pale fill of a
+ * light control in that same colour over the grey page. Fills, borders of
+ * filled controls and the dark scheme are left alone.
+ *
+ * The accent is skipped: the palette supplies its own measured text colour.
+ */
+function statusTextVariables(theme: MantineTheme): Record<string, string> {
+  const variables: Record<string, string> = {};
+  for (const [name, shades] of Object.entries(theme.colors)) {
+    if (name === "dark" || name === "accent") continue;
+    const base = shades?.[6];
+    if (!isHexColor(base)) continue;
+    const hardest = mixHex(base, panelBases.light.page, 0.12);
+    let text = base;
+    for (let step = 0; step <= 20; step += 1) {
+      text = mixHex("#000000", base, step / 20);
+      if (contrastRatio(text, hardest) >= TEXT_CONTRAST) break;
+    }
+    variables[`--mantine-color-${name}-text`] = text;
+    variables[`--mantine-color-${name}-light-color`] = text;
+    variables[`--mantine-color-${name}-outline`] = text;
+  }
+  return variables;
+}
+
 export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
   variables: {
     "--accent": "var(--mantine-primary-color-filled)",
@@ -334,6 +371,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
     ...tintedSurfaces(panelBases.light),
     "--accent-soft": "color-mix(in srgb, var(--accent) 12%, transparent)",
     "--accent-text": "color-mix(in srgb, var(--accent) 85%, #000000)",
+    ...statusTextVariables(theme),
     ...paletteVariables(theme, "light"),
     "--panel-shadow-flat": PANEL_EDGE_LIGHT,
     "--panel-shadow": `${PANEL_EDGE_LIGHT}, 0 10px 28px rgba(15, 23, 42, 0.08)`,
