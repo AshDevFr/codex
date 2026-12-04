@@ -1,0 +1,42 @@
+/* Page-level tabs drawn as pills; the current one is filled with the soft
+   accent like the active item in the sidebar. Two classes deep so these
+   win over Mantine's own tab rules whichever stylesheet loads last. */
+
+.tabs .tab {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  color: var(--mantine-color-text);
+  font-weight: 400;
+}
+
+.tabs .tab[data-active] {
+  background-color: var(--accent-soft);
+  color: var(--mantine-color-text);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .tabs .tab:hover:not([data-active]) {
+    background-color: var(--chip-bg);
+  }
+}
+
+/* Phones: the tabs stay on one row and scroll sideways if they do not
+   fit (wrapping them made the bar several rows tall). */
+@media (max-width: 30.0625em) {
+  .tabs .list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs .list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabs .tab {
+    flex: none;
+    padding: 0 10px;
+  }
+}

@@ -13,7 +13,6 @@ import {
   Stack,
   Switch,
   Table,
-  Tabs,
   Text,
   TextInput,
   Title,
@@ -41,7 +40,7 @@ import {
 } from "@/api/settings";
 import { TemplateEditor } from "@/components/forms/TemplateEditor";
 import { TemplateSelector } from "@/components/forms/TemplateSelector";
-import { MOBILE_MEDIA_QUERY, ResponsiveTable } from "@/components/ui";
+import { MOBILE_MEDIA_QUERY, PillTabs, ResponsiveTable } from "@/components/ui";
 import { brandingQueryKey } from "@/hooks/useAppName";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -621,21 +620,24 @@ export function ServerSettings() {
       <Stack gap="xl">
         <Title order={1}>Server Settings</Title>
 
-        <Tabs defaultValue="settings">
-          <Tabs.List>
-            <Tabs.Tab value="settings" leftSection={<IconSettings size={16} />}>
+        <PillTabs defaultValue="settings">
+          <PillTabs.List aria-label="Server settings sections">
+            <PillTabs.Tab
+              value="settings"
+              leftSection={<IconSettings size={16} />}
+            >
               Settings
-            </Tabs.Tab>
-            <Tabs.Tab
+            </PillTabs.Tab>
+            <PillTabs.Tab
               value="custom-metadata"
               leftSection={<IconFileCode size={16} />}
             >
               Custom Metadata
-            </Tabs.Tab>
-          </Tabs.List>
+            </PillTabs.Tab>
+          </PillTabs.List>
 
           {/* Settings Tab */}
-          <Tabs.Panel value="settings" pt="md">
+          <PillTabs.Panel value="settings" pt="md">
             {settingsLoading ? (
               <Group justify="center" py="xl">
                 <Loader />
@@ -670,10 +672,10 @@ export function ServerSettings() {
                   ))}
               </Stack>
             )}
-          </Tabs.Panel>
+          </PillTabs.Panel>
 
           {/* Custom Metadata Tab */}
-          <Tabs.Panel value="custom-metadata" pt="md">
+          <PillTabs.Panel value="custom-metadata" pt="md">
             {settingsLoading ? (
               <Group justify="center" py="xl">
                 <Loader />
@@ -694,8 +696,8 @@ export function ServerSettings() {
                 isSaving={updateSettingMutation.isPending}
               />
             )}
-          </Tabs.Panel>
-        </Tabs>
+          </PillTabs.Panel>
+        </PillTabs>
       </Stack>
 
       {/* History Modal */}

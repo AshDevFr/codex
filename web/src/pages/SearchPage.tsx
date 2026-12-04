@@ -10,7 +10,6 @@ import {
   Pagination,
   Select,
   Stack,
-  Tabs,
   Text,
   TextInput,
   Title,
@@ -38,6 +37,7 @@ import {
 } from "@/components/search/filterBuilder/conditionUtils";
 import { FilterBuilder } from "@/components/search/filterBuilder/FilterBuilder";
 import { PresetsMenu } from "@/components/search/PresetsMenu";
+import { PillTabs } from "@/components/ui";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import {
   selectCanSelectType,
@@ -402,7 +402,7 @@ export function SearchPage() {
           </Box>
         )}
 
-        <Tabs
+        <PillTabs
           value={state.tab}
           onChange={(value) => {
             if (value === "series" || value === "books") {
@@ -413,28 +413,28 @@ export function SearchPage() {
             }
           }}
         >
-          <Tabs.List>
-            <Tabs.Tab value="series">
+          <PillTabs.List aria-label="Result types">
+            <PillTabs.Tab value="series">
               Series{" "}
               {seriesQuery.isSuccess && (
                 <Badge size="sm" ml={6} variant="light">
                   {seriesCount}
                 </Badge>
               )}
-            </Tabs.Tab>
-            <Tabs.Tab value="books">
+            </PillTabs.Tab>
+            <PillTabs.Tab value="books">
               Books{" "}
               {booksQuery.isSuccess && (
                 <Badge size="sm" ml={6} variant="light">
                   {booksCount}
                 </Badge>
               )}
-            </Tabs.Tab>
-          </Tabs.List>
+            </PillTabs.Tab>
+          </PillTabs.List>
 
           {canSearch ? (
             <>
-              <Tabs.Panel value="series" pt="md">
+              <PillTabs.Panel value="series" pt="md">
                 {seriesCanFetch ? (
                   <ResultsGrid
                     loading={seriesQuery.isLoading}
@@ -450,9 +450,9 @@ export function SearchPage() {
                 ) : (
                   <FilterOnlyForOtherTab type="series" />
                 )}
-              </Tabs.Panel>
+              </PillTabs.Panel>
 
-              <Tabs.Panel value="books" pt="md">
+              <PillTabs.Panel value="books" pt="md">
                 {booksCanFetch ? (
                   <ResultsGrid
                     loading={booksQuery.isLoading}
@@ -468,7 +468,7 @@ export function SearchPage() {
                 ) : (
                   <FilterOnlyForOtherTab type="books" />
                 )}
-              </Tabs.Panel>
+              </PillTabs.Panel>
             </>
           ) : (
             <Card mt="md" p="xl">
@@ -482,7 +482,7 @@ export function SearchPage() {
               </Stack>
             </Card>
           )}
-        </Tabs>
+        </PillTabs>
       </Stack>
     </Container>
   );

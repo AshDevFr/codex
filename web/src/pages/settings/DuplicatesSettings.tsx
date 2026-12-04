@@ -8,7 +8,6 @@ import {
   Card,
   Group,
   Stack,
-  Tabs,
   Text,
   Title,
   Tooltip,
@@ -37,7 +36,7 @@ import {
 import { AppLink } from "@/components/common/AppLink";
 import { TrustedSourcesEditor } from "@/components/settings/TrustedSourcesEditor";
 import { CardListSkeleton } from "@/components/skeletons";
-import { ResponsiveTable } from "@/components/ui";
+import { PillTabs, ResponsiveTable } from "@/components/ui";
 import { useTaskProgress } from "@/hooks/useTaskProgress";
 import { useShowSkeleton } from "@/lib/motion/useShowSkeleton";
 import type { Book } from "@/types";
@@ -541,17 +540,20 @@ export function DuplicatesSettings() {
           </Group>
         </Group>
 
-        <Tabs defaultValue="books">
-          <Tabs.List>
-            <Tabs.Tab value="books" leftSection={<IconBooks size={16} />}>
+        <PillTabs defaultValue="books">
+          <PillTabs.List aria-label="Duplicate types">
+            <PillTabs.Tab value="books" leftSection={<IconBooks size={16} />}>
               Books
-            </Tabs.Tab>
-            <Tabs.Tab value="series" leftSection={<IconLibrary size={16} />}>
+            </PillTabs.Tab>
+            <PillTabs.Tab
+              value="series"
+              leftSection={<IconLibrary size={16} />}
+            >
               Series
-            </Tabs.Tab>
-          </Tabs.List>
+            </PillTabs.Tab>
+          </PillTabs.List>
 
-          <Tabs.Panel value="books" pt="md">
+          <PillTabs.Panel value="books" pt="md">
             <Stack gap="xl">
               <Card>
                 <Group justify="space-around">
@@ -629,9 +631,9 @@ export function DuplicatesSettings() {
                 </Card>
               )}
             </Stack>
-          </Tabs.Panel>
+          </PillTabs.Panel>
 
-          <Tabs.Panel value="series" pt="md">
+          <PillTabs.Panel value="series" pt="md">
             <Stack gap="xl">
               <Card>
                 <Group justify="space-around">
@@ -729,8 +731,8 @@ export function DuplicatesSettings() {
                 </Card>
               )}
             </Stack>
-          </Tabs.Panel>
-        </Tabs>
+          </PillTabs.Panel>
+        </PillTabs>
       </Stack>
     </Box>
   );

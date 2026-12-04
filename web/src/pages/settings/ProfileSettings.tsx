@@ -13,7 +13,6 @@ import {
   Stack,
   Switch,
   Table,
-  Tabs,
   Text,
   TextInput,
   Title,
@@ -37,6 +36,7 @@ import { api } from "@/api/client";
 import { readProgressApi } from "@/api/readProgress";
 import { userPreferencesApi } from "@/api/userPreferences";
 import { PermissionPicker } from "@/components/common";
+import { PillTabs } from "@/components/ui";
 import { useAppName } from "@/hooks/useAppName";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useAuthStore } from "@/store/authStore";
@@ -304,24 +304,24 @@ export function ProfileSettings() {
       <Stack gap="xl">
         <Title order={1}>Profile Settings</Title>
 
-        <Tabs defaultValue="account">
-          <Tabs.List>
-            <Tabs.Tab value="account" leftSection={<IconUser size={16} />}>
+        <PillTabs defaultValue="account">
+          <PillTabs.List aria-label="Profile sections">
+            <PillTabs.Tab value="account" leftSection={<IconUser size={16} />}>
               Account
-            </Tabs.Tab>
-            <Tabs.Tab
+            </PillTabs.Tab>
+            <PillTabs.Tab
               value="preferences"
               leftSection={<IconPalette size={16} />}
             >
               Preferences
-            </Tabs.Tab>
-            <Tabs.Tab value="api-keys" leftSection={<IconKey size={16} />}>
+            </PillTabs.Tab>
+            <PillTabs.Tab value="api-keys" leftSection={<IconKey size={16} />}>
               API Keys
-            </Tabs.Tab>
-          </Tabs.List>
+            </PillTabs.Tab>
+          </PillTabs.List>
 
           {/* Account Tab */}
-          <Tabs.Panel value="account" pt="md">
+          <PillTabs.Panel value="account" pt="md">
             <Stack gap="lg">
               <Card>
                 <Stack gap="md">
@@ -411,10 +411,10 @@ export function ProfileSettings() {
                 </Stack>
               </Card>
             </Stack>
-          </Tabs.Panel>
+          </PillTabs.Panel>
 
           {/* Preferences Tab */}
-          <Tabs.Panel value="preferences" pt="md">
+          <PillTabs.Panel value="preferences" pt="md">
             <Stack gap="lg">
               <Card>
                 <Stack gap="md">
@@ -439,10 +439,10 @@ export function ProfileSettings() {
                 </Stack>
               </Card>
             </Stack>
-          </Tabs.Panel>
+          </PillTabs.Panel>
 
           {/* API Keys Tab */}
-          <Tabs.Panel value="api-keys" pt="md">
+          <PillTabs.Panel value="api-keys" pt="md">
             <Stack gap="lg">
               <Card>
                 <Stack gap="md">
@@ -565,8 +565,8 @@ export function ProfileSettings() {
                 </Stack>
               </Card>
             </Stack>
-          </Tabs.Panel>
-        </Tabs>
+          </PillTabs.Panel>
+        </PillTabs>
       </Stack>
 
       {/* Create API Key Modal */}

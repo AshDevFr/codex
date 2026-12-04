@@ -1,4 +1,4 @@
-import { ActionIcon, Menu, Tabs } from "@mantine/core";
+import { ActionIcon, Menu } from "@mantine/core";
 import {
   IconChevronDown,
   IconChevronUp,
@@ -6,7 +6,7 @@ import {
   IconSortAscending,
   IconSortDescending,
 } from "@tabler/icons-react";
-import { SectionPanel } from "@/components/ui";
+import { PillTabs, SectionPanel } from "@/components/ui";
 import { BookFilterPanel } from "./BookFilterPanel";
 import classes from "./LibraryToolbar.module.css";
 import { SeriesFilterPanel } from "./SeriesFilterPanel";
@@ -62,22 +62,17 @@ export function LibraryToolbar({
     !TABS_WITHOUT_CONTROLS.has(currentTab) && sortOptions.length > 0;
 
   const tabs = (
-    <Tabs
-      value={currentTab}
-      onChange={onTabChange}
-      variant="pills"
-      classNames={{ tab: classes.tab }}
-    >
-      <Tabs.List>
+    <PillTabs value={currentTab} onChange={onTabChange}>
+      <PillTabs.BareList>
         {showRecommended && (
-          <Tabs.Tab value="recommended">Recommended</Tabs.Tab>
+          <PillTabs.Tab value="recommended">Recommended</PillTabs.Tab>
         )}
-        <Tabs.Tab value="keep-reading">Keep Reading</Tabs.Tab>
-        <Tabs.Tab value="on-deck">On Deck</Tabs.Tab>
-        <Tabs.Tab value="series">Series</Tabs.Tab>
-        <Tabs.Tab value="books">Books</Tabs.Tab>
-      </Tabs.List>
-    </Tabs>
+        <PillTabs.Tab value="keep-reading">Keep Reading</PillTabs.Tab>
+        <PillTabs.Tab value="on-deck">On Deck</PillTabs.Tab>
+        <PillTabs.Tab value="series">Series</PillTabs.Tab>
+        <PillTabs.Tab value="books">Books</PillTabs.Tab>
+      </PillTabs.BareList>
+    </PillTabs>
   );
 
   const controls = showControls ? (

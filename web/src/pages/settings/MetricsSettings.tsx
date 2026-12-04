@@ -14,7 +14,6 @@ import {
   Skeleton,
   Stack,
   Table,
-  Tabs,
   Text,
   Title,
   Tooltip,
@@ -48,6 +47,7 @@ import type {
   TaskTypeMetricsDto,
 } from "@/api/metrics";
 import { metricsApi } from "@/api/metrics";
+import { PillTabs } from "@/components/ui";
 import { useShowSkeleton } from "@/lib/motion/useShowSkeleton";
 
 // Helper to format bytes
@@ -1369,34 +1369,37 @@ export function MetricsSettings() {
         </Group>
       </Group>
 
-      <Tabs defaultValue="inventory">
-        <Tabs.List>
-          <Tabs.Tab value="inventory" leftSection={<IconDatabase size={16} />}>
+      <PillTabs defaultValue="inventory">
+        <PillTabs.List aria-label="Metrics sections">
+          <PillTabs.Tab
+            value="inventory"
+            leftSection={<IconDatabase size={16} />}
+          >
             Inventory
-          </Tabs.Tab>
-          <Tabs.Tab value="tasks" leftSection={<IconChartBar size={16} />}>
+          </PillTabs.Tab>
+          <PillTabs.Tab value="tasks" leftSection={<IconChartBar size={16} />}>
             Task Performance
-          </Tabs.Tab>
-          <Tabs.Tab
+          </PillTabs.Tab>
+          <PillTabs.Tab
             value="plugins"
             leftSection={<IconPlugConnected size={16} />}
           >
             Plugins
-          </Tabs.Tab>
-        </Tabs.List>
+          </PillTabs.Tab>
+        </PillTabs.List>
 
-        <Tabs.Panel value="inventory" pt="md">
+        <PillTabs.Panel value="inventory" pt="md">
           {inventoryMetrics && <InventoryTab metrics={inventoryMetrics} />}
-        </Tabs.Panel>
+        </PillTabs.Panel>
 
-        <Tabs.Panel value="tasks" pt="md">
+        <PillTabs.Panel value="tasks" pt="md">
           {taskMetrics && <TaskMetricsTab metrics={taskMetrics} />}
-        </Tabs.Panel>
+        </PillTabs.Panel>
 
-        <Tabs.Panel value="plugins" pt="md">
+        <PillTabs.Panel value="plugins" pt="md">
           {pluginMetrics && <PluginMetricsTab metrics={pluginMetrics} />}
-        </Tabs.Panel>
-      </Tabs>
+        </PillTabs.Panel>
+      </PillTabs>
     </Stack>
   );
 }

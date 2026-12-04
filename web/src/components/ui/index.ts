@@ -1,6 +1,7 @@
 export { CountBadge, type CountBadgeProps } from "./CountBadge";
 export { COVER_GRID_COLUMNS } from "./coverGrid";
 export { IconTile, type IconTileProps } from "./IconTile";
+export { PillTabs, type PillTabsListProps } from "./PillTabs";
 export { paginationControlLabels } from "./pagination";
 export {
   MOBILE_MEDIA_QUERY,
