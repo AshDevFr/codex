@@ -3,7 +3,6 @@ import {
   Badge,
   Box,
   Button,
-  Divider,
   Drawer,
   Group,
   Indicator,
@@ -24,9 +23,8 @@ import {
   IconList,
   IconTag,
   IconX,
-  type TablerIcon,
 } from "@tabler/icons-react";
-import { type ReactNode, useMemo } from "react";
+import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { FilterPresetDto } from "@/api/filterPresets";
 import { useBookFilterState } from "@/hooks/useBookFilterState";
@@ -43,6 +41,7 @@ import {
 import { FilterBottomSheet } from "./FilterBottomSheet";
 import { FilterGroup } from "./FilterGroup";
 import classes from "./FilterPanel.module.css";
+import { FilterSection } from "./FilterSection";
 import { ListPresetControls } from "./ListPresetControls";
 
 // Read status options (user's reading progress)
@@ -65,23 +64,6 @@ const BOOK_TYPE_OPTIONS = [
   { value: "graphic_novel", label: "Graphic Novel" },
   { value: "magazine", label: "Magazine" },
 ];
-
-function SectionHeader({
-  icon: Icon,
-  children,
-}: {
-  icon: TablerIcon;
-  children: ReactNode;
-}) {
-  return (
-    <div className={classes.sectionHeader}>
-      <span className={classes.sectionHeaderIcon} aria-hidden>
-        <Icon size={14} />
-      </span>
-      {children}
-    </div>
-  );
-}
 
 /**
  * Filter panel component for books that displays filter groups in a drawer.
@@ -252,12 +234,9 @@ export function BookFilterPanel({ libraryId }: BookFilterPanelProps = {}) {
         onApply={handleApplyPreset}
       />
 
-      <Divider my={4} />
-
-      <SectionHeader icon={IconBookmark}>Reading Progress</SectionHeader>
-
       <FilterGroup
         title="Read Status"
+        icon={IconBookmark}
         options={READ_STATUS_OPTIONS}
         state={draftState.draftFilters.readStatus}
         onValueChange={draftState.setReadStatusState}
@@ -267,45 +246,43 @@ export function BookFilterPanel({ libraryId }: BookFilterPanelProps = {}) {
         variant="progress"
       />
 
-      <Divider my={4} />
+      <FilterSection title="Book Status" icon={IconAlertTriangle}>
+        <Group justify="space-between">
+          <Text size="sm">Show books with errors</Text>
+          <Switch
+            checked={draftState.draftFilters.hasError === "include"}
+            onChange={handleHasErrorToggle}
+            color={
+              draftState.draftFilters.hasError === "include" ? "red" : undefined
+            }
+            label={
+              draftState.draftFilters.hasError === "neutral"
+                ? "All"
+                : draftState.draftFilters.hasError === "include"
+                  ? "Only errors"
+                  : "No errors"
+            }
+          />
+        </Group>
 
-      <SectionHeader icon={IconAlertTriangle}>Book Status</SectionHeader>
-
-      <Group justify="space-between" px="xs">
-        <Text size="sm">Show books with errors</Text>
-        <Switch
-          checked={draftState.draftFilters.hasError === "include"}
-          onChange={handleHasErrorToggle}
-          color={
-            draftState.draftFilters.hasError === "include" ? "red" : "blue"
-          }
-          label={
-            draftState.draftFilters.hasError === "neutral"
-              ? "All"
-              : draftState.draftFilters.hasError === "include"
-                ? "Only errors"
-                : "No errors"
-          }
-        />
-      </Group>
-
-      <Group justify="space-between" px="xs">
-        <Text size="sm">Show deleted books</Text>
-        <Switch
-          checked={showDeletedBooks}
-          onChange={(e) =>
-            setPreference("library.show_deleted_books", e.currentTarget.checked)
-          }
-          color="red"
-        />
-      </Group>
-
-      <Divider my={4} />
-
-      <SectionHeader icon={IconList}>Read Lists</SectionHeader>
+        <Group justify="space-between">
+          <Text size="sm">Show deleted books</Text>
+          <Switch
+            checked={showDeletedBooks}
+            onChange={(e) =>
+              setPreference(
+                "library.show_deleted_books",
+                e.currentTarget.checked,
+              )
+            }
+            color="red"
+          />
+        </Group>
+      </FilterSection>
 
       <FilterGroup
         title="Read Lists"
+        icon={IconList}
         options={[{ value: "inReadList", label: "In Read List" }]}
         state={{
           mode: "allOf",
@@ -320,12 +297,9 @@ export function BookFilterPanel({ libraryId }: BookFilterPanelProps = {}) {
         variant="neutral"
       />
 
-      <Divider my={4} />
-
-      <SectionHeader icon={IconCategory}>Book Type</SectionHeader>
-
       <FilterGroup
         title="Book Type"
+        icon={IconCategory}
         options={BOOK_TYPE_OPTIONS}
         state={draftState.draftFilters.bookType}
         onValueChange={draftState.setBookTypeState}
@@ -334,10 +308,7 @@ export function BookFilterPanel({ libraryId }: BookFilterPanelProps = {}) {
       />
 
       {hasMetadataFilters && (
-        <>
-          <Divider my={4} />
-          <SectionHeader icon={IconTag}>Metadata</SectionHeader>
-
+        <FilterSection title="Metadata" icon={IconTag}>
           {genreOptions.length > 0 && (
             <FilterGroup
               title="Genres"
@@ -361,7 +332,7 @@ export function BookFilterPanel({ libraryId }: BookFilterPanelProps = {}) {
               searchable
             />
           )}
-        </>
+        </FilterSection>
       )}
 
       {!hasMetadataFilters && (
@@ -383,7 +354,6 @@ export function BookFilterPanel({ libraryId }: BookFilterPanelProps = {}) {
       >
         <ActionIcon
           variant={hasCommittedFilters ? "filled" : "subtle"}
-          color={hasCommittedFilters ? "blue" : undefined}
           size="lg"
           title="Filters"
           aria-label="Filter options"

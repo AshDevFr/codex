@@ -10,9 +10,11 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { IconSearch, IconX } from "@tabler/icons-react";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { FilterGroupState, FilterMode, TriState } from "@/types";
 import classes from "./FilterGroup.module.css";
+import panelClasses from "./FilterPanel.module.css";
+import { FilterSectionHeading, type FilterSectionIcon } from "./FilterSection";
 import { TriStateChip, type TriStateChipVariant } from "./TriStateChip";
 
 interface FilterOption {
@@ -24,6 +26,12 @@ interface FilterOption {
 interface FilterGroupProps {
   /** Group title (e.g., "Genres", "Tags") */
   title: string;
+  /**
+   * When given, the group is a section of the filter panel in its own
+   * right: a tile whose heading is this icon and the title. Leave it out
+   * for a group that sits inside a `FilterSection` with other groups.
+   */
+  icon?: FilterSectionIcon;
   /** Available options to filter by */
   options: FilterOption[];
   /** Current filter state */
@@ -65,6 +73,7 @@ interface FilterGroupProps {
  */
 export function FilterGroup({
   title,
+  icon,
   options,
   state,
   onValueChange,
@@ -76,6 +85,7 @@ export function FilterGroup({
   searchable = false,
 }: FilterGroupProps) {
   const [query, setQuery] = useState("");
+  const headingId = useId();
 
   // Get the current state for a value
   const getValueState = (value: string): TriState => {
@@ -94,12 +104,23 @@ export function FilterGroup({
   }, [options, searchable, trimmedQuery]);
 
   return (
-    <Stack gap={6} className={classes.container}>
+    <Stack
+      gap={6}
+      component={icon ? "section" : "div"}
+      className={icon ? panelClasses.section : undefined}
+      aria-labelledby={icon ? headingId : undefined}
+    >
       <Group justify="space-between" align="center" gap="xs">
         <Group gap={6}>
-          <Text size="xs" fw={600} c="dimmed">
-            {title}
-          </Text>
+          {icon ? (
+            <FilterSectionHeading id={headingId} icon={icon}>
+              {title}
+            </FilterSectionHeading>
+          ) : (
+            <Text size="xs" fw={600} c="dimmed">
+              {title}
+            </Text>
+          )}
           {hasActiveFilters && onClear && (
             <Tooltip label={`Clear ${title.toLowerCase()}`} position="right">
               <ActionIcon

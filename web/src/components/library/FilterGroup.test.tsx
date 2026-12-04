@@ -1,5 +1,6 @@
+import { IconCategory } from "@tabler/icons-react";
 import { describe, expect, it, vi } from "vitest";
-import { renderWithProviders, screen, userEvent } from "@/test/utils";
+import { renderWithProviders, screen, userEvent, within } from "@/test/utils";
 import type { FilterGroupState } from "@/types";
 import { FilterGroup } from "./FilterGroup";
 
@@ -16,6 +17,42 @@ describe("FilterGroup", () => {
   ): FilterGroupState => ({
     mode,
     values: new Map(Object.entries(values)),
+  });
+
+  it("stands alone as a named section when given an icon, with its title as the one heading", () => {
+    renderWithProviders(
+      <FilterGroup
+        title="Book Type"
+        icon={IconCategory}
+        options={[{ value: "manga", label: "Manga" }]}
+        state={{ mode: "anyOf", values: new Map() }}
+        onValueChange={vi.fn()}
+        onModeChange={vi.fn()}
+      />,
+    );
+
+    const region = screen.getByRole("region", { name: "Book Type" });
+    expect(
+      within(region).getByRole("heading", { name: "Book Type" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Book Type")).toHaveLength(1);
+    expect(within(region).getByText("Manga")).toBeInTheDocument();
+  });
+
+  it("is not a section of its own without an icon, so it can sit inside one", () => {
+    renderWithProviders(
+      <FilterGroup
+        title="Genres"
+        options={[{ value: "action", label: "Action" }]}
+        state={{ mode: "anyOf", values: new Map() }}
+        onValueChange={vi.fn()}
+        onModeChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+    expect(screen.getByText("Genres")).toBeInTheDocument();
   });
 
   it("should render title", () => {
