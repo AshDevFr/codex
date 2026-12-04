@@ -3,6 +3,9 @@ import { defineConfig } from "playwright/test";
 const BASE_URL = process.env.BASE_URL || "http://localhost:5173";
 const VIEWPORT_WIDTH = parseInt(process.env.VIEWPORT_WIDTH || "1920", 10);
 const VIEWPORT_HEIGHT = parseInt(process.env.VIEWPORT_HEIGHT || "1080", 10);
+// Images are captured at this multiple of the viewport, so they stay sharp
+// on high-density displays and when zoomed.
+const DEVICE_SCALE_FACTOR = parseFloat(process.env.DEVICE_SCALE_FACTOR || "2");
 
 export default defineConfig({
   testDir: "./scripts",
@@ -13,6 +16,7 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     viewport: { width: VIEWPORT_WIDTH, height: VIEWPORT_HEIGHT },
+    deviceScaleFactor: DEVICE_SCALE_FACTOR,
     colorScheme: "dark",
     screenshot: "off",
     video: "off",
@@ -47,6 +51,7 @@ export interface LibraryConfig {
 export const config = {
   baseUrl: BASE_URL,
   viewport: { width: VIEWPORT_WIDTH, height: VIEWPORT_HEIGHT },
+  deviceScaleFactor: DEVICE_SCALE_FACTOR,
   outputDir: "./output",
   admin: {
     username: process.env.ADMIN_USERNAME || "admin",

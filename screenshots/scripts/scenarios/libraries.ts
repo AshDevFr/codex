@@ -91,21 +91,10 @@ async function createLibrary(page: Page, libraryConfig: LibraryConfig): Promise<
   const { name, path, readingDirection, formats, seriesStrategy, excludedPatterns, scanImmediately, cronSchedule } = libraryConfig;
   const nameLower = name.toLowerCase();
 
-  // Click the "Add Library" button in sidebar
-  const addButton = await page.$('button[aria-label="Add library"], button:has(svg.tabler-icon-plus)');
-
-  if (!addButton) {
-    // Try clicking the sidebar libraries section first to reveal the button
-    const librariesSection = await page.$('text=Libraries');
-    if (librariesSection) {
-      await librariesSection.click();
-      await page.waitForTimeout(300);
-    }
-  }
-
-  // Try multiple selectors for the add button
-  const addButtonSelector = 'button[aria-label="Add library"], [data-testid="add-library"], nav button:has(svg)';
-  await page.click(addButtonSelector);
+  // Click the "Add Library" button on the sidebar's Libraries row. It has
+  // to be matched by its title: the row also holds the fold toggle and the
+  // bulk-actions menu, which are buttons with an icon too.
+  await page.click('nav button[title="Add Library"]');
 
   // Wait for modal to open
   await page.waitForSelector('[role="dialog"], .mantine-Modal-content', { state: "visible", timeout: 5000 });

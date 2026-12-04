@@ -68,8 +68,9 @@ Configure via `docker-compose.yml` in the `playwright` service:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `VIEWPORT_WIDTH` | 1280 | Screenshot width |
-| `VIEWPORT_HEIGHT` | 720 | Screenshot height |
+| `VIEWPORT_WIDTH` | 1920 | Viewport width in CSS pixels |
+| `VIEWPORT_HEIGHT` | 1080 | Viewport height in CSS pixels |
+| `DEVICE_SCALE_FACTOR` | 2 | Pixel density; images are the viewport size times this |
 | `ADMIN_USERNAME` | admin | Setup wizard username |
 | `ADMIN_EMAIL` | admin@example.com | Setup wizard email |
 | `ADMIN_PASSWORD` | SecurePass123! | Setup wizard password |

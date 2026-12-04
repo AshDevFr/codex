@@ -733,7 +733,7 @@ async function seriesDetailPluginScreenshots(page: Page): Promise<void> {
   await page.waitForTimeout(500);
 
   // Find and click the actions menu button (three vertical dots in the series header)
-  const actionsMenu = page.locator('.mantine-Grid-root button:has(svg.tabler-icon-dots-vertical)').first();
+  const actionsMenu = page.locator('main button:has(svg.tabler-icon-dots-vertical)').first();
   if ((await actionsMenu.count()) === 0) {
     console.log("      ⚠️  Actions menu not found on series detail");
     return;

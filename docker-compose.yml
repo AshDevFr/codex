@@ -477,8 +477,9 @@ services:
       - playwright_node_modules:/work/node_modules
     environment:
       BASE_URL: http://codex-screenshots:8080
-      VIEWPORT_WIDTH: "1280"
-      VIEWPORT_HEIGHT: "900"
+      VIEWPORT_WIDTH: "1920"
+      VIEWPORT_HEIGHT: "1080"
+      DEVICE_SCALE_FACTOR: "2"
     depends_on:
       codex-screenshots:
         condition: service_healthy

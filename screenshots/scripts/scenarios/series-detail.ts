@@ -122,9 +122,9 @@ async function captureSeriesDetailExtras(page: Page): Promise<void> {
   await waitForPageReady(page);
   await page.waitForTimeout(800);
 
-  // Open the actions menu (kebab in the header grid).
+  // Open the actions menu (kebab in the series header).
   const actionsMenu = page.locator(
-    '.mantine-Grid-root button:has(svg.tabler-icon-dots-vertical)',
+    'main button:has(svg.tabler-icon-dots-vertical)',
   ).first();
   if ((await actionsMenu.count()) === 0) {
     console.log("      ⚠️  Actions menu not found");
@@ -173,7 +173,7 @@ async function captureSeriesDetailExtras(page: Page): Promise<void> {
   // series header. The IconInfoCircle is the only "info" tabler icon
   // in that area.
   const infoButton = page.locator(
-    '.mantine-Grid-root button:has(svg.tabler-icon-info-circle)',
+    'main button:has(svg.tabler-icon-info-circle)',
   ).first();
   if ((await infoButton.count()) > 0) {
     await infoButton.click();

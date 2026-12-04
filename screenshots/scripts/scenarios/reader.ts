@@ -1,4 +1,5 @@
 import { Page, BrowserContext } from "playwright";
+import { config } from "../../playwright.config.js";
 import { captureScreenshot } from "../utils/screenshot.js";
 import { waitForPageReady, waitForImages, waitForThumbnails, waitForPdfPages } from "../utils/wait.js";
 
@@ -56,7 +57,7 @@ async function switchToDoublePage(page: Page, format: string): Promise<void> {
   console.log(`      Switching to double page mode for ${format.toUpperCase()}...`);
 
   // Ensure toolbar is visible by moving mouse to top
-  await page.mouse.move(960, 30);
+  await page.mouse.move(config.viewport.width / 2, 30);
   await page.waitForTimeout(300);
 
   // Find and click the settings button
@@ -175,9 +176,14 @@ async function captureReaderForFormat(page: Page, readerConfig: ReaderConfig): P
       bookFound = true;
       console.log(`      Found ${format.toUpperCase()} book`);
 
-      // Find and click the "Read" button
-      const readButton = await page.$('button:has-text("Read"), a:has-text("Read")');
-      if (readButton) {
+      // Find and click the "Read" button ("Continue" once the book has
+      // progress). Matched exactly and inside the page body: the sidebar
+      // has links such as "Want to Read" that a loose match picks first.
+      const readButton = page
+        .locator("main")
+        .getByRole("button", { name: /^(Read|Continue)$/ })
+        .first();
+      if ((await readButton.count()) > 0) {
         await readButton.click();
 
         // Wait for reader to load
@@ -215,7 +221,7 @@ async function captureReaderForFormat(page: Page, readerConfig: ReaderConfig): P
           await page.waitForTimeout(500);
 
           // Also move mouse to top to trigger toolbar visibility
-          await page.mouse.move(960, 50);
+          await page.mouse.move(config.viewport.width / 2, 50);
           await page.waitForTimeout(500);
 
           // For PDF, wait for pages to render again after toolbar visibility change
@@ -233,7 +239,7 @@ async function captureReaderForFormat(page: Page, readerConfig: ReaderConfig): P
           // The button contains an IconSettings SVG from @tabler/icons-react
 
           // First, ensure toolbar is visible by keeping mouse at top
-          await page.mouse.move(960, 30);
+          await page.mouse.move(config.viewport.width / 2, 30);
           await page.waitForTimeout(300);
 
           // Find the settings button using multiple strategies

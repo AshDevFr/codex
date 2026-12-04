@@ -130,19 +130,27 @@ export async function waitForLibraryScan(
       continue;
     }
 
-    // Check the stats cards for pending/processing counts
-    // The stats show "Pending" and "Processing" with their counts
-    const statsText = await page.textContent("body");
+    // Read the Pending and Processing stat cards. Each card's whole text
+    // is its title followed by its count, which tells it apart from the
+    // other cards on the page that merely mention those words. A card that
+    // has not rendered yet reads as null and counts as "still busy".
+    const statCount = async (title: string): Promise<number | null> => {
+      const card = page
+        .locator(".mantine-Card-root")
+        .filter({ hasText: new RegExp(`^\\s*${title}[\\d\\s.,]+$`) })
+        .first();
+      if ((await card.count()) === 0) return null;
+      const digits = ((await card.textContent()) ?? "").replace(/\D/g, "");
+      return digits === "" ? null : Number(digits);
+    };
+    const pending = await statCount("Pending");
+    const processing = await statCount("Processing");
 
-    // Look for the Active Tasks section which only appears when tasks are running
-    const hasActiveTasks = await page.$('text="Active Tasks"');
+    // The Active Tasks section only appears while tasks are running
+    const hasActiveTasks = (await page.getByText("Active Tasks", { exact: true }).count()) > 0;
 
-    // Check if there are pending or processing tasks by looking at the stat cards
-    // The page shows cards with titles like "Pending" and "Processing" followed by counts
     const hasPendingOrProcessing =
-      hasActiveTasks !== null ||
-      (statsText?.includes("Processing") && statsText?.match(/Processing[\s\S]*?[1-9]/)) ||
-      (statsText?.includes("Pending") && statsText?.match(/Pending[\s\S]*?[1-9]/));
+      hasActiveTasks || pending === null || processing === null || pending > 0 || processing > 0;
 
     if (!hasPendingOrProcessing) {
       console.log("  ✓ Library scan complete");

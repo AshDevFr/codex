@@ -22,7 +22,7 @@ async function main(): Promise<void> {
   console.log("Codex Screenshot Automation");
   console.log("=".repeat(50));
   console.log(`Base URL: ${config.baseUrl}`);
-  console.log(`Viewport: ${config.viewport.width}x${config.viewport.height}`);
+  console.log(`Viewport: ${config.viewport.width}x${config.viewport.height} @${config.deviceScaleFactor}x`);
   console.log(`Output: ${config.outputDir}`);
   console.log("=".repeat(50) + "\n");
 
@@ -39,6 +39,7 @@ async function main(): Promise<void> {
     // Create context with dark mode and viewport settings
     context = await browser.newContext({
       viewport: config.viewport,
+      deviceScaleFactor: config.deviceScaleFactor,
       colorScheme: "dark",
       baseURL: config.baseUrl,
     });
