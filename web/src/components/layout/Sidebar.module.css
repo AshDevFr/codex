@@ -159,3 +159,87 @@
     margin-top: 24px;
   }
 }
+
+/* Libraries row: its icon is also the control that folds the library list.
+   At rest it is the section icon; the chevron takes its place when the row
+   is hovered or the control has keyboard focus. Two cases cannot rely on
+   that and show the chevron all the time: a folded list, where it is the
+   only sign that items are hidden, and devices with no hover. */
+.librariesToggle {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+}
+
+.librariesToggle > * {
+  grid-area: 1 / 1;
+}
+
+.librariesToggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.librariesChevron {
+  display: none;
+  transition: transform 200ms var(--ease-out, ease);
+}
+
+.librariesToggle[data-expanded="true"] .librariesChevron {
+  transform: rotate(90deg);
+}
+
+.librariesToggle[data-expanded="false"] .librariesIcon,
+.librariesToggle:focus-visible .librariesIcon {
+  display: none;
+}
+
+.librariesToggle[data-expanded="false"] .librariesChevron,
+.librariesToggle:focus-visible .librariesChevron {
+  display: block;
+}
+
+@media (hover: hover) {
+  .librariesRow:hover .librariesIcon {
+    display: none;
+  }
+
+  .librariesRow:hover .librariesChevron {
+    display: block;
+  }
+}
+
+/* A 20px glyph is too small to hit with a finger. The control keeps its
+   size, so the row's layout is unchanged, and an invisible pad around it
+   takes the tap: up to the row's left edge and across the gap to the
+   label. */
+@media (pointer: coarse) {
+  .librariesToggle {
+    position: relative;
+  }
+
+  .librariesToggle::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
+}
+
+@media (hover: none) {
+  .librariesIcon {
+    display: none;
+  }
+
+  .librariesChevron {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .librariesChevron {
+    transition: none;
+  }
+}
