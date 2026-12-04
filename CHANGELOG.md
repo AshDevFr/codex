@@ -7,6 +7,63 @@ release. A patch release may fix an API bug; it may not add an operation, a para
 field, or a new behaviour on an existing route. A client may therefore treat the release a feature
 first appears under in the 🔌 API sections below as a floor it can rely on.
 
+## [2.10.0] - 2026-12-04
+
+### 🚀 Features
+
+- *(web)* Derive panel surfaces from an accent and a tint
+- *(web)* Add shared section panel components
+- *(web)* Float the sidebar and header as inset panels
+- *(web)* Show home and library feeds as panels in a set layout
+- *(web)* Put the library toolbar and the series and book lists in panels
+- *(web)* Collapse the desktop sidebar to an icon rail
+- *(web)* Lay out the series page as a hero and panels
+- *(web)* Give each row of the series books table an actions menu
+- *(web)* Lay out the book page as a hero and panels
+- *(web)* Add a stored, self-repairing layout for the Home sections
+- *(web)* Render Home from the user's saved section layout
+- *(web)* Let users arrange the sections on Home
+- *(web)* Define colour palettes and the maths that keeps them readable
+- *(web)* Theme the app from the user's chosen palette
+- *(web)* Add an Appearance settings page with palettes
+- *(web)* Let the sidebar's library list be folded away
+- *(web)* Give updated series and recently read their own rows
+
+### 🐛 Bug Fixes
+
+- *(web)* Size pages from the header's bottom edge, not its height
+- *(web)* Align page content with the top bar
+- *(web)* Finish aligning pages and inset table cards
+- *(web)* Keep the app usable when a page fails to render
+- *(web)* Pick a readable label for buttons filled with the accent
+- *(web)* Draw the unread count on covers in a dark numeral
+- *(web)* Darken status-coloured text in the light scheme
+
+### 🚜 Refactor
+
+- *(web)* Let brand uses of blue follow the palette
+- *(web)* Drop card tokens nothing reads
+- *(web)* Fold the library list from the Libraries icon
+- *(web)* Show the Settings fold chevron the way Libraries does
+- *(web)* Make the border a default on cards
+- *(web)* Keep a folded sidebar row's own icon at rest
+- *(web)* Colour genre chips with the palette's accent
+
+### 📚 Documentation
+
+- Describe the Appearance settings and the Home layout editor
+
+### 🎨 Styling
+
+- *(web)* Stretch detail panels in a row to one height
+- *(web)* Let standalone panels take the panel radius
+- *(web)* Restyle the filter panel as sections of the new design
+
+### 🧪 Testing
+
+- *(api)* Round-trip the appearance and Home layout preferences
+- *(web)* Mock the access group and library job endpoints
+
 ## [2.9.3] - 2026-11-29
 
 ### 🐛 Bug Fixes
