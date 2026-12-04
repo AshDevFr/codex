@@ -46,8 +46,8 @@ describe("Home Component", () => {
       "on-deck:full:shown",
       "recently-added-series:half:shown",
       "recently-added-books:half:shown",
-      "recently-updated-series:half:shown",
-      "recently-read:half:shown",
+      "recently-updated-series:full:shown",
+      "recently-read:full:shown",
     ]);
   });
 

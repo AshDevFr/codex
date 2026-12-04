@@ -142,7 +142,7 @@ describe("RecommendedSection - panels and layout", () => {
     ]);
   });
 
-  it("puts the two reading feeds on their own rows and pairs the rest", async () => {
+  it("pairs the two recently-added feeds and gives every other feed its own row", async () => {
     renderWithProviders(<RecommendedSection libraryId="all" />);
     await screen.findByRole("region", { name: "Recently Read" });
 
@@ -156,11 +156,12 @@ describe("RecommendedSection - panels and layout", () => {
       ["1", 1],
       ["1", 1],
       ["2", 2],
-      ["2", 2],
+      ["1", 1],
+      ["1", 1],
     ]);
   });
 
-  it("re-pairs around a section that has nothing to show, leaving no gap", async () => {
+  it("gives a half its whole row when its partner has nothing to show, leaving no gap", async () => {
     vi.mocked(seriesApi.getRecentlyAdded).mockResolvedValue([]);
     renderWithProviders(<RecommendedSection libraryId="all" />);
     await screen.findByRole("region", { name: "Recently Read" });
@@ -171,14 +172,17 @@ describe("RecommendedSection - panels and layout", () => {
 
     const rowOf = (name: string) =>
       screen.getByRole("region", { name }).closest('[data-testid="home-row"]');
-    // The remaining halves close up: the first two share a row and the
-    // odd one out takes a full row instead of sitting beside an empty
-    // column.
-    expect(rowOf("Recently Added Books")).toBe(
+    // Its partner is gone, so the remaining half widens to the full row
+    // instead of sitting beside an empty column, and it does not borrow
+    // the full-width section below as a new partner.
+    expect(rowOf("Recently Added Books")).toHaveAttribute("data-columns", "1");
+    expect(rowOf("Recently Added Books")).not.toBe(
       rowOf("Recently Updated Series"),
     );
-    expect(rowOf("Recently Added Books")).toHaveAttribute("data-columns", "2");
-    expect(rowOf("Recently Read")).toHaveAttribute("data-columns", "1");
+    expect(rowOf("Recently Updated Series")).toHaveAttribute(
+      "data-columns",
+      "1",
+    );
   });
 
   it("shows the total on feeds that report one and no count on the others", async () => {
