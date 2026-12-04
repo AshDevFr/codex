@@ -1,4 +1,10 @@
-import { Badge, type BadgeVariant, Group, Text } from "@mantine/core";
+import {
+  Badge,
+  type BadgeVariant,
+  Group,
+  Text,
+  useMantineTheme,
+} from "@mantine/core";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Genre } from "@/api/genres";
@@ -37,6 +43,7 @@ export function GenreTagChips({
   maxDisplay,
 }: GenreTagChipsProps) {
   const [expanded, setExpanded] = useState(false);
+  const { primaryColor } = useMantineTheme();
   const basePath = libraryId ? `/libraries/${libraryId}` : "/libraries/all";
 
   const getGenreUrl = (genre: BadgeItem) =>
@@ -51,7 +58,9 @@ export function GenreTagChips({
       ? [
           {
             items: genres,
-            color: "blue",
+            // Genres are decoration, not a status, so they take the
+            // palette's accent and change with it.
+            color: primaryColor,
             getUrl: clickable ? getGenreUrl : undefined,
           },
         ]
