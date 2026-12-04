@@ -509,10 +509,20 @@ screenshots-clean: ## Remove generated screenshots
 	rm -rf screenshots/output/*
 	@echo "$(GREEN)Screenshots cleaned$(NC)"
 
-screenshots-move-to-docs: ## Move screenshots to docs/screenshots
+screenshots-move-to-docs: ## Move screenshots to docs/screenshots and rebuild the landing page pictures
 	mkdir -p docs/screenshots
 	cp -r screenshots/output/* docs/screenshots/
 	@echo "$(GREEN)Screenshots moved to docs/screenshots$(NC)"
+	@$(MAKE) docs-home-images
+
+docs-home-images: ## Rebuild the docs landing page pictures from docs/screenshots (requires cwebp)
+	@command -v cwebp >/dev/null 2>&1 || { \
+		echo "$(YELLOW)cwebp not found: install it (brew install webp / apt install webp) and run 'make docs-home-images'$(NC)"; \
+		exit 1; \
+	}
+	@echo "$(BLUE)Building landing page pictures...$(NC)"
+	@./docs/scripts/home-images.sh
+	@echo "$(GREEN)Landing page pictures written to docs/static/img/home$(NC)"
 
 # =============================================================================
 # Binary Distribution (cargo-dist)

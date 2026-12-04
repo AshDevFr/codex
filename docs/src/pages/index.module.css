@@ -1,148 +1,420 @@
-.heroBanner {
-  padding: 4rem 0 3rem;
+/* The top and bottom bands follow the site theme, and so do the hero's
+   pictures: a dark window on a light band, or the reverse, reads as two
+   sites stacked. The colors below are the only things that differ. */
+
+.hero,
+.closing {
+  --band: #eef4f3;
+  --band-veil: rgba(238, 244, 243, 0.9);
+  --band-text: #10201f;
+  --band-text-soft: rgba(16, 32, 31, 0.78);
+  --band-kicker: #c2410c;
+  --band-line: rgba(16, 32, 31, 0.16);
+  --band-line-strong: rgba(16, 32, 31, 0.38);
+  --band-fill: rgba(255, 255, 255, 0.6);
+  --band-fill-hover: #ffffff;
+  --band-code: #0f766e;
+  --band-shadow: rgba(16, 32, 31, 0.22);
+  --band-bezel: #1b2423;
+  color: var(--band-text);
+  background:
+    linear-gradient(var(--band-veil), var(--band) 78%),
+    url('/img/codex-banner.jpg') center top / cover no-repeat;
+}
+
+[data-theme='dark'] .hero,
+[data-theme='dark'] .closing {
+  --band: #0c1213;
+  --band-veil: rgba(12, 18, 19, 0.86);
+  --band-text: #f4f6f6;
+  --band-text-soft: rgba(244, 246, 246, 0.82);
+  --band-kicker: #fb923c;
+  --band-line: rgba(255, 255, 255, 0.14);
+  --band-line-strong: rgba(255, 255, 255, 0.3);
+  --band-fill: rgba(255, 255, 255, 0.04);
+  --band-fill-hover: rgba(255, 255, 255, 0.1);
+  --band-code: #99f6e4;
+  --band-shadow: rgba(0, 0, 0, 0.6);
+  --band-bezel: #05090a;
+}
+
+.hero {
+  padding: 4.5rem 1.5rem 0;
   text-align: center;
-  position: relative;
   overflow: hidden;
-  background: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.8)),
-    url('/img/codex-banner.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  color: white;
+}
+
+.heroInner {
+  max-width: 46rem;
+  margin: 0 auto;
+}
+
+.heroKicker {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--band-kicker);
 }
 
 .heroTitle {
-  font-size: 3.5rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
+  margin: 0 0 1rem;
+  font-size: clamp(3rem, 8vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
-.heroSubtitle {
-  font-size: 1.4rem;
-  opacity: 0.9;
-  margin-bottom: 2rem;
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
+.heroTagline {
+  margin: 0 auto 2rem;
+  max-width: 38rem;
+  font-size: 1.25rem;
+  line-height: 1.55;
+  color: var(--band-text-soft);
 }
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 .primaryButton {
-  display: inline-block;
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: #115e59;
-  background-color: white;
-  border-radius: 6px;
-  text-decoration: none;
-  transition: all 0.2s ease;
+  color: #ffffff;
+  background-color: #0f766e;
+  border: 1px solid #0f766e;
 }
 
 .primaryButton:hover {
-  color: #0d9488;
-  background-color: #f0fdfa;
+  color: #ffffff;
+  background-color: #115e59;
+  border-color: #115e59;
   text-decoration: none;
   transform: translateY(-1px);
 }
 
+[data-theme='dark'] .primaryButton {
+  color: #06201e;
+  background-color: #2dd4bf;
+  border-color: #2dd4bf;
+}
+
+[data-theme='dark'] .primaryButton:hover {
+  color: #06201e;
+  background-color: #5eead4;
+  border-color: #5eead4;
+}
+
 .secondaryButton {
-  display: inline-block;
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: white;
-  background-color: transparent;
-  border: 2px solid rgba(255, 255, 255, 0.5);
-  border-radius: 6px;
-  text-decoration: none;
-  transition: all 0.2s ease;
+  color: var(--band-text);
+  background-color: var(--band-fill);
+  border: 1px solid var(--band-line-strong);
 }
 
 .secondaryButton:hover {
-  color: white;
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: white;
+  color: var(--band-text);
+  background-color: var(--band-fill-hover);
+  border-color: var(--band-text);
   text-decoration: none;
 }
 
 .heroCode {
   display: inline-block;
-  padding: 0.5rem 1rem;
-  background-color: rgba(0, 0, 0, 0.2);
-  border-radius: 6px;
-  font-family: var(--ifm-font-family-monospace);
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--band-line);
+  border-radius: 8px;
+  background-color: var(--band-fill);
   font-size: 0.9rem;
 }
 
 .heroCode code {
-  color: #99f6e4;
-  background: none;
   padding: 0;
+  border: 0;
+  background: none;
+  color: var(--band-code);
 }
 
-/* Quick Links Section */
-.quickLinks {
-  padding: 2rem 0;
-  background-color: var(--ifm-background-surface-color);
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+/* The desktop window rises out of the band's lower edge, with the phone
+   standing in front of its right-hand side. */
+.heroShots {
+  position: relative;
+  max-width: 72rem;
+  margin: 3.5rem auto 0;
+  padding-right: 4%;
 }
 
-.quickLink {
-  display: flex;
+.heroDesktop {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--band-line);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 30px 80px var(--band-shadow);
+}
+
+.heroPhone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 19%;
+  height: auto;
+  aspect-ratio: 1170 / 1992;
+  border: 5px solid var(--band-bezel);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  box-shadow: -18px 0 50px var(--band-shadow);
+}
+
+/* Feature sections */
+
+.main {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 0;
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 1rem;
-  border-radius: 8px;
-  text-decoration: none;
-  color: var(--ifm-color-content);
-  transition: all 0.2s ease;
+  gap: 3.5rem;
+  padding: 4rem 0;
 }
 
-.quickLink:hover {
-  background-color: var(--ifm-color-emphasis-100);
-  text-decoration: none;
+.feature + .feature {
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.flipped {
+  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+}
+
+.flipped .featureText {
+  order: 2;
+}
+
+.eyebrow {
+  margin: 0 0 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ifm-link-color);
+}
+
+.featureTitle {
+  margin: 0 0 1rem;
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.featureBody {
+  margin: 0 0 1.25rem;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.featureLink {
+  font-weight: 600;
   color: var(--ifm-color-primary);
 }
 
-.quickLinkIcon {
-  font-size: 1.5rem;
+.featureLink:hover {
+  color: var(--ifm-color-primary-dark);
 }
 
-.quickLinkText {
-  font-weight: 600;
-  font-size: 1rem;
+.figure {
+  margin: 0;
+}
+
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+}
+
+[data-theme='dark'] .shot {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+.caption {
+  margin-top: 0.9rem;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--ifm-color-emphasis-600);
+}
+
+/* Two windows, the second set lower and overlapping the first. */
+.pair .shots {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+}
+
+.pair .shot:first-child {
+  grid-column: 1 / 10;
+  grid-row: 1;
+}
+
+.pair .shot:last-child {
+  grid-column: 4 / 13;
+  grid-row: 1;
+  margin-top: 22%;
+}
+
+/* Three phones in a row, the middle one raised. */
+.phones .shots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 13rem));
+  justify-content: center;
+  align-items: start;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+}
+
+.phones .shot {
+  border: 5px solid #05090a;
+  border-radius: 22px;
+}
+
+.phones .shot:nth-child(2) {
+  margin-top: -1.5rem;
+}
+
+/* And also */
+
+.also {
+  padding: 4rem 0;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.alsoTitle {
+  margin: 0 0 2rem;
+  font-size: 1.6rem;
+  letter-spacing: -0.015em;
+}
+
+.alsoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.alsoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.alsoItem:hover {
+  color: inherit;
+  text-decoration: none;
+  border-color: var(--ifm-color-primary);
+  background-color: var(--ifm-color-emphasis-100);
+}
+
+.alsoItemTitle {
+  font-weight: 700;
+}
+
+.alsoItemBody {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--ifm-color-emphasis-700);
+}
+
+/* Closing band */
+
+.closing {
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+  padding: 4rem 1.5rem 3rem;
+  text-align: center;
+  background-position: center bottom;
+}
+
+.closingTitle {
+  margin: 0 0 1.75rem;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  letter-spacing: -0.015em;
 }
 
 @media screen and (max-width: 996px) {
-  .heroBanner {
-    padding: 2rem 1rem;
+  .hero {
+    padding-top: 3rem;
   }
 
-  .heroTitle {
-    font-size: 2.5rem;
-  }
-
-  .heroSubtitle {
+  .heroTagline {
     font-size: 1.1rem;
   }
 
+  .feature {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: 3rem 0;
+  }
+
+  .flipped {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flipped .featureText {
+    order: 0;
+  }
+
+  .alsoGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media screen and (max-width: 600px) {
   .buttons {
     flex-direction: column;
-    gap: 0.75rem;
   }
 
   .primaryButton,
   .secondaryButton {
     width: 100%;
-    max-width: 280px;
+    max-width: 18rem;
+  }
+
+  .heroCode {
+    font-size: 0.75rem;
+  }
+
+  .phones .shots {
+    gap: 0.6rem;
+  }
+
+  .phones .shot {
+    border-width: 3px;
+    border-radius: 14px;
   }
 }

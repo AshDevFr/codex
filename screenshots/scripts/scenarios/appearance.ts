@@ -1,4 +1,5 @@
-import { Page, BrowserContext } from "playwright";
+import { Page, BrowserContext, devices } from "playwright";
+import { config } from "../../playwright.config.js";
 import { captureScreenshot } from "../utils/screenshot.js";
 import { waitForPageReady, waitForImages } from "../utils/wait.js";
 
@@ -28,7 +29,7 @@ const LOOKS: Look[] = [
  * scenario changes is put back before it returns: later scenarios must see
  * the look the run started with.
  */
-export async function run(page: Page, _context: BrowserContext): Promise<void> {
+export async function run(page: Page, context: BrowserContext): Promise<void> {
   console.log("  🎨 Capturing appearance...");
 
   await openAppearance(page);
@@ -47,6 +48,21 @@ export async function run(page: Page, _context: BrowserContext): Promise<void> {
       await waitForPageReady(page);
       await waitForImages(page).catch(() => {});
       await captureScreenshot(page, `appearance/home-${look.slug}`);
+    }
+
+    // Home in the starting palette under each scheme, on a desktop and on
+    // a phone. The documentation site's front page shows whichever pair
+    // matches the visitor's own theme.
+    for (const scheme of ["Light", "Dark"] as const) {
+      console.log(`    📷 Home, ${original.palette} (${scheme})`);
+      await openAppearance(page);
+      await applyLook(page, original.palette, scheme);
+
+      await page.goto("/");
+      await waitForPageReady(page);
+      await waitForImages(page).catch(() => {});
+      await captureScreenshot(page, `appearance/home-${scheme.toLowerCase()}`);
+      await capturePhoneHome(context, scheme);
     }
 
     // The custom palette editor only shows once "Custom" is selected.
@@ -108,6 +124,46 @@ async function applyLook(page: Page, palette: string, scheme: string): Promise<v
   // Preferences are written to the server after a short debounce.
   await page.waitForTimeout(1500);
   await waitForPageReady(page);
+}
+
+/**
+ * Home at phone width, under the scheme the account was just set to, with
+ * the install prompt dismissed so nothing covers the page.
+ *
+ * A phone needs its own browser context. It carries over the desktop
+ * context's sign-in, and is closed again before returning.
+ */
+async function capturePhoneHome(context: BrowserContext, scheme: "Light" | "Dark"): Promise<void> {
+  const browser = context.browser();
+  if (!browser) {
+    console.log("      ⚠️  No browser available, skipping the phone capture");
+    return;
+  }
+
+  const phoneContext = await browser.newContext({
+    ...devices["iPhone 14"],
+    colorScheme: scheme === "Light" ? "light" : "dark",
+    baseURL: config.baseUrl,
+    storageState: await context.storageState(),
+  });
+  try {
+    const phone = await phoneContext.newPage();
+    await phone.goto("/");
+    await waitForPageReady(phone);
+    await waitForImages(phone).catch(() => {});
+
+    const notNow = phone.getByRole("button", { name: "Not now" }).first();
+    try {
+      await notNow.waitFor({ state: "visible", timeout: 3000 });
+      await notNow.click();
+      await phone.waitForTimeout(400);
+    } catch {
+      // No prompt on this run; nothing to dismiss.
+    }
+    await captureScreenshot(phone, `appearance/home-phone-${scheme.toLowerCase()}`);
+  } finally {
+    await phoneContext.close();
+  }
 }
 
 /**
