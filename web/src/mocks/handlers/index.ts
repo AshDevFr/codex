@@ -5,6 +5,7 @@
  */
 
 import { delay, HttpResponse, http } from "msw";
+import { accessGroupsHandlers } from "./accessGroups";
 import { apiKeysHandlers } from "./apiKeys";
 import { authHandlers } from "./auth";
 import { bookHandlers } from "./books";
@@ -15,6 +16,7 @@ import { eventHandlers } from "./events";
 import { filterPresetsHandlers } from "./filterPresets";
 import { infoHandlers } from "./info";
 import { libraryHandlers } from "./libraries";
+import { libraryJobsHandlers } from "./libraryJobs";
 import { metadataHandlers } from "./metadata";
 import { metricsHandlers } from "./metrics";
 import { newsHandlers } from "./news";
@@ -142,6 +144,8 @@ export const handlers = [
   ...releasesHandlers,
   ...userPluginsHandlers,
   ...seriesExportsHandlers,
+  ...accessGroupsHandlers,
+  ...libraryJobsHandlers,
   ...utilityHandlers,
 ];
 
