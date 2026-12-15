@@ -103,6 +103,7 @@ curl -X POST http://localhost:8080/api/v1/api-keys \
 | **Moon+ Reader** | Popular reader, OPDS catalog support |
 | **FBReader** | Open source, good OPDS support |
 | **Librera** | Feature-rich, OPDS browsing |
+| **Lector** | Offline EPUB/PDF reader with OPDS catalog and on-device TTS |
 | **Tachiyomi** | Manga reader with extensions |
 
 ### Desktop
